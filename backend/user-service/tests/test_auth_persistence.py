@@ -130,12 +130,13 @@ class AuthPersistenceTests(unittest.TestCase):
         self.db.flush()
 
         users = list_users_for_admin(100, 0, admin, self.db)
+        first_user_page = list_users_for_admin(1, 0, admin, self.db)
         profile = get_admin_user_profile(participant.id, admin, self.db)
 
         self.assertEqual({item["id"] for item in users}, {admin.id, participant.id})
+        self.assertEqual(len(first_user_page), 1)
         self.assertEqual(profile["display_name"], "Путешественник")
         self.assertEqual(profile["email"], "participant@example.com")
-
 
 if __name__ == "__main__":
     unittest.main()

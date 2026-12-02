@@ -145,6 +145,7 @@ export async function fetchAdminUsers(): Promise<AdminManagedUser[]> {
 export async function fetchAdminUser(userId: number): Promise<AdminManagedUser> {
   const response = await fetch(`${USER_API}/admin/users/${userId}`, { credentials: 'include' })
   if (!response.ok) {
+    if (response.status === 401) throw new Error('Требуется войти в аккаунт')
     if (response.status === 404) throw new Error('Пользователь не найден')
     if (response.status === 403) throw new Error('Нет прав администратора')
     throw new Error('Не удалось загрузить профиль пользователя')
@@ -159,6 +160,7 @@ export async function fetchAdminUserComments(userId: number): Promise<CommunityS
     const params = new URLSearchParams({ kind: 'comment', status: 'all', limit: String(pageSize), offset: String(offset) })
     const response = await fetch(`${TOURISM_API}/admin/submissions/by-user/${userId}?${params}`, { credentials: 'include' })
     if (!response.ok) {
+      if (response.status === 401) throw new Error('Требуется войти в аккаунт')
       if (response.status === 403) throw new Error('Нет прав администратора')
       throw new Error('Не удалось загрузить комментарии участника')
     }
