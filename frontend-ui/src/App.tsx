@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   ArrowDown,
   ArrowRight,
@@ -43,6 +43,108 @@ type AuthUser = {
   email: string | null
   display_name?: string | null
   is_admin?: boolean
+}
+
+function HeroButterfly({ className, wingTone }: { className: string; wingTone: string }) {
+  return (
+    <span className={`hero-butterfly ${className}`} style={{ '--wing-tone': wingTone } as CSSProperties}>
+      <svg viewBox="0 0 64 56" aria-hidden="true">
+        <g className="hero-butterfly-wing hero-butterfly-wing-left">
+          <path d="M31 27C24 16 16 4 8 8 0 12 7 26 27 32 16 27 7 28 6 36c-1 9 11 12 25 0Z" />
+          <path className="hero-butterfly-wing-detail" d="M27 29 10 11m16 20L8 35m17-3L14 43" />
+        </g>
+        <g className="hero-butterfly-wing hero-butterfly-wing-right">
+          <path d="M33 27C40 16 48 4 56 8c8 4 1 18-19 24 11-5 20-4 21 4 1 9-11 12-25 0Z" />
+          <path className="hero-butterfly-wing-detail" d="m37 29 17-18m-16 20 18 4m-17-3 11 11" />
+        </g>
+        <path className="hero-butterfly-body" d="M31.2 23c.1-4 1-6 1.5-6s1.4 2 1.5 6l1.1 16c.1 2-1.1 4-2.6 4s-2.7-2-2.6-4Z" />
+        <path className="hero-butterfly-antenna" d="M32 19c-1-4-3-6-6-7m6 7c1-4 3-6 6-7" />
+      </svg>
+    </span>
+  )
+}
+
+function HeroAtmosphere() {
+  const sceneRef = useRef<HTMLDivElement>(null)
+  const pointerRef = useRef<{ x: number; y: number } | null>(null)
+  const frameRef = useRef<number | null>(null)
+  const [sunActivated, setSunActivated] = useState(false)
+
+  useEffect(() => {
+    const scene = sceneRef.current
+    const hero = scene?.closest<HTMLElement>('.hero')
+    if (!scene || !hero) return
+
+    const handlePointerMove = (event: globalThis.PointerEvent) => {
+      if (event.pointerType === 'touch') return
+      pointerRef.current = { x: event.clientX, y: event.clientY }
+      if (frameRef.current != null) return
+      frameRef.current = window.requestAnimationFrame(() => {
+        frameRef.current = null
+        const pointer = pointerRef.current
+        const sun = scene.querySelector('.hero-sun')
+        if (!pointer || !sun) return
+        const sunBounds = sun.getBoundingClientRect()
+        const centerX = sunBounds.left + sunBounds.width / 2
+        const centerY = sunBounds.top + sunBounds.height / 2
+        const distance = Math.hypot(pointer.x - centerX, pointer.y - centerY)
+        const proximity = Math.pow(Math.max(0, 1 - distance / 360), 1.65)
+        scene.style.setProperty('--sun-proximity', proximity.toFixed(3))
+      })
+    }
+
+    const handlePointerLeave = (event: globalThis.PointerEvent) => {
+      pointerRef.current = null
+      if (frameRef.current != null) {
+        window.cancelAnimationFrame(frameRef.current)
+        frameRef.current = null
+      }
+      scene.style.setProperty('--sun-proximity', '0')
+      if (event.pointerType !== 'touch') setSunActivated(false)
+    }
+
+    hero.addEventListener('pointermove', handlePointerMove)
+    hero.addEventListener('pointerleave', handlePointerLeave)
+    return () => {
+      hero.removeEventListener('pointermove', handlePointerMove)
+      hero.removeEventListener('pointerleave', handlePointerLeave)
+      if (frameRef.current != null) window.cancelAnimationFrame(frameRef.current)
+    }
+  }, [])
+
+  return (
+    <>
+      <div ref={sceneRef} className="hero-background" data-sun-activated={sunActivated || undefined}>
+      <span className="hero-atmosphere-glow" />
+      <span className="hero-cloud hero-cloud-one" />
+      <span className="hero-cloud hero-cloud-two" />
+      <span className="hero-cloud hero-cloud-three" />
+      <span className="hero-cloud hero-cloud-four" />
+      <span className="hero-hill hero-hill-back" />
+      <span className="hero-hill hero-hill-front" />
+      <span className="hero-particle hero-particle-one" />
+      <span className="hero-particle hero-particle-two" />
+      <span className="hero-particle hero-particle-three" />
+      <HeroButterfly className="hero-butterfly-one" wingTone="#8b614b" />
+      <HeroButterfly className="hero-butterfly-two" wingTone="#9a7956" />
+      <HeroButterfly className="hero-butterfly-three" wingTone="#786b51" />
+      </div>
+      <button
+        className="hero-sun"
+        type="button"
+        aria-label="Оживить солнечную сцену"
+        aria-pressed={sunActivated}
+        onClick={(event) => {
+          if (event.detail === 0 || window.matchMedia('(hover: none)').matches) {
+            setSunActivated((active) => !active)
+          }
+        }}
+      >
+        <span className="hero-sun-pulse" />
+        <span className="hero-sun-rays" />
+      </button>
+    </>
+  )
 }
 
 function App() {
@@ -321,11 +423,7 @@ function HomePage() {
       )}
 
       <section className="hero">
-        <div className="hero-background" aria-hidden="true">
-          <span className="hero-sun" />
-          <span className="hero-hill hero-hill-back" />
-          <span className="hero-hill hero-hill-front" />
-        </div>
+        <HeroAtmosphere />
         <img
           className="hero-toratau"
           src="/toratau-hero.png"
