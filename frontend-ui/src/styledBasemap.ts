@@ -21,18 +21,6 @@ const localRoads: L.LatLngExpression[][] = [
   [[54.77, 55.92], [54.7, 55.85], [54.64, 55.82]],
 ]
 
-const cityLabels = [
-  { name: 'Уфа', position: [54.7388, 55.9721] as L.LatLngExpression, capital: true },
-  { name: 'Нефтекамск', position: [56.088, 54.263] as L.LatLngExpression },
-  { name: 'Октябрьский', position: [54.48, 53.47] as L.LatLngExpression },
-  { name: 'Стерлитамак', position: [53.625, 55.95] as L.LatLngExpression },
-  { name: 'Салават', position: [53.36, 55.925] as L.LatLngExpression },
-  { name: 'Кумертау', position: [52.77, 55.79] as L.LatLngExpression },
-  { name: 'Сибай', position: [52.72, 58.66] as L.LatLngExpression },
-  { name: 'Межгорье', position: [54.23, 57.96] as L.LatLngExpression },
-  { name: 'Агидель', position: [55.91, 53.93] as L.LatLngExpression },
-]
-
 function addDoubleStroke(group: L.LayerGroup, points: L.LatLngExpression[], color: string, width: number, pane: string, dashArray?: string) {
   L.polyline(points, {
     pane,
@@ -89,31 +77,7 @@ export function addStylizedBasemap(map: L.Map) {
     }).addTo(details)
   })
 
-  const labels = cityLabels.map((city) => L.marker(city.position, {
-    pane: 'markerPane',
-    interactive: false,
-    keyboard: false,
-    icon: L.divIcon({
-      className: `atlas-city-label${city.capital ? ' atlas-city-capital' : ''}`,
-      html: `<span class="atlas-city-dot"></span><span class="atlas-city-name">${city.name}</span>`,
-      iconSize: L.point(city.capital ? 82 : 96, 22),
-      iconAnchor: L.point(city.capital ? 41 : 48, 11),
-    }),
-  }).addTo(map))
-
-  const updateLabels = () => {
-    const zoom = map.getZoom()
-    labels.forEach((label, index) => {
-      const visible = zoom >= 7 || index === 0 || (zoom >= 6.5 && [1, 3].includes(index))
-      label.setOpacity(visible ? 1 : 0)
-    })
-  }
-  updateLabels()
-  map.on('zoomend', updateLabels)
-
   return () => {
-    map.off('zoomend', updateLabels)
     details.remove()
-    labels.forEach((label) => label.remove())
   }
 }

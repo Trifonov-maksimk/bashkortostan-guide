@@ -18,7 +18,6 @@ type TourismMapProps = {
 const BASHKORTOSTAN_CENTER: L.LatLngExpression = [54.735, 56.0]
 // The supplied SVG has no projection metadata, so it is registered to the
 // approximate bounds of Bashkortostan for the custom regional basemap.
-const REGION_VIEWBOX = { x: 53, y: 51.5, width: 1000, height: 1206 }
 const CITY_NAMES = new Set(['Агидель', 'Кумертау', 'Межгорье', 'Нефтекамск', 'Октябрьский', 'Салават', 'Сибай', 'Стерлитамак', 'Уфа'])
 const DECORATIVE_PATHS = new Set(['polyline2801', 'polyline2994', 'path13', 'path8483'])
 
@@ -80,18 +79,87 @@ function featureRegionId(key: string, regions: Pick<Region, 'id' | 'name'>[]) {
   return regions.find((region) => region.name.trim().toLocaleLowerCase('ru-RU').replace(/^(?:г\.\s*)|(?:\s+район)$/giu, '') === normalizedKey)?.id
 }
 
-function svgPointToLatLng(x: number, y: number) {
-  const longitude = BASHKORTOSTAN_BOUNDS.getWest() + ((x - REGION_VIEWBOX.x) / REGION_VIEWBOX.width) * (BASHKORTOSTAN_BOUNDS.getEast() - BASHKORTOSTAN_BOUNDS.getWest())
-  const latitude = BASHKORTOSTAN_BOUNDS.getNorth() - ((y - REGION_VIEWBOX.y) / REGION_VIEWBOX.height) * (BASHKORTOSTAN_BOUNDS.getNorth() - BASHKORTOSTAN_BOUNDS.getSouth())
-  return L.latLng(latitude, longitude)
+function svgPointToLatLng(svg: SVGSVGElement, x: number, y: number, map: L.Map) {
+  const viewBox = svg.viewBox.baseVal
+  if (!viewBox.width || !viewBox.height) return null
+  const northWest = map.project(BASHKORTOSTAN_BOUNDS.getNorthWest(), 0)
+  const southEast = map.project(BASHKORTOSTAN_BOUNDS.getSouthEast(), 0)
+  const projected = L.point(
+    northWest.x + ((x - viewBox.x) / viewBox.width) * (southEast.x - northWest.x),
+    northWest.y + ((y - viewBox.y) / viewBox.height) * (southEast.y - northWest.y),
+  )
+  return map.unproject(projected, 0)
+}
+
+function pathToSvgPoint(svg: SVGSVGElement, path: SVGPathElement, x: number, y: number) {
+  const screenToSvg = svg.getScreenCTM()?.inverse()
+  const pathToScreen = path.getScreenCTM()
+  if (!screenToSvg || !pathToScreen) return null
+  const point = new DOMPoint(x, y).matrixTransform(screenToSvg.multiply(pathToScreen))
+  return { x: point.x, y: point.y }
+}
+
+function territoryBounds(svg: SVGSVGElement, path: SVGPathElement, map: L.Map) {
+  const box = path.getBBox()
+  const corners = [
+    [box.x, box.y], [box.x + box.width, box.y],
+    [box.x, box.y + box.height], [box.x + box.width, box.y + box.height],
+  ]
+  const points = corners.flatMap(([x, y]) => {
+    const point = pathToSvgPoint(svg, path, x, y)
+    const latLng = point && svgPointToLatLng(svg, point.x, point.y, map)
+    return latLng ? [latLng] : []
+  })
+  return points.length ? L.latLngBounds(points) : null
+}
+
+function flyToTerritory(map: L.Map, bounds: L.LatLngBounds, isCity: boolean) {
+  map.flyToBounds(bounds, {
+    padding: [30, 30],
+    maxZoom: isCity ? 14 : 11,
+    duration: 1.6,
+    easeLinearity: 0.12,
+  })
+}
+
+function makeCityLabels(svg: SVGSVGElement, map: L.Map) {
+  const layer = L.layerGroup()
+  svg.querySelectorAll<SVGPathElement>('path.territory-city').forEach((path) => {
+    const key = path.getAttribute('data-region-key')
+    if (!path || !key) return
+    const box = path.getBBox()
+    const center = pathToSvgPoint(svg, path, box.x + box.width / 2, box.y + box.height / 2)
+    const position = center && svgPointToLatLng(svg, center.x, center.y, map)
+    if (!position) return
+    const label = document.createElement('span')
+    label.className = 'atlas-city-name'
+    label.textContent = key
+    L.marker(position, {
+      pane: 'markerPane',
+      interactive: false,
+      keyboard: false,
+      zIndexOffset: 200,
+      icon: L.divIcon({ className: 'atlas-city-label', html: label, iconSize: L.point(1, 1), iconAnchor: L.point(0, 0) }),
+    }).addTo(layer)
+  })
+  return layer
+}
+
+function syncSelectedTerritory(svg: SVGSVGElement, selectedKey: string, selectedRegionId: string, regions: Pick<Region, 'id' | 'name'>[]) {
+  svg.querySelectorAll<SVGPathElement>('[data-region-key]').forEach((path) => {
+    const key = path.getAttribute('data-region-key') ?? ''
+    const mappedRegionId = featureRegionId(key, regions)
+    const selected = key === selectedKey || (selectedKey === '' && mappedRegionId != null && String(mappedRegionId) === selectedRegionId)
+    path.classList.toggle('is-selected', selected)
+  })
 }
 
 function fitRegionOverview(map: L.Map) {
   map.fitBounds(BASHKORTOSTAN_BOUNDS, { padding: [24, 24], animate: false })
-  map.setZoom(Math.min(map.getMaxZoom(), map.getZoom() + 0.5), { animate: false })
+  map.setZoom(Math.min(map.getMaxZoom(), map.getZoom() + 0.25), { animate: false })
 }
 
-function makeTerritoryLayers(map: L.Map, markup: string, regions: Pick<Region, 'id' | 'name'>[], onSelect: (key: string, regionId?: string) => void) {
+function makeTerritoryOverlay(markup: string, regions: Pick<Region, 'id' | 'name'>[], map: L.Map, onSelect: (key: string, regionId?: string, bounds?: L.LatLngBounds, isCity?: boolean) => void) {
   const parsed = new DOMParser().parseFromString(markup, 'image/svg+xml')
   const root = parsed.documentElement
   if (root.localName !== 'svg' || parsed.querySelector('parsererror')) throw new Error('Некорректная SVG-карта')
@@ -102,64 +170,54 @@ function makeTerritoryLayers(map: L.Map, markup: string, regions: Pick<Region, '
     }
   })
 
-  const hiddenHolder = document.createElement('div')
-  hiddenHolder.setAttribute('aria-hidden', 'true')
-  hiddenHolder.style.cssText = 'position:absolute;left:-100000px;top:0;width:1000px;height:1206px;visibility:hidden;pointer-events:none;overflow:hidden'
-  const liveSvg = document.importNode(root, true) as unknown as SVGSVGElement
-  liveSvg.setAttribute('viewBox', `${REGION_VIEWBOX.x} ${REGION_VIEWBOX.y} ${REGION_VIEWBOX.width} ${REGION_VIEWBOX.height}`)
-  liveSvg.style.cssText = 'width:1000px;height:1206px'
-  hiddenHolder.append(liveSvg)
-  map.getContainer().append(hiddenHolder)
-
-  const layers: Array<{ key: string; regionId?: number; layer: L.Polygon }> = []
-  try {
-    const rootMatrix = liveSvg.getScreenCTM()?.inverse()
-    if (!rootMatrix) throw new Error('SVG transform is unavailable')
-    liveSvg.querySelectorAll<SVGPathElement>('path[id]').forEach((path) => {
-      const key = path.id
-      if (!key || DECORATIVE_PATHS.has(key)) return
-      const length = path.getTotalLength()
-      if (!Number.isFinite(length) || length <= 0) return
-      const pathMatrix = path.getScreenCTM()
-      if (!pathMatrix) return
-      const steps = Math.max(12, Math.min(180, Math.ceil(length / 12)))
-      const points = Array.from({ length: steps }, (_, index) => {
-        const point = path.getPointAtLength((length * index) / steps)
-        const local = new DOMPoint(point.x, point.y).matrixTransform(pathMatrix).matrixTransform(rootMatrix)
-        return svgPointToLatLng(local.x, local.y)
-      })
-      const isCity = CITY_NAMES.has(key)
-      const regionId = featureRegionId(key, regions)
-      const polygon = L.polygon(points, {
-        className: isCity ? 'territory-boundary territory-city' : 'territory-boundary territory-district',
-        color: isCity ? '#fffefa' : '#fffefa',
-        weight: isCity ? 1.2 : 1.5,
-        opacity: 0.92,
-        fillColor: isCity ? '#8f78bf' : '#6c9367',
-        fillOpacity: 0.28,
-        interactive: true,
-      }).addTo(map)
-      polygon.bindTooltip(isCity ? `г. ${key}` : `${key} район`, { sticky: true })
-      polygon.on('click', () => onSelect(key, regionId == null ? undefined : String(regionId)))
-      const pathElement = polygon.getElement()
-      if (pathElement) {
-        pathElement.setAttribute('role', 'button')
-        pathElement.setAttribute('tabindex', '0')
-        pathElement.setAttribute('aria-label', `${isCity ? `г. ${key}` : `${key} район`} — выбрать`)
-        pathElement.addEventListener('keydown', (rawEvent) => {
-          const event = rawEvent as KeyboardEvent
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault()
-            polygon.fire('click')
-          }
-        })
-      }
-      layers.push({ key, regionId, layer: polygon })
-    })
-  } finally {
-    hiddenHolder.remove()
-  }
-  return layers
+  root.removeAttribute('width')
+  root.removeAttribute('height')
+  root.setAttribute('preserveAspectRatio', 'none')
+  root.setAttribute('role', 'group')
+  root.setAttribute('aria-label', 'Интерактивная карта районов и городов Башкортостана')
+  root.querySelectorAll<SVGPathElement>('path[id]').forEach((path) => {
+    const key = path.id
+    if (!key || DECORATIVE_PATHS.has(key)) return
+    const isCity = CITY_NAMES.has(key)
+    path.classList.add('territory-boundary', isCity ? 'territory-city' : 'territory-district')
+    path.setAttribute('data-region-key', key)
+    path.setAttribute('data-region-type', isCity ? 'город' : 'район')
+    path.setAttribute('role', 'button')
+    path.setAttribute('tabindex', '0')
+    path.setAttribute('focusable', 'true')
+    path.setAttribute('aria-label', `${isCity ? `г. ${key}` : `${key} район`} — выбрать`)
+  })
+  const findFeature = (target: EventTarget | null) =>
+    target instanceof Element ? target.closest<SVGPathElement>('[data-region-key]') : null
+  const svg = document.importNode(root, true) as unknown as SVGSVGElement
+  svg.addEventListener('pointerover', (event) => findFeature(event.target)?.classList.add('is-hovered'))
+  svg.addEventListener('pointerout', (event) => {
+    const current = findFeature(event.target)
+    const next = findFeature((event as PointerEvent).relatedTarget)
+    if (current && current !== next) current.classList.remove('is-hovered')
+  })
+  svg.addEventListener('click', (event) => {
+    const path = findFeature(event.target)
+    const key = path?.getAttribute('data-region-key')
+    if (!path || !key) return
+    event.stopPropagation()
+    const regionId = featureRegionId(key, regions)
+    onSelect(key, regionId == null ? undefined : String(regionId), territoryBounds(svg, path, map) ?? undefined, path.getAttribute('data-region-type') === 'город')
+  })
+  svg.addEventListener('keydown', (event) => {
+    const keyboardEvent = event as KeyboardEvent
+    const path = findFeature(event.target)
+    const key = path?.getAttribute('data-region-key')
+    if (!path || !key || (keyboardEvent.key !== 'Enter' && keyboardEvent.key !== ' ')) return
+    keyboardEvent.preventDefault()
+    const regionId = featureRegionId(key, regions)
+    onSelect(key, regionId == null ? undefined : String(regionId), territoryBounds(svg, path, map) ?? undefined, path.getAttribute('data-region-type') === 'город')
+  })
+  const layer = L.svgOverlay(svg, BASHKORTOSTAN_BOUNDS, {
+    interactive: true,
+    className: 'territory-svg-overlay',
+  })
+  return { layer, svg }
 }
 
 function TourismMap({ attractions, categories, regions, regionId, onRegionChange }: TourismMapProps) {
@@ -168,7 +226,9 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
   const clustersRef = useRef<MarkerClusterGroup | null>(null)
   const markerRefs = useRef(new Map<number, L.Marker>())
   const initialPointFocusRef = useRef(false)
-  const territoryLayersRef = useRef<Array<{ key: string; regionId?: number; layer: L.Polygon }>>([])
+  const territoryLayerRef = useRef<L.SVGOverlay | null>(null)
+  const territorySvgRef = useRef<SVGSVGElement | null>(null)
+  const cityLabelsRef = useRef<L.LayerGroup | null>(null)
   const onRegionChangeRef = useRef(onRegionChange)
   const selectedRegionIdRef = useRef(regionId)
   const selectedFeatureKeyRef = useRef('')
@@ -213,9 +273,9 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
       zoomControl: false,
       maxBounds: BASHKORTOSTAN_BOUNDS.pad(0.25),
       maxBoundsViscosity: 0.82,
+      attributionControl: false,
     })
     L.control.zoom({ position: 'bottomright' }).addTo(map)
-    map.attributionControl?.addAttribution('Авторская схема Башкортостана')
     const removeBasemap = addStylizedBasemap(map)
     const query = new URLSearchParams(window.location.search)
     const latitude = Number(query.get('lat'))
@@ -278,46 +338,39 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
       .then((markup) => {
         if (cancelled) return
         setMapError('')
-        territoryLayersRef.current.forEach(({ layer }) => layer.remove())
-        territoryLayersRef.current = makeTerritoryLayers(map, markup, regions, (key, selectedId) => {
+        territoryLayerRef.current?.remove()
+        const territory = makeTerritoryOverlay(markup, regions, map, (key, selectedId, bounds, isCity) => {
           setSelectedFeatureKey(key)
           if (selectedId) onRegionChangeRef.current(selectedId)
+          if (bounds) flyToTerritory(map, bounds, Boolean(isCity))
         })
-        territoryLayersRef.current.forEach(({ layer, key, regionId: featureId }) => {
-          const selected = key === selectedFeatureKeyRef.current || (selectedFeatureKeyRef.current === '' && featureId != null && String(featureId) === selectedRegionIdRef.current)
-          layer.setStyle({
-            fillOpacity: selected ? 0.72 : 0.28,
-            weight: selected ? 2.5 : 1.3,
-            color: selected ? '#385341' : '#fffefa',
-          })
-          layer.bringToBack()
-        })
+        territoryLayerRef.current = territory.layer
+        territorySvgRef.current = territory.svg
+        territoryLayerRef.current.addTo(map)
+        cityLabelsRef.current?.remove()
+        cityLabelsRef.current = makeCityLabels(territory.svg, map).addTo(map)
+        syncSelectedTerritory(territory.svg, selectedFeatureKeyRef.current, selectedRegionIdRef.current, regions)
       })
       .catch(() => {
         if (!cancelled) setMapError('Не удалось загрузить границы районов')
       })
     return () => {
       cancelled = true
-      territoryLayersRef.current.forEach(({ layer }) => layer.remove())
-      territoryLayersRef.current = []
+      territoryLayerRef.current?.remove()
+      territoryLayerRef.current = null
+      territorySvgRef.current = null
+      cityLabelsRef.current?.remove()
+      cityLabelsRef.current = null
     }
   }, [regions])
 
   useEffect(() => {
     const map = mapRef.current
-    territoryLayersRef.current.forEach(({ layer, key, regionId: featureId }) => {
-      const selected = key === selectedFeatureKey || (selectedFeatureKey === '' && featureId != null && String(featureId) === regionId)
-      layer.setStyle({
-        fillOpacity: selected ? 0.72 : 0.28,
-        weight: selected ? 2.5 : 1.3,
-        color: selected ? '#385341' : '#fffefa',
-      })
-      if (selected) layer.bringToFront()
-    })
+    if (territorySvgRef.current) syncSelectedTerritory(territorySvgRef.current, selectedFeatureKey, regionId, regions)
     if (regionId === 'all' && map && !initialPointFocusRef.current) {
       fitRegionOverview(map)
     }
-  }, [regionId, selectedFeatureKey])
+  }, [regionId, selectedFeatureKey, regions])
 
   useEffect(() => {
     const map = mapRef.current
@@ -350,10 +403,10 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
 
     if (visibleAttractions.length > 0 && initialPointFocusRef.current && regionId === 'all') {
       initialPointFocusRef.current = false
-    } else if (visibleAttractions.length > 0 && regionId !== 'all') {
-      map.fitBounds(bounds, { padding: [36, 36], maxZoom: 9, animate: false })
+    } else if (visibleAttractions.length > 0 && regionId !== 'all' && selectedFeatureKey === '') {
+      map.flyToBounds(bounds, { padding: [36, 36], maxZoom: 9, duration: 1.6, easeLinearity: 0.12 })
     }
-  }, [visibleAttractions, regionId])
+  }, [visibleAttractions, regionId, selectedFeatureKey])
 
   const focusPlace = (place: Attraction) => {
     if (place.latitude == null || place.longitude == null) return
@@ -369,6 +422,26 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
     }
     map.flyTo([place.latitude, place.longitude], zoom, { duration: 0.6 })
     window.setTimeout(() => clusters.zoomToShowLayer(marker, () => marker.openPopup()), 650)
+  }
+
+  const selectRegion = (nextRegionId: string) => {
+    onRegionChange(nextRegionId)
+    if (nextRegionId === 'all') {
+      setSelectedFeatureKey('')
+      return
+    }
+
+    const map = mapRef.current
+    const svg = territorySvgRef.current
+    const selectedPath = svg && [...svg.querySelectorAll<SVGPathElement>('[data-region-key]')]
+      .find((path) => String(featureRegionId(path.getAttribute('data-region-key') ?? '', regions)) === nextRegionId)
+    if (!map || !svg || !selectedPath) {
+      setSelectedFeatureKey('')
+      return
+    }
+    setSelectedFeatureKey(selectedPath.getAttribute('data-region-key') ?? '')
+    const bounds = territoryBounds(svg, selectedPath, map)
+    if (bounds) flyToTerritory(map, bounds, selectedPath.getAttribute('data-region-type') === 'город')
   }
 
   return (
@@ -393,7 +466,7 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Найти место на карте" />
           </label>
           <label className="tourism-map-filter">Район или город
-            <select value={regionId} onChange={(event) => { setSelectedFeatureKey(''); onRegionChange(event.target.value) }}>
+            <select value={regionId} onChange={(event) => selectRegion(event.target.value)}>
               <option value="all">Вся республика</option>
               {regions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}
             </select>
@@ -426,6 +499,7 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
         </aside>
         <div className="tourism-map-canvas" ref={canvasRef} role="application" aria-label="Интерактивная карта районов, городов и туристических мест Башкортостана">
           {mapError && <div className="territory-map-error" role="status">{mapError}. Туристические метки остаются доступны.</div>}
+          <div className="tourism-map-credit">Авторская схема Башкортостана</div>
         </div>
       </div>
     </section>
