@@ -396,7 +396,7 @@ function AdminPage() {
                         {submission.name && <h3>{submission.name}</h3>}
                         {submission.attraction && <p className="submission-place">К месту: {submission.attraction.name}</p>}
                         <p className="submission-content">{submission.content}</p>
-                        {submission.latitude != null && submission.longitude != null && <a className="submission-coordinates" href={`https://www.openstreetmap.org/?mlat=${submission.latitude}&mlon=${submission.longitude}#map=14/${submission.latitude}/${submission.longitude}`} target="_blank" rel="noreferrer"><MapPin size={15} />{submission.latitude.toFixed(4)}, {submission.longitude.toFixed(4)}</a>}
+                        {submission.latitude != null && submission.longitude != null && <a className="submission-coordinates" href={`/?lat=${submission.latitude}&lon=${submission.longitude}#district-map`}><MapPin size={15} />{submission.latitude.toFixed(4)}, {submission.longitude.toFixed(4)}</a>}
                         <div className="submission-actions">
                           <button className="approve-button" disabled={moderatingId === submission.id} onClick={() => moderate(submission, 'approved')}><Check size={16} />{tab === 'places' ? 'Одобрить и добавить' : 'Одобрить'}</button>
                           <button className="reject-button" disabled={moderatingId === submission.id} onClick={() => { setRejectingId(rejectingId === submission.id ? null : submission.id); setRejectionNote('') }}><X size={16} />Отклонить</button>

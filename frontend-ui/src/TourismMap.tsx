@@ -5,6 +5,7 @@ import { MarkerClusterGroup } from 'leaflet.markercluster'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import { getAttractionImage, getName, type Attraction, type Category, type Region } from './tourismApi'
+import { addStylizedBasemap, BASHKORTOSTAN_BOUNDS } from './styledBasemap'
 
 type TourismMapProps = {
   attractions: Attraction[]
@@ -15,9 +16,8 @@ type TourismMapProps = {
 }
 
 const BASHKORTOSTAN_CENTER: L.LatLngExpression = [54.735, 56.0]
-// The supplied SVG has no projection metadata. These regional bounds provide an
-// initial geographic registration so its territories can share the OSM canvas.
-const REGION_BOUNDS = L.latLngBounds([51.5, 53.0], [56.6, 59.8])
+// The supplied SVG has no projection metadata, so it is registered to the
+// approximate bounds of Bashkortostan for the custom regional basemap.
 const REGION_VIEWBOX = { x: 53, y: 51.5, width: 1000, height: 1206 }
 const CITY_NAMES = new Set(['Агидель', 'Кумертау', 'Межгорье', 'Нефтекамск', 'Октябрьский', 'Салават', 'Сибай', 'Стерлитамак', 'Уфа'])
 const DECORATIVE_PATHS = new Set(['polyline2801', 'polyline2994', 'path13', 'path8483'])
@@ -81,9 +81,14 @@ function featureRegionId(key: string, regions: Pick<Region, 'id' | 'name'>[]) {
 }
 
 function svgPointToLatLng(x: number, y: number) {
-  const longitude = REGION_BOUNDS.getWest() + ((x - REGION_VIEWBOX.x) / REGION_VIEWBOX.width) * (REGION_BOUNDS.getEast() - REGION_BOUNDS.getWest())
-  const latitude = REGION_BOUNDS.getNorth() - ((y - REGION_VIEWBOX.y) / REGION_VIEWBOX.height) * (REGION_BOUNDS.getNorth() - REGION_BOUNDS.getSouth())
+  const longitude = BASHKORTOSTAN_BOUNDS.getWest() + ((x - REGION_VIEWBOX.x) / REGION_VIEWBOX.width) * (BASHKORTOSTAN_BOUNDS.getEast() - BASHKORTOSTAN_BOUNDS.getWest())
+  const latitude = BASHKORTOSTAN_BOUNDS.getNorth() - ((y - REGION_VIEWBOX.y) / REGION_VIEWBOX.height) * (BASHKORTOSTAN_BOUNDS.getNorth() - BASHKORTOSTAN_BOUNDS.getSouth())
   return L.latLng(latitude, longitude)
+}
+
+function fitRegionOverview(map: L.Map) {
+  map.fitBounds(BASHKORTOSTAN_BOUNDS, { padding: [24, 24], animate: false })
+  map.setZoom(Math.min(map.getMaxZoom(), map.getZoom() + 0.5), { animate: false })
 }
 
 function makeTerritoryLayers(map: L.Map, markup: string, regions: Pick<Region, 'id' | 'name'>[], onSelect: (key: string, regionId?: string) => void) {
@@ -162,6 +167,7 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
   const mapRef = useRef<L.Map | null>(null)
   const clustersRef = useRef<MarkerClusterGroup | null>(null)
   const markerRefs = useRef(new Map<number, L.Marker>())
+  const initialPointFocusRef = useRef(false)
   const territoryLayersRef = useRef<Array<{ key: string; regionId?: number; layer: L.Polygon }>>([])
   const onRegionChangeRef = useRef(onRegionChange)
   const selectedRegionIdRef = useRef(regionId)
@@ -202,16 +208,32 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
       zoom: 6,
       minZoom: 5,
       maxZoom: 17,
+      zoomSnap: 0.25,
       scrollWheelZoom: false,
       zoomControl: false,
+      maxBounds: BASHKORTOSTAN_BOUNDS.pad(0.25),
+      maxBoundsViscosity: 0.82,
     })
     L.control.zoom({ position: 'bottomright' }).addTo(map)
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      minZoom: 5,
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(map)
-    map.fitBounds(REGION_BOUNDS, { padding: [32, 32], animate: false })
+    map.attributionControl?.addAttribution('Авторская схема Башкортостана')
+    const removeBasemap = addStylizedBasemap(map)
+    const query = new URLSearchParams(window.location.search)
+    const latitude = Number(query.get('lat'))
+    const longitude = Number(query.get('lon'))
+    const hasPoint = query.has('lat') && query.has('lon') && Number.isFinite(latitude) && Number.isFinite(longitude)
+    const requestedPoint = hasPoint ? L.latLng(latitude, longitude) : null
+    if (requestedPoint && BASHKORTOSTAN_BOUNDS.pad(0.25).contains(requestedPoint)) {
+      initialPointFocusRef.current = true
+      map.setView(requestedPoint, 10, { animate: false })
+      L.marker(requestedPoint, {
+        icon: L.divIcon({ className: 'atlas-focused-location', html: '<span></span>', iconSize: L.point(24, 32), iconAnchor: L.point(12, 30) }),
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: 900,
+      }).addTo(map)
+    } else {
+      fitRegionOverview(map)
+    }
 
     const clusters = new MarkerClusterGroup({
       showCoverageOnHover: false,
@@ -236,6 +258,7 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
     resizeObserver.observe(container)
     return () => {
       resizeObserver.disconnect()
+      removeBasemap()
       map.remove()
       mapRef.current = null
       clustersRef.current = null
@@ -281,6 +304,7 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
   }, [regions])
 
   useEffect(() => {
+    const map = mapRef.current
     territoryLayersRef.current.forEach(({ layer, key, regionId: featureId }) => {
       const selected = key === selectedFeatureKey || (selectedFeatureKey === '' && featureId != null && String(featureId) === regionId)
       layer.setStyle({
@@ -290,6 +314,9 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
       })
       if (selected) layer.bringToFront()
     })
+    if (regionId === 'all' && map && !initialPointFocusRef.current) {
+      fitRegionOverview(map)
+    }
   }, [regionId, selectedFeatureKey])
 
   useEffect(() => {
@@ -321,7 +348,9 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
       bounds.extend([place.latitude, place.longitude])
     })
 
-    if (visibleAttractions.length > 0 && (regionId !== 'all' || !map.getBounds().contains(bounds))) {
+    if (visibleAttractions.length > 0 && initialPointFocusRef.current && regionId === 'all') {
+      initialPointFocusRef.current = false
+    } else if (visibleAttractions.length > 0 && regionId !== 'all') {
       map.fitBounds(bounds, { padding: [36, 36], maxZoom: 9, animate: false })
     }
   }, [visibleAttractions, regionId])

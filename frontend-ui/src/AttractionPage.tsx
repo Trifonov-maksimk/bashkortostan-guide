@@ -19,18 +19,6 @@ function formatDuration(minutes: number | null | undefined): string | null {
   return rest + ' мин'
 }
 
-function getMapUrl(attraction: Attraction): string | null {
-  if (attraction.latitude == null || attraction.longitude == null) return null
-  return 'https://www.openstreetmap.org/?mlat='
-    + attraction.latitude
-    + '&mlon='
-    + attraction.longitude
-    + '#map=13/'
-    + attraction.latitude
-    + '/'
-    + attraction.longitude
-}
-
 export function AttractionPage({ slug }: { slug: string }) {
   const [attraction, setAttraction] = useState<Attraction | null>(null)
   const [loading, setLoading] = useState(true)
@@ -100,7 +88,6 @@ export function AttractionPage({ slug }: { slug: string }) {
   }
 
   const image = getAttractionImage(attraction)
-  const mapUrl = getMapUrl(attraction)
   const duration = formatDuration(attraction.duration_minutes)
   const description = attraction.description || attraction.short_description
 
@@ -170,9 +157,9 @@ export function AttractionPage({ slug }: { slug: string }) {
           {attraction.address && (
             <p className="place-detail-address"><MapPin size={17} />{attraction.address}</p>
           )}
-          {mapUrl && (
-            <a className="inline-link" href={mapUrl} target="_blank" rel="noreferrer">
-              Открыть координаты на OpenStreetMap <ArrowUpRight size={16} />
+          {attraction.latitude != null && attraction.longitude != null && (
+            <a className="inline-link" href={`/?lat=${attraction.latitude}&lon=${attraction.longitude}#district-map`}>
+              Открыть на карте БашГида <ArrowUpRight size={16} />
             </a>
           )}
         </div>

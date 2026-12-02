@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import * as L from 'leaflet'
+import { addStylizedBasemap, BASHKORTOSTAN_BOUNDS } from './styledBasemap'
 
 export type MapCoordinates = { latitude: number | null; longitude: number | null }
 
@@ -29,13 +30,12 @@ function CoordinatePickerMap({ value, onChange }: {
       maxZoom: 18,
       scrollWheelZoom: false,
       zoomControl: false,
+      maxBounds: BASHKORTOSTAN_BOUNDS.pad(0.25),
+      maxBoundsViscosity: 0.82,
     })
     L.control.zoom({ position: 'bottomright' }).addTo(map)
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      minZoom: 5,
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(map)
+    map.attributionControl?.addAttribution('Авторская схема Башкортостана')
+    const removeBasemap = addStylizedBasemap(map)
 
     const markerIcon = L.divIcon({
       className: 'coordinate-picker-marker',
@@ -59,6 +59,7 @@ function CoordinatePickerMap({ value, onChange }: {
 
     return () => {
       resizeObserver.disconnect()
+      removeBasemap()
       map.remove()
       mapRef.current = null
       markerRef.current = null
