@@ -1,0 +1,518 @@
+import os
+import re
+import unicodedata
+from datetime import datetime, timezone
+
+import httpx
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import or_, select
+from sqlalchemy.orm import Session, joinedload, selectinload
+
+from app.database import get_db
+from app.models import Attraction, Category, CommunitySubmission, RouteStop, Region, TouristRoute
+from app.schemas import (
+    AttractionCreate,
+    AttractionResponse,
+    CategoryResponse,
+    CommentSubmissionCreate,
+    PlaceSuggestionCreate,
+    RegionResponse,
+    RouteResponse,
+    SubmissionModeration,
+    SubmissionResponse,
+)
+
+
+app = FastAPI(
+    title="Bashkortostan Tourism Service",
+    description=(
+        "Микросервис туристического путеводителя по Республике Башкортостан. "
+        "Предоставляет каталог достопримечательностей и туристических маршрутов."
+    ),
+    version="1.0.0",
+)
+
+FRONTEND_ORIGINS = [
+    origin.strip()
+    for origin in (
+        os.getenv("FRONTEND_ORIGINS")
+        or "http://localhost:5173,http://127.0.0.1:5173"
+    ).split(",")
+    if origin.strip()
+]
+USER_SERVICE_URL = os.getenv("USER_SERVICE_URL", "http://user-service:8000").rstrip("/")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=FRONTEND_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH"],
+    allow_headers=["Content-Type", "Authorization"],
+)
+
+
+async def get_authenticated_user(request: Request) -> dict:
+    session_token = request.cookies.get("bashkortostan_session")
+    if not session_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Требуется авторизация",
+        )
+
+    try:
+        async with httpx.AsyncClient(timeout=4.0) as client:
+            response = await client.get(
+                f"{USER_SERVICE_URL}/users/me",
+                cookies={"bashkortostan_session": session_token},
+            )
+    except httpx.HTTPError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Сервис пользователей временно недоступен",
+        ) from exc
+
+    if response.status_code == status.HTTP_401_UNAUTHORIZED:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Требуется авторизация",
+        )
+    if response.status_code != status.HTTP_200_OK:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Не удалось проверить пользователя",
+        )
+    return response.json()
+
+
+async def require_admin(user: dict = Depends(get_authenticated_user)) -> dict:
+    if not user.get("is_admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Доступ только для администратора",
+        )
+    return user
+
+
+def make_slug(value: str) -> str:
+    value = value.strip().lower()
+    replacements = {
+        "ж": "zh", "х": "kh", "ц": "ts", "ч": "ch", "ш": "sh",
+        "щ": "sch", "ю": "yu", "я": "ya", "ё": "yo",
+    }
+    for source, target in replacements.items():
+        value = value.replace(source, target)
+    value = value.translate(str.maketrans({
+        "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e",
+        "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",
+        "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t",
+        "у": "u", "ф": "f", "ь": "", "ъ": "", "ы": "y", "э": "e",
+    }))
+    value = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", value).strip("-")[:220] or "new-place"
+
+@app.get("/", tags=["Общая информация"])
+def root():
+    return {
+        "service": "Tourism Service",
+        "project": "Bashkortostan Guide",
+        "version": "1.0.0",
+        "status": "running",
+    }
+
+
+@app.get("/health", tags=["Проверка состояния"])
+def health():
+    return {"status": "healthy", "service": "tourism-service"}
+
+
+@app.get("/health/database", tags=["Проверка состояния"])
+def database_health(db: Session = Depends(get_db)):
+    try:
+        db.execute(select(1))
+        return {"status": "healthy", "database": "connected"}
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Database connection failed",
+        ) from exc
+
+
+@app.get(
+    "/categories",
+    response_model=list[CategoryResponse],
+    tags=["Категории"],
+)
+def get_categories(db: Session = Depends(get_db)):
+    return db.scalars(select(Category).order_by(Category.name)).all()
+
+
+@app.get(
+    "/regions",
+    response_model=list[RegionResponse],
+    tags=["Регионы"],
+)
+def get_regions(db: Session = Depends(get_db)):
+    return db.scalars(select(Region).order_by(Region.name)).all()
+
+
+@app.get(
+    "/attractions",
+    response_model=list[AttractionResponse],
+    tags=["Достопримечательности"],
+)
+def get_attractions(
+    q: str | None = Query(default=None, description="Поиск по названию и описанию"),
+    category_id: int | None = Query(default=None, gt=0),
+    region_id: int | None = Query(default=None, gt=0),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+):
+    statement = (
+        select(Attraction)
+        .options(
+            joinedload(Attraction.category),
+            joinedload(Attraction.region),
+        )
+        .where(Attraction.is_active.is_(True))
+    )
+
+    if q:
+        search = f"%{q.strip()}%"
+        statement = statement.where(
+            or_(
+                Attraction.name.ilike(search),
+                Attraction.short_description.ilike(search),
+                Attraction.description.ilike(search),
+            )
+        )
+
+    if category_id is not None:
+        statement = statement.where(Attraction.category_id == category_id)
+
+    if region_id is not None:
+        statement = statement.where(Attraction.region_id == region_id)
+
+    statement = statement.order_by(Attraction.name).limit(limit).offset(offset)
+
+    return db.scalars(statement).unique().all()
+
+
+@app.get(
+    "/attractions/{attraction_id}",
+    response_model=AttractionResponse,
+    tags=["Достопримечательности"],
+)
+def get_attraction(
+    attraction_id: int,
+    db: Session = Depends(get_db),
+):
+    statement = (
+        select(Attraction)
+        .options(
+            joinedload(Attraction.category),
+            joinedload(Attraction.region),
+        )
+        .where(
+            Attraction.id == attraction_id,
+            Attraction.is_active.is_(True),
+        )
+    )
+
+    attraction = db.scalars(statement).unique().first()
+
+    if attraction is None:
+        raise HTTPException(status_code=404, detail="Достопримечательность не найдена")
+
+    return attraction
+
+
+@app.get(
+    "/attractions/by-slug/{slug}",
+    response_model=AttractionResponse,
+    tags=["Достопримечательности"],
+)
+def get_attraction_by_slug(
+    slug: str,
+    db: Session = Depends(get_db),
+):
+    statement = (
+        select(Attraction)
+        .options(
+            joinedload(Attraction.category),
+            joinedload(Attraction.region),
+        )
+        .where(
+            Attraction.slug == slug,
+            Attraction.is_active.is_(True),
+        )
+    )
+
+    attraction = db.scalars(statement).unique().first()
+
+    if attraction is None:
+        raise HTTPException(status_code=404, detail="Достопримечательность не найдена")
+
+    return attraction
+
+
+@app.post(
+    "/admin/attractions",
+    response_model=AttractionResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Администрирование"],
+)
+def create_attraction(
+    payload: AttractionCreate,
+    db: Session = Depends(get_db),
+    admin: dict = Depends(require_admin),
+):
+    if db.get(Category, payload.category_id) is None:
+        raise HTTPException(status_code=422, detail="Выбрана неизвестная категория")
+    if db.get(Region, payload.region_id) is None:
+        raise HTTPException(status_code=422, detail="Выбран неизвестный район")
+
+    slug = (payload.slug or make_slug(payload.name)).strip().lower()
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+        raise HTTPException(status_code=422, detail="Slug должен быть в формате латиницы")
+    if db.scalar(select(Attraction.id).where(Attraction.slug == slug)) is not None:
+        raise HTTPException(status_code=409, detail="Место с таким адресом уже существует")
+
+    attraction = Attraction(**payload.model_dump(exclude={"slug"}), slug=slug)
+    db.add(attraction)
+    db.commit()
+    return db.scalars(
+        select(Attraction)
+        .options(joinedload(Attraction.category), joinedload(Attraction.region))
+        .where(Attraction.id == attraction.id)
+    ).unique().one()
+
+
+@app.post(
+    "/submissions/comments",
+    response_model=SubmissionResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Предложения пользователей"],
+)
+def submit_comment(
+    payload: CommentSubmissionCreate,
+    db: Session = Depends(get_db),
+    user: dict = Depends(get_authenticated_user),
+):
+    attraction = db.scalar(
+        select(Attraction).where(
+            Attraction.id == payload.attraction_id,
+            Attraction.is_active.is_(True),
+        )
+    )
+    if attraction is None:
+        raise HTTPException(status_code=404, detail="Место не найдено")
+
+    submission = CommunitySubmission(
+        kind="comment",
+        user_id=user["id"],
+        attraction_id=attraction.id,
+        content=payload.content.strip(),
+    )
+    db.add(submission)
+    db.commit()
+    db.refresh(submission)
+    return submission
+
+
+@app.post(
+    "/submissions/places",
+    response_model=SubmissionResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Предложения пользователей"],
+)
+def submit_place_suggestion(
+    payload: PlaceSuggestionCreate,
+    db: Session = Depends(get_db),
+    user: dict = Depends(get_authenticated_user),
+):
+    if db.get(Category, payload.category_id) is None:
+        raise HTTPException(status_code=422, detail="Выбрана неизвестная категория")
+    if db.get(Region, payload.region_id) is None:
+        raise HTTPException(status_code=422, detail="Выбран неизвестный район")
+
+    submission = CommunitySubmission(
+        kind="place_suggestion",
+        user_id=user["id"],
+        name=payload.name.strip(),
+        content=payload.content.strip(),
+        category_id=payload.category_id,
+        region_id=payload.region_id,
+        latitude=payload.latitude,
+        longitude=payload.longitude,
+    )
+    db.add(submission)
+    db.commit()
+    db.refresh(submission)
+    return submission
+
+
+@app.get(
+    "/submissions/mine",
+    response_model=list[SubmissionResponse],
+    tags=["Предложения пользователей"],
+)
+def get_my_submissions(
+    db: Session = Depends(get_db),
+    user: dict = Depends(get_authenticated_user),
+):
+    statement = (
+        select(CommunitySubmission)
+        .options(
+            joinedload(CommunitySubmission.attraction)
+            .joinedload(Attraction.category),
+            joinedload(CommunitySubmission.attraction)
+            .joinedload(Attraction.region),
+        )
+        .where(CommunitySubmission.user_id == user["id"])
+        .order_by(CommunitySubmission.created_at.desc())
+    )
+    return db.scalars(statement).unique().all()
+
+
+@app.get(
+    "/admin/submissions",
+    response_model=list[SubmissionResponse],
+    tags=["Администрирование"],
+)
+def get_submissions(
+    kind: str | None = Query(default=None, pattern="^(comment|place_suggestion)$"),
+    submission_status: str = Query(default="pending", alias="status", pattern="^(pending|approved|rejected|all)$"),
+    limit: int = Query(default=100, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+    admin: dict = Depends(require_admin),
+):
+    statement = select(CommunitySubmission).options(
+        joinedload(CommunitySubmission.attraction)
+        .joinedload(Attraction.category),
+        joinedload(CommunitySubmission.attraction)
+        .joinedload(Attraction.region),
+    )
+    if kind:
+        statement = statement.where(CommunitySubmission.kind == kind)
+    if submission_status != "all":
+        statement = statement.where(CommunitySubmission.status == submission_status)
+    statement = statement.order_by(CommunitySubmission.created_at.desc())
+    return db.scalars(statement.limit(limit).offset(offset)).unique().all()
+
+
+@app.patch(
+    "/admin/submissions/{submission_id}",
+    response_model=SubmissionResponse,
+    tags=["Администрирование"],
+)
+def moderate_submission(
+    submission_id: int,
+    payload: SubmissionModeration,
+    db: Session = Depends(get_db),
+    admin: dict = Depends(require_admin),
+):
+    submission = db.get(CommunitySubmission, submission_id)
+    if submission is None:
+        raise HTTPException(status_code=404, detail="Предложение не найдено")
+    if submission.status != "pending":
+        raise HTTPException(status_code=409, detail="Предложение уже обработано")
+
+    if payload.status == "approved" and submission.kind == "place_suggestion":
+        slug = make_slug(submission.name or "new-place")
+        candidate = slug
+        suffix = 2
+        while db.scalar(select(Attraction.id).where(Attraction.slug == candidate)) is not None:
+            ending = f"-{suffix}"
+            candidate = f"{slug[:220 - len(ending)]}{ending}"
+            suffix += 1
+
+        attraction = Attraction(
+            name=submission.name or "Новое место",
+            slug=candidate,
+            short_description=submission.content[:500],
+            description=submission.content,
+            category_id=submission.category_id,
+            region_id=submission.region_id,
+            latitude=submission.latitude,
+            longitude=submission.longitude,
+            is_active=True,
+        )
+        db.add(attraction)
+        db.flush()
+        submission.attraction_id = attraction.id
+
+    submission.status = payload.status
+    submission.admin_note = payload.admin_note.strip() if payload.admin_note else None
+    submission.moderated_by_user_id = admin["id"]
+    submission.moderated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(submission)
+    return db.scalars(
+        select(CommunitySubmission)
+        .options(
+            joinedload(CommunitySubmission.attraction)
+            .joinedload(Attraction.category),
+            joinedload(CommunitySubmission.attraction)
+            .joinedload(Attraction.region),
+        )
+        .where(CommunitySubmission.id == submission.id)
+    ).unique().one()
+
+
+@app.get(
+    "/routes",
+    response_model=list[RouteResponse],
+    tags=["Туристические маршруты"],
+)
+def get_routes(db: Session = Depends(get_db)):
+    statement = (
+        select(TouristRoute)
+        .options(
+            selectinload(TouristRoute.stops)
+            .joinedload(RouteStop.attraction)
+            .joinedload(Attraction.category),
+            selectinload(TouristRoute.stops)
+            .joinedload(RouteStop.attraction)
+            .joinedload(Attraction.region),
+        )
+        .where(TouristRoute.is_active.is_(True))
+        .order_by(TouristRoute.name)
+    )
+
+    return db.scalars(statement).unique().all()
+
+
+@app.get(
+    "/routes/{route_id}",
+    response_model=RouteResponse,
+    tags=["Туристические маршруты"],
+)
+def get_route(
+    route_id: int,
+    db: Session = Depends(get_db),
+):
+    statement = (
+        select(TouristRoute)
+        .options(
+            selectinload(TouristRoute.stops)
+            .joinedload("attraction")
+            .joinedload("category"),
+            selectinload(TouristRoute.stops)
+            .joinedload("attraction")
+            .joinedload("region"),
+        )
+        .where(
+            TouristRoute.id == route_id,
+            TouristRoute.is_active.is_(True),
+        )
+    )
+
+    route = db.scalars(statement).unique().first()
+
+    if route is None:
+        raise HTTPException(status_code=404, detail="Маршрут не найден")
+
+    return route

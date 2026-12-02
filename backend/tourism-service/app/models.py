@@ -1,0 +1,144 @@
+﻿from datetime import datetime
+
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.database import Base
+
+
+class Category(Base):
+    __tablename__ = "categories"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
+    slug: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text)
+
+    attractions: Mapped[list["Attraction"]] = relationship(back_populates="category")
+
+
+class Region(Base):
+    __tablename__ = "regions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(150), unique=True, nullable=False)
+    region_type: Mapped[str] = mapped_column(String(50), default="район")
+    description: Mapped[str | None] = mapped_column(Text)
+
+    attractions: Mapped[list["Attraction"]] = relationship(back_populates="region")
+
+
+class Attraction(Base):
+    __tablename__ = "attractions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200), nullable=False, index=True)
+    slug: Mapped[str] = mapped_column(String(220), unique=True, nullable=False)
+    short_description: Mapped[str] = mapped_column(String(500), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text)
+
+    category_id: Mapped[int] = mapped_column(ForeignKey("categories.id"), nullable=False)
+    region_id: Mapped[int] = mapped_column(ForeignKey("regions.id"), nullable=False)
+
+    address: Mapped[str | None] = mapped_column(String(300))
+    latitude: Mapped[float | None] = mapped_column(Float)
+    longitude: Mapped[float | None] = mapped_column(Float)
+
+    image_url: Mapped[str | None] = mapped_column(String(500))
+    opening_hours: Mapped[str | None] = mapped_column(String(200))
+    ticket_price: Mapped[str | None] = mapped_column(String(100))
+    duration_minutes: Mapped[int | None] = mapped_column(Integer)
+    best_season: Mapped[str | None] = mapped_column(String(150))
+
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    category: Mapped["Category"] = relationship(back_populates="attractions")
+    region: Mapped["Region"] = relationship(back_populates="attractions")
+    route_stops: Mapped[list["RouteStop"]] = relationship(back_populates="attraction")
+    submissions: Mapped[list["CommunitySubmission"]] = relationship(
+        back_populates="attraction"
+    )
+
+
+class CommunitySubmission(Base):
+    __tablename__ = "community_submissions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(
+        String(24), default="pending", nullable=False, index=True
+    )
+    user_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    attraction_id: Mapped[int | None] = mapped_column(
+        ForeignKey("attractions.id"), nullable=True
+    )
+    name: Mapped[str | None] = mapped_column(String(200))
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id"))
+    region_id: Mapped[int | None] = mapped_column(ForeignKey("regions.id"))
+    latitude: Mapped[float | None] = mapped_column(Float)
+    longitude: Mapped[float | None] = mapped_column(Float)
+    admin_note: Mapped[str | None] = mapped_column(String(500))
+    moderated_by_user_id: Mapped[int | None] = mapped_column(Integer)
+    moderated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    attraction: Mapped["Attraction | None"] = relationship(back_populates="submissions")
+
+
+class TouristRoute(Base):
+    __tablename__ = "routes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    slug: Mapped[str] = mapped_column(String(220), unique=True, nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+
+    duration_hours: Mapped[float | None] = mapped_column(Float)
+    difficulty: Mapped[str] = mapped_column(String(50), default="легкий")
+    start_point: Mapped[str | None] = mapped_column(String(200))
+    end_point: Mapped[str | None] = mapped_column(String(200))
+
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+    stops: Mapped[list["RouteStop"]] = relationship(
+        back_populates="route",
+        cascade="all, delete-orphan",
+        order_by="RouteStop.position",
+    )
+
+
+class RouteStop(Base):
+    __tablename__ = "route_stops"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    route_id: Mapped[int] = mapped_column(ForeignKey("routes.id"), nullable=False)
+    attraction_id: Mapped[int] = mapped_column(ForeignKey("attractions.id"), nullable=False)
+
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text)
+    travel_minutes_from_previous: Mapped[int | None] = mapped_column(Integer)
+
+    route: Mapped["TouristRoute"] = relationship(back_populates="stops")
+    attraction: Mapped["Attraction"] = relationship(back_populates="route_stops")
+
+    __table_args__ = (
+        UniqueConstraint("route_id", "position", name="uq_route_stop_position"),
+    )

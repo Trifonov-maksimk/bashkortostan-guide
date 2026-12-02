@@ -1,0 +1,271 @@
+export const TOURISM_API = import.meta.env.DEV
+  ? '/tourism-api'
+  : import.meta.env.VITE_TOURISM_API_URL ?? ''
+
+export const USER_API = import.meta.env.DEV
+  ? ''
+  : import.meta.env.VITE_USER_API_URL ?? ''
+
+export type Category = {
+  id: number
+  name: string
+  slug: string
+  description?: string | null
+}
+
+export type Region = {
+  id: number
+  name: string
+  region_type?: string
+  description?: string | null
+}
+
+export type Attraction = {
+  id: number
+  name: string
+  slug: string
+  short_description: string
+  description?: string | null
+  category_id: number
+  region_id: number
+  address?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  image_url?: string | null
+  opening_hours?: string | null
+  ticket_price?: string | null
+  duration_minutes?: number | null
+  best_season?: string | null
+  category: Category
+  region: Region
+}
+
+export type AttractionQuery = {
+  query?: string
+  categoryId?: number | null
+  regionId?: number | null
+  limit?: number
+  offset?: number
+  signal?: AbortSignal
+}
+
+export type AttractionInput = Omit<Attraction, 'id' | 'category' | 'region' | 'slug'> & {
+  slug?: string | null
+}
+
+export type CommunitySubmission = {
+  id: number
+  kind: 'comment' | 'place_suggestion'
+  status: 'pending' | 'approved' | 'rejected'
+  user_id: number
+  attraction_id: number | null
+  name: string | null
+  content: string
+  category_id: number | null
+  region_id: number | null
+  latitude: number | null
+  longitude: number | null
+  admin_note: string | null
+  created_at: string
+  attraction: Attraction | null
+}
+
+export type AdminManagedUser = {
+  id: number
+  username: string
+  email: string | null
+  display_name: string | null
+  is_admin: boolean
+  email_verified: boolean
+  created_at: string
+}
+
+async function sendJson<T>(path: string, method: 'POST' | 'PATCH', body: unknown): Promise<T> {
+  const response = await fetch(TOURISM_API + path, {
+    method,
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!response.ok) {
+    if (response.status === 401) throw new Error('Требуется войти в аккаунт')
+    if (response.status === 403) throw new Error('Нет прав администратора')
+    const payload = await response.json().catch(() => null) as { detail?: string } | null
+    throw new Error(payload?.detail || 'Не удалось выполнить запрос')
+  }
+  return response.json() as Promise<T>
+}
+
+export async function createAdminAttraction(payload: AttractionInput): Promise<Attraction> {
+  return sendJson<Attraction>('/admin/attractions', 'POST', payload)
+}
+
+export async function fetchAdminSubmissions(
+  kind: 'comment' | 'place_suggestion',
+): Promise<CommunitySubmission[]> {
+  const response = await fetch(`${TOURISM_API}/admin/submissions?kind=${kind}&status=pending`, {
+    credentials: 'include',
+  })
+  return readJson<CommunitySubmission[]>(response)
+}
+
+export async function fetchMySubmissions(): Promise<CommunitySubmission[]> {
+  const response = await fetch(`${TOURISM_API}/submissions/mine`, { credentials: 'include' })
+  return readJson<CommunitySubmission[]>(response)
+}
+
+export async function moderateSubmission(
+  id: number,
+  status: 'approved' | 'rejected',
+  adminNote?: string,
+): Promise<CommunitySubmission> {
+  return sendJson<CommunitySubmission>(`/admin/submissions/${id}`, 'PATCH', {
+    status,
+    admin_note: adminNote?.trim() || null,
+  })
+}
+
+export async function fetchAdminUsers(): Promise<AdminManagedUser[]> {
+  const response = await fetch(`${USER_API}/admin/users`, { credentials: 'include' })
+  if (!response.ok) {
+    if (response.status === 401) throw new Error('Требуется войти в аккаунт')
+    if (response.status === 403) throw new Error('Нет прав администратора')
+    throw new Error('Не удалось загрузить список пользователей')
+  }
+  return response.json() as Promise<AdminManagedUser[]>
+}
+
+export async function updateAdminRole(userId: number, isAdmin: boolean): Promise<AdminManagedUser> {
+  const response = await fetch(`${USER_API}/admin/users/${userId}/role`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ is_admin: isAdmin }),
+  })
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { detail?: string } | null
+    throw new Error(payload?.detail || 'Не удалось изменить права пользователя')
+  }
+  return response.json() as Promise<AdminManagedUser>
+}
+
+export async function changePassword(payload: {
+  current_password: string
+  new_password: string
+}): Promise<{ message: string }> {
+  const response = await fetch(`${USER_API}/auth/change-password`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!response.ok) {
+    const result = await response.json().catch(() => null) as { detail?: string | Array<{ msg?: string }> } | null
+    const detail = Array.isArray(result?.detail)
+      ? result.detail.map((item) => item.msg).filter(Boolean).join('. ')
+      : result?.detail
+    throw new Error(detail || 'Не удалось изменить пароль')
+  }
+  return response.json() as Promise<{ message: string }>
+}
+
+async function sendSubmission<T>(path: string, body: unknown): Promise<T> {
+  const response = await fetch(TOURISM_API + path, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (response.status === 401) throw new Error('Требуется войти в аккаунт')
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { detail?: string } | null
+    throw new Error(payload?.detail || 'Не удалось отправить предложение')
+  }
+  return response.json() as Promise<T>
+}
+
+export async function submitComment(
+  attractionId: number,
+  content: string,
+): Promise<CommunitySubmission> {
+  return sendSubmission<CommunitySubmission>('/submissions/comments', {
+    attraction_id: attractionId,
+    content,
+  })
+}
+
+export async function submitPlaceSuggestion(payload: {
+  name: string
+  content: string
+  category_id: number
+  region_id: number
+  latitude: number
+  longitude: number
+}): Promise<CommunitySubmission> {
+  return sendSubmission<CommunitySubmission>('/submissions/places', payload)
+}
+
+async function readJson<T>(response: Response): Promise<T> {
+  if (!response.ok) {
+    throw new Error(response.status === 404 ? 'not-found' : 'request-failed')
+  }
+  return response.json() as Promise<T>
+}
+
+export async function fetchCategories(signal?: AbortSignal): Promise<Category[]> {
+  const response = await fetch(TOURISM_API + '/categories', { signal })
+  return readJson<Category[]>(response)
+}
+
+export async function fetchRegions(signal?: AbortSignal): Promise<Region[]> {
+  const response = await fetch(TOURISM_API + '/regions', { signal })
+  return readJson<Region[]>(response)
+}
+
+export async function fetchAttractions({
+  query,
+  categoryId,
+  regionId,
+  limit = 20,
+  offset = 0,
+  signal,
+}: AttractionQuery = {}): Promise<Attraction[]> {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+  })
+  if (query?.trim()) params.set('q', query.trim())
+  if (categoryId != null) params.set('category_id', String(categoryId))
+  if (regionId != null) params.set('region_id', String(regionId))
+
+  const response = await fetch(TOURISM_API + '/attractions?' + params.toString(), { signal })
+  return readJson<Attraction[]>(response)
+}
+
+export async function fetchAttractionBySlug(
+  slug: string,
+  signal?: AbortSignal,
+): Promise<Attraction> {
+  const response = await fetch(
+    TOURISM_API + '/attractions/by-slug/' + encodeURIComponent(slug),
+    { signal },
+  )
+  return readJson<Attraction>(response)
+}
+
+export function getName(value: { name: string } | string | null | undefined): string {
+  return typeof value === 'string' ? value : value?.name ?? ''
+}
+
+const localAttractionImages: Record<string, string> = {
+  toratau: '/toratau-hero.png',
+  yuraktau: '/places/yuraktau.jpg',
+  'lake-bannoe': '/places/lake-bannoe.jpg',
+  'gadelsha-waterfall': '/places/gadelsha-waterfall.jpg',
+  'shulgan-tash': '/places/shulgan-tash.jpg',
+  'bashkiria-national-park': '/places/bashkiria-park.jpg',
+}
+
+export function getAttractionImage(attraction: Pick<Attraction, 'image_url' | 'slug'>): string | null {
+  return attraction.image_url || localAttractionImages[attraction.slug] || null
+}

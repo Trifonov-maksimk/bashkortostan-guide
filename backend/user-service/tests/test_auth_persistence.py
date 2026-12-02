@@ -1,0 +1,112 @@
+import os
+import unittest
+from http.cookies import SimpleCookie
+
+os.environ.setdefault("DATABASE_URL", "sqlite://")
+os.environ.setdefault("SECRET_KEY", "unit-test-only-key")
+
+from fastapi import HTTPException
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+from starlette.requests import Request
+from starlette.responses import Response
+
+from app.database import Base
+from app.dependencies import get_current_user
+from app.main import create_or_get_vk_user, logout, set_session_cookie
+from app.models import AuthSession, ExternalIdentity, User
+
+
+class AuthPersistenceTests(unittest.TestCase):
+    def setUp(self):
+        self.engine = create_engine(
+            "sqlite://",
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
+        Base.metadata.create_all(self.engine)
+        self.db = Session(self.engine)
+
+    def tearDown(self):
+        self.db.close()
+        self.engine.dispose()
+
+    def request_with_cookie(self, token: str) -> Request:
+        return Request(
+            {
+                "type": "http",
+                "asgi": {"version": "3.0"},
+                "http_version": "1.1",
+                "method": "GET",
+                "scheme": "http",
+                "path": "/users/me",
+                "raw_path": b"/users/me",
+                "query_string": b"",
+                "headers": [
+                    (b"host", b"localhost"),
+                    (b"cookie", f"bashkortostan_session={token}".encode()),
+                ],
+                "server": ("localhost", 80),
+                "client": ("localhost", 1234),
+            }
+        )
+
+    def test_vk_identity_reuses_the_existing_local_user(self):
+        profile = {"user_id": "2468", "first_name": "Айгуль", "last_name": "Юсупова"}
+        first = create_or_get_vk_user(self.db, profile, 2468)
+        self.db.commit()
+        second = create_or_get_vk_user(self.db, profile, 2468)
+
+        self.assertEqual(first.id, second.id)
+        self.assertEqual(first.display_name, "Айгуль Юсупова")
+        self.assertEqual(
+            self.db.scalar(select(ExternalIdentity).where(ExternalIdentity.subject == "2468")).user_id,
+            first.id,
+        )
+
+    def test_vk_email_collision_does_not_link_another_account(self):
+        existing = User(
+            username="local-user",
+            email="traveler@example.com",
+            password_hash="already-hashed",
+        )
+        self.db.add(existing)
+        self.db.flush()
+
+        vk_user = create_or_get_vk_user(
+            self.db,
+            {"user_id": "1357", "email": "traveler@example.com"},
+            1357,
+        )
+
+        self.assertNotEqual(existing.id, vk_user.id)
+        self.assertIsNone(vk_user.email)
+
+    def test_logout_revokes_the_server_side_session(self):
+        user = User(username="session-user", email="session@example.com", password_hash="hash")
+        self.db.add(user)
+        self.db.flush()
+
+        response = Response()
+        set_session_cookie(response, user.id, self.db)
+        cookie = SimpleCookie()
+        cookie.load(response.headers["set-cookie"])
+        token = cookie["bashkortostan_session"].value
+        request = self.request_with_cookie(token)
+
+        self.assertEqual(get_current_user(request, None, self.db).id, user.id)
+        logout(request, Response(), self.db)
+
+        with self.assertRaises(HTTPException) as raised:
+            get_current_user(request, None, self.db)
+        self.assertEqual(raised.exception.status_code, 401)
+        stored_session = self.db.get(
+            AuthSession,
+            self.db.scalar(select(AuthSession.token_hash)),
+        )
+        self.assertIsNotNone(stored_session.revoked_at)
+
+
+if __name__ == "__main__":
+    unittest.main()

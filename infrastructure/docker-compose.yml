@@ -1,0 +1,124 @@
+services:
+
+  user-db:
+    image: postgres:17-alpine
+    container_name: bashkortostan-user-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${USER_DB_NAME}
+      POSTGRES_USER: ${USER_DB_USER}
+      POSTGRES_PASSWORD: ${USER_DB_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - user_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  tourism-db:
+    image: postgres:17-alpine
+    container_name: bashkortostan-tourism-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${TOURISM_DB_NAME}
+      POSTGRES_USER: ${TOURISM_DB_USER}
+      POSTGRES_PASSWORD: ${TOURISM_DB_PASSWORD}
+    ports:
+      - "5434:5432"
+    volumes:
+      - tourism_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ai-db:
+    image: postgres:17-alpine
+    container_name: bashkortostan-ai-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${AI_DB_NAME}
+      POSTGRES_USER: ${AI_DB_USER}
+      POSTGRES_PASSWORD: ${AI_DB_PASSWORD}
+    ports:
+      - "5435:5432"
+    volumes:
+      - ai_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  user-service:
+    build:
+      context: ..
+      dockerfile: backend/user-service/Dockerfile
+    container_name: bashkortostan-user-service
+    ports:
+      - "127.0.0.1:8001:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://${USER_DB_USER}:${USER_DB_PASSWORD}@user-db:5432/${USER_DB_NAME}
+      SECRET_KEY: ${SECRET_KEY}
+      JWT_ALGORITHM: ${JWT_ALGORITHM}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES}
+      VK_ID_CLIENT_ID: ${VK_ID_CLIENT_ID:-}
+      VK_ID_REDIRECT_URI: ${VK_ID_REDIRECT_URI:-http://localhost:8001/auth/vk/callback}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-}
+      ADMIN_USER_IDS: ${ADMIN_USER_IDS:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      SMTP_USE_SSL: ${SMTP_USE_SSL:-false}
+    depends_on:
+      user-db:
+        condition: service_healthy
+
+  tourism-service:
+    build:
+      context: ..
+      dockerfile: backend/tourism-service/Dockerfile
+    container_name: bashkortostan-tourism-service
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${TOURISM_DB_USER}:${TOURISM_DB_PASSWORD}@tourism-db:5432/${TOURISM_DB_NAME}
+      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      USER_SERVICE_URL: http://user-service:8000
+    ports:
+      - "127.0.0.1:8002:8000"
+    depends_on:
+      tourism-db:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+
+  ai-service:
+    build:
+      context: ..
+      dockerfile: backend/ai-service/Dockerfile
+    container_name: bashkortostan-ai-service
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${AI_DB_USER}:${AI_DB_PASSWORD}@ai-db:5432/${AI_DB_NAME}
+      TOURISM_SERVICE_URL: http://tourism-service:8000
+    ports:
+      - "8003:8000"
+    depends_on:
+      ai-db:
+        condition: service_healthy
+      tourism-service:
+        condition: service_started
+
+volumes:
+  user_db_data:
+  tourism_db_data:
+  ai_db_data:
