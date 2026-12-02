@@ -7,6 +7,9 @@ import {
   Search,
   Sparkles,
   MapPin,
+  Clock3,
+  ChevronDown,
+  Footprints,
   LogIn,
   LogOut,
   Menu,
@@ -22,11 +25,13 @@ import {
   fetchAttractions,
   fetchCategories,
   fetchRegions,
+  fetchRoutes,
   getAttractionImage,
   getName,
   USER_API,
   type Attraction,
   type Category,
+  type TouristRoute,
 } from './tourismApi'
 import './App.css'
 
@@ -85,11 +90,40 @@ function normalizeMapRegionName(name: string) {
   return mapRegionKey(name).toLocaleLowerCase('ru-RU')
 }
 
+function routeNoun(count: number) {
+  const lastTwo = count % 100
+  const last = count % 10
+  if (lastTwo >= 11 && lastTwo <= 14) return 'маршрутов'
+  if (last === 1) return 'маршрут'
+  if (last >= 2 && last <= 4) return 'маршрута'
+  return 'маршрутов'
+}
+
+function stopNoun(count: number) {
+  const lastTwo = count % 100
+  const last = count % 10
+  if (lastTwo >= 11 && lastTwo <= 14) return 'остановок'
+  if (last === 1) return 'остановка'
+  if (last >= 2 && last <= 4) return 'остановки'
+  return 'остановок'
+}
+
+function routeMetricLabel(count: number) {
+  const noun = routeNoun(count)
+  if (noun === 'маршрут') return 'уникальный маршрут'
+  return noun === 'маршрута' ? 'уникальных маршрута' : 'уникальных маршрутов'
+}
+
 function HomePage() {
   const [attractions, setAttractions] = useState<Attraction[]>([])
   const [mapAttractions, setMapAttractions] = useState<Attraction[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [regions, setRegions] = useState<RegionMapRegion[]>([])
+  const [routes, setRoutes] = useState<TouristRoute[]>([])
+  const [routesLoading, setRoutesLoading] = useState(true)
+  const [routesError, setRoutesError] = useState(false)
+  const [routesRetry, setRoutesRetry] = useState(0)
+  const [expandedRouteId, setExpandedRouteId] = useState<number | null>(null)
   const [selectedRegionId, setSelectedRegionId] = useState('all')
   const [selectedRegionKey, setSelectedRegionKey] = useState('Ишимбайский')
   const [search, setSearch] = useState('')
@@ -182,6 +216,19 @@ function HomePage() {
       .catch(() => setMapAttractions([]))
     return () => controller.abort()
   }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchRoutes(controller.signal)
+      .then(setRoutes)
+      .catch(() => {
+        if (!controller.signal.aborted) setRoutesError(true)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setRoutesLoading(false)
+      })
+    return () => controller.abort()
+  }, [routesRetry])
 
   useEffect(() => {
     const queryKey = (activeCategoryId ?? 'all') + '|' + search.trim()
@@ -352,8 +399,8 @@ function HomePage() {
               <span>туристических места</span>
             </div>
             <div>
-              <strong>12</strong>
-              <span>уникальных маршрутов</span>
+              <strong>{routesLoading ? '—' : routes.length}</strong>
+              <span>{routesLoading ? 'маршрутов' : routeMetricLabel(routes.length)}</span>
             </div>
             <div>
               <strong>7</strong>
@@ -521,24 +568,93 @@ function HomePage() {
         )}
       </section>
 
-      <section className="quote-section" id="routes">
-        <div className="quote-background" />
-        <div className="quote-content">
-          <span>03 — В ПУТЬ</span>
-          <h2>
-            Лучшие истории
-            <br />
-            случаются <em>в дороге.</em>
-          </h2>
-          <p>
-            Готовые маршруты помогут увидеть больше,
-            не тратя время на планирование.
-          </p>
-          <button className="button-light" onClick={() => {
-            document.getElementById('places')?.scrollIntoView({ behavior: 'smooth' })
-          }}>
-            Выбрать направление <ArrowRight size={18} />
-          </button>
+      <section className="routes-section" id="routes">
+        <div className="quote-section">
+          <div className="quote-background" />
+          <div className="quote-content">
+            <span>03 — В ПУТЬ</span>
+            <h2>
+              Лучшие истории
+              <br />
+              случаются <em>в дороге.</em>
+            </h2>
+            <p>
+              Готовые маршруты помогут увидеть больше,
+              не тратя время на планирование.
+            </p>
+            <a className="button-light" href="#route-list">
+              Смотреть маршруты <ArrowRight size={18} />
+            </a>
+          </div>
+        </div>
+        <div className="route-list-section section" id="route-list">
+          <div className="section-heading">
+            <div>
+              <span className="section-label">ПОДБОРКИ ДЛЯ ПУТЕШЕСТВИЯ</span>
+              <h2>Маршруты <em>по Башкортостану</em></h2>
+              <p>План поездки с остановками, временем в пути и заметками о местах.</p>
+            </div>
+            {!routesLoading && !routesError && <span className="places-count">{routes.length} {routeNoun(routes.length)}</span>}
+          </div>
+          {routesLoading ? (
+            <div className="routes-state" role="status">Загружаем маршруты…</div>
+          ) : routesError ? (
+            <div className="routes-state" role="alert">
+              Не удалось загрузить маршруты.
+              <button className="category" onClick={() => {
+                setRoutesLoading(true)
+                setRoutesError(false)
+                setRoutesRetry((value) => value + 1)
+              }}>Повторить</button>
+            </div>
+          ) : routes.length === 0 ? (
+            <div className="routes-state">Маршруты скоро появятся. Пока можно выбрать места в каталоге.</div>
+          ) : (
+            <div className="route-cards">
+              {routes.map((route) => {
+                const expanded = expandedRouteId === route.id
+                const image = route.stops.length ? getAttractionImage(route.stops[0].attraction) : null
+                return (
+                  <article className={expanded ? 'route-card is-expanded' : 'route-card'} key={route.id}>
+                    {image
+                      ? <img className="route-card-image" src={image} alt="" loading="lazy" />
+                      : <div className="route-card-image route-card-image-placeholder"><Mountain size={30} /></div>}
+                    <div className="route-card-content">
+                      <div className="route-card-meta">
+                        <span><Footprints size={14} /> {route.difficulty}</span>
+                        {route.duration_hours != null && <span><Clock3 size={14} /> {route.duration_hours} ч</span>}
+                        <span><MapPin size={14} /> {route.stops.length} {stopNoun(route.stops.length)}</span>
+                      </div>
+                      <h3>{route.name}</h3>
+                      <p>{route.description}</p>
+                      {(route.start_point || route.end_point) && <small className="route-card-endpoints">{route.start_point || 'Башкортостан'} → {route.end_point || 'Башкортостан'}</small>}
+                      {expanded && (
+                        <ol className="route-stops" id={`route-stops-${route.id}`}>
+                          {route.stops.map((stop) => (
+                            <li key={stop.id}>
+                              <a href={`/places/${encodeURIComponent(stop.attraction.slug)}`}>{stop.attraction.name}</a>
+                              {stop.notes && <p>{stop.notes}</p>}
+                              {stop.travel_minutes_from_previous != null && <small>В пути: {stop.travel_minutes_from_previous} мин.</small>}
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                      <button
+                        className="route-card-toggle"
+                        type="button"
+                        aria-expanded={expanded}
+                        aria-controls={expanded ? `route-stops-${route.id}` : undefined}
+                        disabled={route.stops.length === 0}
+                        onClick={() => setExpandedRouteId(expanded ? null : route.id)}
+                      >
+                        {route.stops.length === 0 ? 'Точки маршрута скоро появятся' : expanded ? 'Свернуть остановки' : 'Посмотреть остановки'} <ChevronDown size={16} />
+                      </button>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          )}
         </div>
       </section>
 

@@ -40,6 +40,26 @@ export type Attraction = {
   region: Region
 }
 
+export type TouristRouteStop = {
+  id: number
+  position: number
+  notes: string | null
+  travel_minutes_from_previous: number | null
+  attraction: Attraction
+}
+
+export type TouristRoute = {
+  id: number
+  name: string
+  slug: string
+  description: string
+  duration_hours: number | null
+  difficulty: string
+  start_point: string | null
+  end_point: string | null
+  stops: TouristRouteStop[]
+}
+
 export type AttractionQuery = {
   query?: string
   categoryId?: number | null
@@ -276,6 +296,11 @@ export async function fetchAttractions({
 
   const response = await fetch(TOURISM_API + '/attractions?' + params.toString(), { signal })
   return readJson<Attraction[]>(response)
+}
+
+export async function fetchRoutes(signal?: AbortSignal): Promise<TouristRoute[]> {
+  const response = await fetch(TOURISM_API + '/routes', { signal })
+  return readJson<TouristRoute[]>(response)
 }
 
 export async function fetchAttractionBySlug(
