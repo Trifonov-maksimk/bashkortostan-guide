@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { LocateFixed, MapPin, Search } from 'lucide-react'
 import * as L from 'leaflet'
 import { MarkerClusterGroup } from 'leaflet.markercluster'
-import { RegionSvgFilter } from './RegionSvgFilter'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import { getAttractionImage, getName, type Attraction, type Category, type Region } from './tourismApi'
@@ -16,6 +15,12 @@ type TourismMapProps = {
 }
 
 const BASHKORTOSTAN_CENTER: L.LatLngExpression = [54.735, 56.0]
+// The supplied SVG has no projection metadata. These regional bounds provide an
+// initial geographic registration so its territories can share the OSM canvas.
+const REGION_BOUNDS = L.latLngBounds([51.5, 53.0], [56.6, 59.8])
+const REGION_VIEWBOX = { x: 53, y: 51.5, width: 1000, height: 1206 }
+const CITY_NAMES = new Set(['Агидель', 'Кумертау', 'Межгорье', 'Нефтекамск', 'Октябрьский', 'Салават', 'Сибай', 'Стерлитамак', 'Уфа'])
+const DECORATIVE_PATHS = new Set(['polyline2801', 'polyline2994', 'path13', 'path8483'])
 
 function markerColor(category: string) {
   const value = category.toLocaleLowerCase('ru-RU')
@@ -70,13 +75,108 @@ function makePopup(place: Attraction) {
   return wrapper
 }
 
+function featureRegionId(key: string, regions: Pick<Region, 'id' | 'name'>[]) {
+  const normalizedKey = key.trim().toLocaleLowerCase('ru-RU').replace(/\s+район$/u, '')
+  return regions.find((region) => region.name.trim().toLocaleLowerCase('ru-RU').replace(/^(?:г\.\s*)|(?:\s+район)$/giu, '') === normalizedKey)?.id
+}
+
+function svgPointToLatLng(x: number, y: number) {
+  const longitude = REGION_BOUNDS.getWest() + ((x - REGION_VIEWBOX.x) / REGION_VIEWBOX.width) * (REGION_BOUNDS.getEast() - REGION_BOUNDS.getWest())
+  const latitude = REGION_BOUNDS.getNorth() - ((y - REGION_VIEWBOX.y) / REGION_VIEWBOX.height) * (REGION_BOUNDS.getNorth() - REGION_BOUNDS.getSouth())
+  return L.latLng(latitude, longitude)
+}
+
+function makeTerritoryLayers(map: L.Map, markup: string, regions: Pick<Region, 'id' | 'name'>[], onSelect: (key: string, regionId?: string) => void) {
+  const parsed = new DOMParser().parseFromString(markup, 'image/svg+xml')
+  const root = parsed.documentElement
+  if (root.localName !== 'svg' || parsed.querySelector('parsererror')) throw new Error('Некорректная SVG-карта')
+  root.querySelectorAll('script, foreignObject, iframe, object, embed, #rect7168').forEach((node) => node.remove())
+  ;[root, ...root.querySelectorAll('*')].forEach((node) => {
+    for (const attribute of [...node.attributes]) {
+      if (/^on/i.test(attribute.name) || /javascript:/i.test(attribute.value) || (/^(?:xlink:)?href$/i.test(attribute.name) && !attribute.value.trim().startsWith('#'))) node.removeAttribute(attribute.name)
+    }
+  })
+
+  const hiddenHolder = document.createElement('div')
+  hiddenHolder.setAttribute('aria-hidden', 'true')
+  hiddenHolder.style.cssText = 'position:absolute;left:-100000px;top:0;width:1000px;height:1206px;visibility:hidden;pointer-events:none;overflow:hidden'
+  const liveSvg = document.importNode(root, true) as unknown as SVGSVGElement
+  liveSvg.setAttribute('viewBox', `${REGION_VIEWBOX.x} ${REGION_VIEWBOX.y} ${REGION_VIEWBOX.width} ${REGION_VIEWBOX.height}`)
+  liveSvg.style.cssText = 'width:1000px;height:1206px'
+  hiddenHolder.append(liveSvg)
+  map.getContainer().append(hiddenHolder)
+
+  const layers: Array<{ key: string; regionId?: number; layer: L.Polygon }> = []
+  try {
+    const rootMatrix = liveSvg.getScreenCTM()?.inverse()
+    if (!rootMatrix) throw new Error('SVG transform is unavailable')
+    liveSvg.querySelectorAll<SVGPathElement>('path[id]').forEach((path) => {
+      const key = path.id
+      if (!key || DECORATIVE_PATHS.has(key)) return
+      const length = path.getTotalLength()
+      if (!Number.isFinite(length) || length <= 0) return
+      const pathMatrix = path.getScreenCTM()
+      if (!pathMatrix) return
+      const steps = Math.max(12, Math.min(180, Math.ceil(length / 12)))
+      const points = Array.from({ length: steps }, (_, index) => {
+        const point = path.getPointAtLength((length * index) / steps)
+        const local = new DOMPoint(point.x, point.y).matrixTransform(pathMatrix).matrixTransform(rootMatrix)
+        return svgPointToLatLng(local.x, local.y)
+      })
+      const isCity = CITY_NAMES.has(key)
+      const regionId = featureRegionId(key, regions)
+      const polygon = L.polygon(points, {
+        className: isCity ? 'territory-boundary territory-city' : 'territory-boundary territory-district',
+        color: isCity ? '#fffefa' : '#fffefa',
+        weight: isCity ? 1.2 : 1.5,
+        opacity: 0.92,
+        fillColor: isCity ? '#8f78bf' : '#6c9367',
+        fillOpacity: 0.28,
+        interactive: true,
+      }).addTo(map)
+      polygon.bindTooltip(isCity ? `г. ${key}` : `${key} район`, { sticky: true })
+      polygon.on('click', () => onSelect(key, regionId == null ? undefined : String(regionId)))
+      const pathElement = polygon.getElement()
+      if (pathElement) {
+        pathElement.setAttribute('role', 'button')
+        pathElement.setAttribute('tabindex', '0')
+        pathElement.setAttribute('aria-label', `${isCity ? `г. ${key}` : `${key} район`} — выбрать`)
+        pathElement.addEventListener('keydown', (rawEvent) => {
+          const event = rawEvent as KeyboardEvent
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            polygon.fire('click')
+          }
+        })
+      }
+      layers.push({ key, regionId, layer: polygon })
+    })
+  } finally {
+    hiddenHolder.remove()
+  }
+  return layers
+}
+
 function TourismMap({ attractions, categories, regions, regionId, onRegionChange }: TourismMapProps) {
   const canvasRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const clustersRef = useRef<MarkerClusterGroup | null>(null)
   const markerRefs = useRef(new Map<number, L.Marker>())
+  const territoryLayersRef = useRef<Array<{ key: string; regionId?: number; layer: L.Polygon }>>([])
+  const onRegionChangeRef = useRef(onRegionChange)
+  const selectedRegionIdRef = useRef(regionId)
+  const selectedFeatureKeyRef = useRef('')
+  const [mapError, setMapError] = useState('')
+  const [selectedFeatureKey, setSelectedFeatureKey] = useState('')
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState('all')
+
+  useEffect(() => {
+    onRegionChangeRef.current = onRegionChange
+    selectedRegionIdRef.current = regionId
+  }, [onRegionChange, regionId])
+
+  useEffect(() => { selectedFeatureKeyRef.current = selectedFeatureKey }, [selectedFeatureKey])
 
   const mappedAttractions = useMemo(
     () => attractions.filter((place) => Number.isFinite(place.latitude) && Number.isFinite(place.longitude)),
@@ -111,6 +211,7 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map)
+    map.fitBounds(REGION_BOUNDS, { padding: [32, 32], animate: false })
 
     const clusters = new MarkerClusterGroup({
       showCoverageOnHover: false,
@@ -141,6 +242,55 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
       markers.clear()
     }
   }, [])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    let cancelled = false
+    fetch('/bashkortostan-regions.svg')
+      .then((response) => {
+        if (!response.ok) throw new Error('Карта территорий недоступна')
+        return response.text()
+      })
+      .then((markup) => {
+        if (cancelled) return
+        setMapError('')
+        territoryLayersRef.current.forEach(({ layer }) => layer.remove())
+        territoryLayersRef.current = makeTerritoryLayers(map, markup, regions, (key, selectedId) => {
+          setSelectedFeatureKey(key)
+          if (selectedId) onRegionChangeRef.current(selectedId)
+        })
+        territoryLayersRef.current.forEach(({ layer, key, regionId: featureId }) => {
+          const selected = key === selectedFeatureKeyRef.current || (selectedFeatureKeyRef.current === '' && featureId != null && String(featureId) === selectedRegionIdRef.current)
+          layer.setStyle({
+            fillOpacity: selected ? 0.72 : 0.28,
+            weight: selected ? 2.5 : 1.3,
+            color: selected ? '#385341' : '#fffefa',
+          })
+          layer.bringToBack()
+        })
+      })
+      .catch(() => {
+        if (!cancelled) setMapError('Не удалось загрузить границы районов')
+      })
+    return () => {
+      cancelled = true
+      territoryLayersRef.current.forEach(({ layer }) => layer.remove())
+      territoryLayersRef.current = []
+    }
+  }, [regions])
+
+  useEffect(() => {
+    territoryLayersRef.current.forEach(({ layer, key, regionId: featureId }) => {
+      const selected = key === selectedFeatureKey || (selectedFeatureKey === '' && featureId != null && String(featureId) === regionId)
+      layer.setStyle({
+        fillOpacity: selected ? 0.72 : 0.28,
+        weight: selected ? 2.5 : 1.3,
+        color: selected ? '#385341' : '#fffefa',
+      })
+      if (selected) layer.bringToFront()
+    })
+  }, [regionId, selectedFeatureKey])
 
   useEffect(() => {
     const map = mapRef.current
@@ -193,14 +343,18 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
   }
 
   return (
-    <section className="tourism-map-section" id="tourism-map">
+    <section className="tourism-map-section" id="district-map">
       <div className="tourism-map-heading">
         <div>
-          <span className="section-label">МЕСТА НА КАРТЕ</span>
-          <h2>Башкортостан — <em>ближе, чем кажется</em></h2>
-          <p>Найдите достопримечательности рядом и постройте свой маршрут по региону.</p>
+          <span className="section-label">02 — ИССЛЕДУЙ РЕГИОН</span>
+          <h2>Башкортостан <em>на одной карте</em></h2>
+          <p>Выберите район или город, найдите достопримечательности и изучайте регион, не переключаясь между картами.</p>
         </div>
-        <span className="tourism-map-count"><MapPin size={15} />{placeCountLabel(visibleAttractions.length)}</span>
+        <div className="tourism-map-heading-meta">
+          <span className="tourism-map-count"><MapPin size={15} />{placeCountLabel(visibleAttractions.length)}</span>
+          <span className="territory-map-total">54 района · 9 городов</span>
+          <span className="territory-map-legend"><i className="legend-district" /> Районы <i className="legend-city" /> Города</span>
+        </div>
       </div>
 
       <div className="tourism-map-layout">
@@ -210,16 +364,12 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Найти место на карте" />
           </label>
           <label className="tourism-map-filter">Район или город
-            <select value={regionId} onChange={(event) => onRegionChange(event.target.value)}>
+            <select value={regionId} onChange={(event) => { setSelectedFeatureKey(''); onRegionChange(event.target.value) }}>
               <option value="all">Вся республика</option>
               {regions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}
             </select>
           </label>
-          <RegionSvgFilter
-            regions={regions}
-            selectedRegionId={regionId === 'all' ? '' : regionId}
-            onSelect={(id) => onRegionChange(id || 'all')}
-          />
+          {selectedFeatureKey && <div className="territory-selected" aria-live="polite">На карте выбрано: <strong>{CITY_NAMES.has(selectedFeatureKey) ? `г. ${selectedFeatureKey}` : `${selectedFeatureKey} район`}</strong></div>}
           <label className="tourism-map-filter">Категория
             <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
               <option value="all">Все категории</option>
@@ -245,7 +395,9 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
           </div>
           <a className="tourism-map-suggest" href="/suggest-place"><LocateFixed size={15} /> Добавить точку</a>
         </aside>
-        <div className="tourism-map-canvas" ref={canvasRef} role="application" aria-label="Карта туристических мест Башкортостана" />
+        <div className="tourism-map-canvas" ref={canvasRef} role="application" aria-label="Интерактивная карта районов, городов и туристических мест Башкортостана">
+          {mapError && <div className="territory-map-error" role="status">{mapError}. Туристические метки остаются доступны.</div>}
+        </div>
       </div>
     </section>
   )

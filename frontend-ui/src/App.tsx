@@ -15,7 +15,6 @@ import {
   Menu,
   X,
 } from 'lucide-react'
-import { RegionMap, type RegionMapAttraction, type RegionMapRegion } from './RegionMap'
 import { AttractionPage } from './AttractionPage'
 import { AdminPage } from './AdminPage'
 import { SuggestPlacePage } from './SuggestPlacePage'
@@ -32,6 +31,7 @@ import {
   type Attraction,
   type Category,
   type TouristRoute,
+  type Region,
 } from './tourismApi'
 import './App.css'
 
@@ -82,14 +82,6 @@ function App() {
 
 const CATALOG_PAGE_SIZE = 12
 
-function mapRegionKey(name: string) {
-  return name.trim().replace(/^г\.\s*/iu, '').replace(/\s+район$/iu, '').trim()
-}
-
-function normalizeMapRegionName(name: string) {
-  return mapRegionKey(name).toLocaleLowerCase('ru-RU')
-}
-
 function routeNoun(count: number) {
   const lastTwo = count % 100
   const last = count % 10
@@ -118,14 +110,13 @@ function HomePage() {
   const [attractions, setAttractions] = useState<Attraction[]>([])
   const [mapAttractions, setMapAttractions] = useState<Attraction[]>([])
   const [categories, setCategories] = useState<Category[]>([])
-  const [regions, setRegions] = useState<RegionMapRegion[]>([])
+  const [regions, setRegions] = useState<Region[]>([])
   const [routes, setRoutes] = useState<TouristRoute[]>([])
   const [routesLoading, setRoutesLoading] = useState(true)
   const [routesError, setRoutesError] = useState(false)
   const [routesRetry, setRoutesRetry] = useState(0)
   const [expandedRouteId, setExpandedRouteId] = useState<number | null>(null)
   const [selectedRegionId, setSelectedRegionId] = useState('all')
-  const [selectedRegionKey, setSelectedRegionKey] = useState('Ишимбайский')
   const [search, setSearch] = useState('')
   const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null)
   const [catalogLoading, setCatalogLoading] = useState(true)
@@ -187,27 +178,6 @@ function HomePage() {
       .catch(() => setRegions([]))
     return () => controller.abort()
   }, [])
-
-  const initialRegion = regions.find((region) =>
-    normalizeMapRegionName(region.name) === normalizeMapRegionName(selectedRegionKey),
-  )
-  const activeMapRegionId = selectedRegionId === 'all' && selectedRegionKey === 'Ишимбайский'
-    ? String(initialRegion?.id ?? 'all')
-    : selectedRegionId
-
-  const handleRegionFeatureSelect = (key: string) => {
-    setSelectedRegionKey(key)
-    const matchingRegion = regions.find((region) =>
-      normalizeMapRegionName(region.name) === normalizeMapRegionName(key),
-    )
-    setSelectedRegionId(matchingRegion ? String(matchingRegion.id) : 'all')
-  }
-
-  const handleMapRegionChange = (regionId: string) => {
-    setSelectedRegionId(regionId || 'all')
-    const matchingRegion = regions.find((region) => String(region.id) === regionId)
-    setSelectedRegionKey(matchingRegion ? mapRegionKey(matchingRegion.name) : '')
-  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -301,8 +271,7 @@ function HomePage() {
 
         <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
           <a href="#places" onClick={() => setMenuOpen(false)}>Места</a>
-          <a href="#district-map" onClick={() => setMenuOpen(false)}>Районы</a>
-          <a href="#tourism-map" onClick={() => setMenuOpen(false)}>Места на карте</a>
+          <a href="#district-map" onClick={() => setMenuOpen(false)}>Интерактивная карта</a>
           <a href="#routes" onClick={() => setMenuOpen(false)}>Маршруты</a>
           <a href="#about" onClick={() => setMenuOpen(false)}>О регионе</a>
         </nav>
@@ -442,20 +411,13 @@ function HomePage() {
         </div>
       </section>
 
-      <RegionMap
-        regions={regions}
-        attractions={mapAttractions as RegionMapAttraction[]}
-        selectedKey={selectedRegionKey}
-        onSelectFeature={handleRegionFeatureSelect}
-      />
-
-      <Suspense fallback={<section className="tourism-map-section tourism-map-loading" id="tourism-map">Загружаем интерактивную карту…</section>}>
+      <Suspense fallback={<section className="tourism-map-section tourism-map-loading" id="district-map">Загружаем интерактивную карту…</section>}>
         <TourismMap
           attractions={mapAttractions}
           categories={categories}
           regions={regions}
-          regionId={activeMapRegionId}
-          onRegionChange={handleMapRegionChange}
+          regionId={selectedRegionId}
+          onRegionChange={setSelectedRegionId}
         />
       </Suspense>
 

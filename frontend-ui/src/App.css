@@ -1898,6 +1898,11 @@ h1 em, h2 em {
 .tourism-map-heading h2 em { color: #9a6b50; font-weight: 500; }
 .tourism-map-heading p { max-width: 610px; margin: 0; color: #6f7c70; font-size: 16px; line-height: 1.6; }
 .tourism-map-count { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 3px; padding: 10px 13px; border: 1px solid #dce2d7; border-radius: 30px; background: #f8f8f2; color: #47634d; font-size: 13px; white-space: nowrap; }
+.tourism-map-heading-meta { display: grid; justify-items: end; gap: 12px; }
+.territory-map-legend { display: flex; align-items: center; gap: 7px; color: #758175; font-size: 12px; white-space: nowrap; }
+.territory-map-total { color: #7a857a; font-size: 11px; letter-spacing: .3px; }
+.territory-map-legend i { width: 10px; height: 10px; border: 1px solid #fffefa; border-radius: 3px; background: #6c9367; }
+.territory-map-legend .legend-city { margin-left: 5px; background: #8f78bf; }
 .tourism-map-layout { display: grid; grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); width: min(1320px, 100%); min-height: 590px; margin: 0 auto; overflow: hidden; border: 1px solid #dce1d7; border-radius: 18px; background: #fffefa; box-shadow: 0 18px 50px #27372910; }
 .tourism-map-sidebar { display: flex; flex-direction: column; min-height: 590px; padding: 20px; border-right: 1px solid #e8e9e1; }
 .tourism-map-sidebar { overflow-y: auto; scrollbar-color: #c4d0c1 transparent; scrollbar-width: thin; }
@@ -1907,6 +1912,8 @@ h1 em, h2 em {
 .tourism-map-filter { display: grid; gap: 7px; margin-top: 15px; color: #68756a; font-size: 14px; }
 .tourism-map-filter select { width: 100%; min-height: 42px; padding: 0 12px; appearance: none; border: 1px solid #e1e4da; border-radius: 8px; outline: 0; background: #fff; color: #385341; font: inherit; font-size: 14px; }
 .tourism-map-filter select:focus { border-color: #91a58e; box-shadow: 0 0 0 3px #8795781a; }
+.territory-selected { margin-top: 10px; padding: 10px 12px; border-left: 3px solid #6c9367; border-radius: 5px; background: #f0f4ed; color: #778276; font-size: 12px; }
+.territory-selected strong { display: block; margin-top: 3px; color: #34503b; font-size: 13px; font-weight: 600; }
 .region-svg-filter { margin-top: 14px; padding: 11px; border: 1px solid #e4e8df; border-radius: 10px; background: #f8f8f2; }
 .region-svg-filter-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #546458; font-size: 11px; }
 .region-svg-filter-heading button { padding: 5px 7px; border: 0; border-radius: 5px; background: #e8eee5; color: #4a694e; font: inherit; font-size: 10px; }
@@ -1933,6 +1940,10 @@ h1 em, h2 em {
 .tourism-map-empty { margin: 8px 5px; color: #879187; font-size: 14px; line-height: 1.6; }
 .tourism-map-suggest { min-height: 43px; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: auto; padding-top: 13px; border-top: 1px solid #eeeee7; color: #496a50; font-size: 14px; font-weight: 600; }
 .tourism-map-canvas { position: relative; min-width: 0; min-height: 590px; background: #e8ece3; isolation: isolate; }
+.tourism-map-canvas .territory-boundary { cursor: pointer; transition: fill-opacity .16s ease, stroke-width .16s ease; }
+.tourism-map-canvas .territory-boundary:hover { fill-opacity: .62 !important; stroke: #385341; stroke-width: 2px; }
+.tourism-map-canvas .territory-city:hover { fill: #7259a7; }
+.territory-map-error { position: absolute; z-index: 500; top: 12px; left: 12px; max-width: 290px; padding: 9px 12px; border: 1px solid #e8d5c4; border-radius: 8px; background: #fffefa; color: #865f45; font-size: 12px; box-shadow: 0 3px 12px #27372918; }
 .tourism-map-canvas .leaflet-container { width: 100%; height: 100%; min-height: 590px; background: #e8ece3; font-family: 'DM Sans', sans-serif; }
 .tourism-map-canvas .leaflet-control-attribution { padding: 3px 7px; border-radius: 5px 0 0; color: #4f5e52; font-size: 11px; }
 .tourism-map-canvas .leaflet-control-attribution a { color: #3c6847; }
