@@ -4,9 +4,10 @@ import unicodedata
 from datetime import datetime, timezone
 
 import httpx
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.database import get_db
@@ -16,7 +17,10 @@ from app.schemas import (
     AttractionResponse,
     CategoryResponse,
     CommentSubmissionCreate,
+    CommentSubmissionUpdate,
+    AttractionReviewSummary,
     PlaceSuggestionCreate,
+    PublicReviewResponse,
     RegionResponse,
     RouteResponse,
     SubmissionModeration,
@@ -47,7 +51,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=FRONTEND_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Content-Type", "Authorization"],
 )
 
@@ -257,6 +261,59 @@ def get_attraction_by_slug(
     return attraction
 
 
+@app.get(
+    "/attractions/{attraction_id}/reviews",
+    response_model=AttractionReviewSummary,
+    tags=["Отзывы и оценки"],
+)
+def get_attraction_reviews(
+    attraction_id: int,
+    db: Session = Depends(get_db),
+):
+    attraction = db.scalar(
+        select(Attraction.id).where(
+            Attraction.id == attraction_id,
+            Attraction.is_active.is_(True),
+        )
+    )
+    if attraction is None:
+        raise HTTPException(status_code=404, detail="Место не найдено")
+
+    average_rating, rating_count = db.execute(
+        select(
+            func.avg(CommunitySubmission.rating),
+            func.count(CommunitySubmission.rating),
+        ).where(
+            CommunitySubmission.kind == "comment",
+            CommunitySubmission.status == "approved",
+            CommunitySubmission.attraction_id == attraction_id,
+        )
+    ).one()
+    reviews = db.scalars(
+        select(CommunitySubmission)
+        .where(
+            CommunitySubmission.kind == "comment",
+            CommunitySubmission.status == "approved",
+            CommunitySubmission.attraction_id == attraction_id,
+        )
+        .order_by(CommunitySubmission.created_at.desc(), CommunitySubmission.id.desc())
+        .limit(100)
+    ).all()
+    return AttractionReviewSummary(
+        average_rating=round(float(average_rating), 1) if average_rating is not None else None,
+        rating_count=rating_count,
+        reviews=[
+            PublicReviewResponse(
+                id=review.id,
+                content=review.content,
+                rating=review.rating,
+                created_at=review.created_at,
+            )
+            for review in reviews
+        ],
+    )
+
+
 @app.post(
     "/admin/attractions",
     response_model=AttractionResponse,
@@ -309,16 +366,108 @@ def submit_comment(
     if attraction is None:
         raise HTTPException(status_code=404, detail="Место не найдено")
 
+    existing_review = db.scalar(
+        select(CommunitySubmission.id).where(
+            CommunitySubmission.kind == "comment",
+            CommunitySubmission.user_id == user["id"],
+            CommunitySubmission.attraction_id == attraction.id,
+        )
+    )
+    if existing_review is not None:
+        raise HTTPException(status_code=409, detail="Вы уже оставляли отзыв к этому месту. Откройте его, чтобы изменить.")
+
     submission = CommunitySubmission(
         kind="comment",
         user_id=user["id"],
         attraction_id=attraction.id,
         content=payload.content.strip(),
+        rating=payload.rating,
     )
     db.add(submission)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Вы уже оставили оценку этому месту") from exc
+    db.refresh(submission)
+    return submission
+
+
+@app.get(
+    "/submissions/comments/mine/{attraction_id}",
+    response_model=SubmissionResponse | None,
+    tags=["Предложения пользователей"],
+)
+def get_my_attraction_review(
+    attraction_id: int,
+    db: Session = Depends(get_db),
+    user: dict = Depends(get_authenticated_user),
+):
+    return db.scalar(
+        select(CommunitySubmission)
+        .where(
+            CommunitySubmission.kind == "comment",
+            CommunitySubmission.user_id == user["id"],
+            CommunitySubmission.attraction_id == attraction_id,
+        )
+        .order_by(CommunitySubmission.created_at.desc(), CommunitySubmission.id.desc())
+    )
+
+
+@app.patch(
+    "/submissions/comments/{submission_id}",
+    response_model=SubmissionResponse,
+    tags=["Предложения пользователей"],
+)
+def update_my_review(
+    submission_id: int,
+    payload: CommentSubmissionUpdate,
+    db: Session = Depends(get_db),
+    user: dict = Depends(get_authenticated_user),
+):
+    submission = db.scalar(
+        select(CommunitySubmission).where(
+            CommunitySubmission.id == submission_id,
+            CommunitySubmission.kind == "comment",
+            CommunitySubmission.user_id == user["id"],
+        )
+    )
+    if submission is None:
+        raise HTTPException(status_code=404, detail="Отзыв не найден")
+
+    submission.content = payload.content.strip()
+    submission.rating = payload.rating
+    submission.status = "pending"
+    submission.admin_note = None
+    submission.moderated_by_user_id = None
+    submission.moderated_at = None
     db.commit()
     db.refresh(submission)
     return submission
+
+
+@app.delete(
+    "/submissions/comments/{submission_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    tags=["Предложения пользователей"],
+)
+def delete_my_review(
+    submission_id: int,
+    db: Session = Depends(get_db),
+    user: dict = Depends(get_authenticated_user),
+):
+    submission = db.scalar(
+        select(CommunitySubmission).where(
+            CommunitySubmission.id == submission_id,
+            CommunitySubmission.kind == "comment",
+            CommunitySubmission.user_id == user["id"],
+        )
+    )
+    if submission is None:
+        raise HTTPException(status_code=404, detail="Отзыв не найден")
+    db.delete(submission)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @app.post(

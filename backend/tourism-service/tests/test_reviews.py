@@ -1,0 +1,144 @@
+import os
+import unittest
+
+os.environ.setdefault("DATABASE_URL", "sqlite://")
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+from fastapi.testclient import TestClient
+
+from app.database import Base, get_db
+from app.main import app, get_authenticated_user
+from app.models import Attraction, Category, CommunitySubmission, Region
+
+
+class AttractionReviewTests(unittest.TestCase):
+    def setUp(self):
+        self.engine = create_engine(
+            "sqlite://",
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
+        Base.metadata.create_all(self.engine)
+        self.db = Session(self.engine)
+        category = Category(name="Природа", slug="nature")
+        region = Region(name="Ишимбайский район", region_type="район")
+        self.db.add_all([category, region])
+        self.db.flush()
+        self.attraction = Attraction(
+            name="Шихан Торатау",
+            slug="toratau",
+            short_description="Природный памятник Башкортостана.",
+            category_id=category.id,
+            region_id=region.id,
+            is_active=True,
+        )
+        self.db.add(self.attraction)
+        self.db.flush()
+        self.user_id = 7
+        app.dependency_overrides[get_db] = lambda: self.db
+        app.dependency_overrides[get_authenticated_user] = lambda: {"id": self.user_id, "is_admin": False}
+        self.client = TestClient(app)
+
+    def tearDown(self):
+        app.dependency_overrides.clear()
+        self.db.close()
+        self.engine.dispose()
+
+    def test_public_summary_uses_approved_reviews_only(self):
+        self.db.add_all([
+            CommunitySubmission(kind="comment", status="approved", user_id=1, attraction_id=self.attraction.id, content="Прекрасное место.", rating=5),
+            CommunitySubmission(kind="comment", status="approved", user_id=2, attraction_id=self.attraction.id, content="Красивый вид.", rating=4),
+            CommunitySubmission(kind="comment", status="approved", user_id=3, attraction_id=self.attraction.id, content="Старый отзыв без оценки."),
+            CommunitySubmission(kind="comment", status="pending", user_id=4, attraction_id=self.attraction.id, content="Ещё проверяется.", rating=1),
+        ])
+        self.db.commit()
+
+        response = self.client.get(f"/attractions/{self.attraction.id}/reviews")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["average_rating"], 4.5)
+        self.assertEqual(response.json()["rating_count"], 2)
+        self.assertEqual(len(response.json()["reviews"]), 3)
+
+    def test_user_can_submit_only_one_rated_review_per_attraction(self):
+        payload = {"attraction_id": self.attraction.id, "content": "Понравились виды и тропа.", "rating": 5}
+        first = self.client.post("/submissions/comments", json=payload)
+        duplicate = self.client.post("/submissions/comments", json=payload)
+
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(first.json()["rating"], 5)
+        self.assertEqual(duplicate.status_code, 409)
+
+    def test_user_can_update_their_review_and_it_returns_to_moderation(self):
+        review = CommunitySubmission(
+            kind="comment",
+            status="approved",
+            user_id=self.user_id,
+            attraction_id=self.attraction.id,
+            content="Исходный отзыв.",
+            rating=3,
+            admin_note="Опубликовано.",
+            moderated_by_user_id=2,
+        )
+        self.db.add(review)
+        self.db.commit()
+
+        response = self.client.patch(
+            f"/submissions/comments/{review.id}",
+            json={"content": "Обновлённый отзыв о поездке.", "rating": 5},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["content"], "Обновлённый отзыв о поездке.")
+        self.assertEqual(response.json()["rating"], 5)
+        self.assertEqual(response.json()["status"], "pending")
+        self.assertIsNone(response.json()["admin_note"])
+        self.assertIsNone(response.json()["moderated_by_user_id"])
+
+    def test_user_can_read_and_delete_their_review(self):
+        review = CommunitySubmission(
+            kind="comment",
+            status="pending",
+            user_id=self.user_id,
+            attraction_id=self.attraction.id,
+            content="Отзыв участника.",
+            rating=4,
+        )
+        self.db.add(review)
+        self.db.commit()
+
+        own_review = self.client.get(f"/submissions/comments/mine/{self.attraction.id}")
+        deleted = self.client.delete(f"/submissions/comments/{review.id}")
+        missing = self.client.get(f"/submissions/comments/mine/{self.attraction.id}")
+
+        self.assertEqual(own_review.status_code, 200)
+        self.assertEqual(own_review.json()["id"], review.id)
+        self.assertEqual(deleted.status_code, 204)
+        self.assertIsNone(missing.json())
+
+    def test_users_cannot_edit_or_delete_another_users_review(self):
+        review = CommunitySubmission(
+            kind="comment",
+            status="pending",
+            user_id=999,
+            attraction_id=self.attraction.id,
+            content="Чужой отзыв.",
+            rating=4,
+        )
+        self.db.add(review)
+        self.db.commit()
+
+        update = self.client.patch(
+            f"/submissions/comments/{review.id}",
+            json={"content": "Подмена отзыва.", "rating": 1},
+        )
+        delete = self.client.delete(f"/submissions/comments/{review.id}")
+
+        self.assertEqual(update.status_code, 404)
+        self.assertEqual(delete.status_code, 404)
+
+
+if __name__ == "__main__":
+    unittest.main()

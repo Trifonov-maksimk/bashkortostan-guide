@@ -1293,6 +1293,19 @@ h1 em, h2 em {
   color: #34483a;
   font-size: 13px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.place-visit-card dd a {
+  color: #496b4d;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.place-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
 }
 
 .place-visit-empty,
@@ -1726,6 +1739,34 @@ h1 em, h2 em {
 .community-comment textarea, .community-suggest-form input, .community-suggest-form textarea, .community-suggest-form select { width: 100%; min-height: 44px; padding: 11px 13px; border: 1px solid #dfe2d8; border-radius: 9px; outline: none; background: #fffefa; color: #294635; font: inherit; font-size: 12px; font-weight: 400; }
 .community-comment textarea, .community-suggest-form textarea { resize: vertical; line-height: 1.6; }
 .community-comment textarea:focus, .community-suggest-form input:focus, .community-suggest-form textarea:focus, .community-suggest-form select:focus { border-color: #9eae9d; box-shadow: 0 0 0 3px #8795781a; }
+.place-rating-summary, .place-reviews-score { display: inline-flex; align-items: center; gap: 7px; color: #a87442; }
+.place-rating-summary { margin: 3px 0 18px; }
+.place-rating-summary strong, .place-reviews-score strong { color: #405a45; font-size: 17px; }
+.place-rating-summary span, .place-reviews-score span { color: #879187; font-size: 12px; }
+.place-reviews.section { padding-top: 45px; padding-bottom: 48px; border-top: 1px solid #e4e5db; }
+.place-reviews-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+.place-reviews-heading h2 { margin: 8px 0 0; color: #294635; font-family: 'Playfair Display', serif; font-size: clamp(25px, 3vw, 34px); font-weight: 500; }
+.place-reviews-score { padding: 10px 13px; border: 1px solid #e5e6dc; border-radius: 10px; background: #fffefa; }
+.place-review-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.place-review-card { padding: 17px; border: 1px solid #e8e9e1; border-radius: 11px; background: #fffefa; }
+.place-review-card-meta { display: flex; justify-content: space-between; gap: 10px; color: #405a45; font-size: 12px; }
+.place-review-card-meta time { color: #92998f; font-size: 11px; }
+.place-review-stars, .account-review-rating { display: flex; align-items: center; gap: 3px; margin-top: 9px; color: #b77e47; }
+.place-review-card > p { margin: 10px 0 0; color: #68766b; font-size: 13px; line-height: 1.65; white-space: pre-wrap; }
+.place-reviews-empty { margin: 0; color: #879187; font-size: 13px; line-height: 1.6; }
+.community-review-status { padding: 10px 12px; border-left: 2px solid #aeb99f; background: #f0f2e9; color: #68766b; font-size: 12px; line-height: 1.5; }
+.community-rating-picker { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; }
+.community-rating-picker legend { width: 100%; margin-bottom: 8px; color: #495a4e; font-size: 11px; font-weight: 600; }
+.community-rating-picker button { display: grid; width: 34px; height: 34px; place-items: center; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #c18a50; cursor: pointer; }
+.community-rating-picker button:hover, .community-rating-picker button:focus-visible { background: #f4eddf; outline: none; }
+.community-rating-picker > span { margin-left: 8px; color: #879187; font-size: 12px; }
+.account-review-rating { margin: 7px 0; font-size: 12px; }
+.account-review-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.account-review-actions > button { display: inline-flex; align-items: center; gap: 5px; padding: 5px 0; border: 0; background: transparent; color: #a16b59; font: inherit; font-size: 11px; cursor: pointer; }
+.account-review-actions > button:disabled { opacity: .55; cursor: wait; }
+.account-review-error { color: #9a4e43; font-size: 12px; }
+.admin-review-rating, .submission-review-rating { color: #a87442; font-size: 11px; font-weight: 600; }
+.submission-review-rating { display: inline-block; margin-top: 2px; }
 .community-form-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 3px; }
 .community-form-footer .button-primary { min-height: 43px; padding: 0 16px; border: 0; border-radius: 8px; background: #ac7250; color: white; font-size: 11px; font-weight: 600; white-space: nowrap; }
 .community-form-footer .button-primary:hover { background: #955f40; }
@@ -1770,6 +1811,9 @@ h1 em, h2 em {
   .community-suggest-grid { grid-template-columns: 1fr; }
   .community-form-footer { align-items: stretch; flex-direction: column; }
   .community-form-footer .button-primary { width: 100%; }
+  .place-reviews-heading { align-items: flex-start; flex-direction: column; }
+  .place-review-list { grid-template-columns: 1fr; }
+  .community-rating-picker { flex-wrap: wrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {

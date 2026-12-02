@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, CheckCircle2, Clock3, LogOut, MapPin, MessageCircle, ShieldCheck } from 'lucide-react'
-import { fetchMySubmissions, type CommunitySubmission, USER_API } from './tourismApi'
+import { ArrowLeft, CheckCircle2, Clock3, LogOut, MapPin, MessageCircle, ShieldCheck, Star, Trash2 } from 'lucide-react'
+import { deleteMyReview, fetchMySubmissions, type CommunitySubmission, USER_API } from './tourismApi'
 
 type AccountUser = {
   id: number
@@ -24,6 +24,8 @@ function AccountPage() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [logoutBusy, setLogoutBusy] = useState(false)
+  const [deletingReviewId, setDeletingReviewId] = useState<number | null>(null)
+  const [reviewActionError, setReviewActionError] = useState('')
 
   useEffect(() => {
     let active = true
@@ -51,6 +53,20 @@ function AccountPage() {
       await fetch(`${USER_API}/auth/logout`, { method: 'POST', credentials: 'include' })
     } finally {
       window.location.assign('/')
+    }
+  }
+
+  const deleteReview = async (review: CommunitySubmission) => {
+    if (!window.confirm('Удалить ваш отзыв или комментарий? Это действие нельзя отменить.')) return
+    setDeletingReviewId(review.id)
+    setReviewActionError('')
+    try {
+      await deleteMyReview(review.id)
+      setSubmissions((current) => current.filter((item) => item.id !== review.id))
+    } catch (reason) {
+      setReviewActionError(reason instanceof Error ? reason.message : 'Не удалось удалить отзыв.')
+    } finally {
+      setDeletingReviewId(null)
     }
   }
 
@@ -98,6 +114,7 @@ function AccountPage() {
               <div><span className="account-small-label">ВАШ ВКЛАД</span><h2>Комментарии и места</h2></div>
               <a className="account-suggest-link" href="/suggest-place"><MapPin size={15} /> Предложить место</a>
             </div>
+            {reviewActionError && <p className="account-review-error" role="alert">{reviewActionError}</p>}
 
             {submissions.length === 0 ? (
               <section className="account-empty"><span><MessageCircle size={19} /></span><h3>Пока здесь пусто</h3><p>Оставьте комментарий на странице места или предложите новую точку на карте.</p><a href="/suggest-place">Предложить первое место</a></section>
@@ -107,6 +124,7 @@ function AccountPage() {
                   <article className="account-submission" key={item.id}>
                     <div className="account-submission-type">{item.kind === 'comment' ? <MessageCircle size={15} /> : <MapPin size={15} />}{item.kind === 'comment' ? 'Комментарий' : 'Предложенное место'}</div>
                     <h3>{item.name || item.attraction?.name || 'Комментарий к месту'}</h3>
+                    {item.rating != null && <div className="account-review-rating"><Star size={14} fill="currentColor" /> Ваша оценка: {item.rating} из 5</div>}
                     <p>{item.content}</p>
                     <div className="account-submission-bottom">
                       <time>{new Date(item.created_at).toLocaleDateString('ru-RU')}</time>
@@ -115,7 +133,10 @@ function AccountPage() {
                         {statusLabel(item.status)}
                       </span>
                     </div>
-                    {item.attraction && <a className="account-place-link" href={`/places/${encodeURIComponent(item.attraction.slug)}`}>Открыть место</a>}
+                    {item.attraction && <div className="account-review-actions">
+                      <a className="account-place-link" href={`/places/${encodeURIComponent(item.attraction.slug)}`}>{item.kind === 'comment' ? item.rating != null ? 'Изменить отзыв' : 'Изменить комментарий' : 'Открыть место'}</a>
+                      {item.kind === 'comment' && <button type="button" disabled={deletingReviewId === item.id} onClick={() => deleteReview(item)}><Trash2 size={14} />{deletingReviewId === item.id ? 'Удаляем…' : 'Удалить'}</button>}
+                    </div>}
                   </article>
                 ))}
               </div>

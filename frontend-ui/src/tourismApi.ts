@@ -34,10 +34,29 @@ export type Attraction = {
   image_url?: string | null
   opening_hours?: string | null
   ticket_price?: string | null
+  phone?: string | null
+  website_url?: string | null
+  social_links?: string[] | null
+  public_transport?: string | null
+  parking_info?: string | null
+  access_info?: string | null
   duration_minutes?: number | null
   best_season?: string | null
   category: Category
   region: Region
+}
+
+export type PublicReview = {
+  id: number
+  content: string
+  rating: number | null
+  created_at: string
+}
+
+export type AttractionReviewSummary = {
+  average_rating: number | null
+  rating_count: number
+  reviews: PublicReview[]
 }
 
 export type TouristRouteStop = {
@@ -81,6 +100,7 @@ export type CommunitySubmission = {
   attraction_id: number | null
   name: string | null
   content: string
+  rating: number | null
   category_id: number | null
   region_id: number | null
   latitude: number | null
@@ -243,11 +263,39 @@ async function sendSubmission<T>(path: string, body: unknown): Promise<T> {
 export async function submitComment(
   attractionId: number,
   content: string,
+  rating: number,
 ): Promise<CommunitySubmission> {
   return sendSubmission<CommunitySubmission>('/submissions/comments', {
     attraction_id: attractionId,
     content,
+    rating,
   })
+}
+
+export async function fetchAttractionReviews(attractionId: number, signal?: AbortSignal): Promise<AttractionReviewSummary> {
+  const response = await fetch(`${TOURISM_API}/attractions/${attractionId}/reviews`, { signal })
+  return readJson<AttractionReviewSummary>(response)
+}
+
+export async function fetchMyAttractionReview(attractionId: number): Promise<CommunitySubmission | null> {
+  const response = await fetch(`${TOURISM_API}/submissions/comments/mine/${attractionId}`, { credentials: 'include' })
+  if (response.status === 401) return null
+  return readJson<CommunitySubmission | null>(response)
+}
+
+export async function updateMyReview(id: number, content: string, rating: number): Promise<CommunitySubmission> {
+  return sendJson<CommunitySubmission>(`/submissions/comments/${id}`, 'PATCH', { content, rating })
+}
+
+export async function deleteMyReview(id: number): Promise<void> {
+  const response = await fetch(`${TOURISM_API}/submissions/comments/${id}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  })
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { detail?: string } | null
+    throw new Error(payload?.detail || 'Не удалось удалить отзыв')
+  }
 }
 
 export async function submitPlaceSuggestion(payload: {

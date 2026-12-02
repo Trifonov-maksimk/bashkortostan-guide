@@ -6,10 +6,14 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    Index,
+    JSON,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -57,6 +61,12 @@ class Attraction(Base):
     image_url: Mapped[str | None] = mapped_column(String(500))
     opening_hours: Mapped[str | None] = mapped_column(String(200))
     ticket_price: Mapped[str | None] = mapped_column(String(100))
+    phone: Mapped[str | None] = mapped_column(String(200))
+    website_url: Mapped[str | None] = mapped_column(String(1000))
+    social_links: Mapped[list[str] | None] = mapped_column(JSON)
+    public_transport: Mapped[str | None] = mapped_column(String(500))
+    parking_info: Mapped[str | None] = mapped_column(String(500))
+    access_info: Mapped[str | None] = mapped_column(Text)
     duration_minutes: Mapped[int | None] = mapped_column(Integer)
     best_season: Mapped[str | None] = mapped_column(String(150))
 
@@ -96,11 +106,23 @@ class CommunitySubmission(Base):
     admin_note: Mapped[str | None] = mapped_column(String(500))
     moderated_by_user_id: Mapped[int | None] = mapped_column(Integer)
     moderated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    rating: Mapped[int | None] = mapped_column(SmallInteger)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
     attraction: Mapped["Attraction | None"] = relationship(back_populates="submissions")
+
+    __table_args__ = (
+        Index(
+            "uq_community_review_user_attraction",
+            "user_id",
+            "attraction_id",
+            unique=True,
+            sqlite_where=text("kind = 'comment' AND rating IS NOT NULL"),
+            postgresql_where=text("kind = 'comment' AND rating IS NOT NULL"),
+        ),
+    )
 
 
 class TouristRoute(Base):

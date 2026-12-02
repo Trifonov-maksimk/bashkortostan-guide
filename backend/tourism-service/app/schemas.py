@@ -39,6 +39,12 @@ class AttractionResponse(BaseModel):
     image_url: str | None = None
     opening_hours: str | None = None
     ticket_price: str | None = None
+    phone: str | None = None
+    website_url: str | None = None
+    social_links: list[str] | None = None
+    public_transport: str | None = None
+    parking_info: str | None = None
+    access_info: str | None = None
     duration_minutes: int | None = None
     best_season: str | None = None
     created_at: datetime
@@ -84,6 +90,12 @@ class AttractionCreate(BaseModel):
     image_url: str | None = Field(default=None, max_length=500)
     opening_hours: str | None = Field(default=None, max_length=200)
     ticket_price: str | None = Field(default=None, max_length=100)
+    phone: str | None = Field(default=None, max_length=200)
+    website_url: str | None = Field(default=None, max_length=1000)
+    social_links: list[str] | None = None
+    public_transport: str | None = Field(default=None, max_length=500)
+    parking_info: str | None = Field(default=None, max_length=500)
+    access_info: str | None = None
     duration_minutes: int | None = Field(default=None, gt=0)
     best_season: str | None = Field(default=None, max_length=150)
 
@@ -91,6 +103,12 @@ class AttractionCreate(BaseModel):
 class CommentSubmissionCreate(BaseModel):
     attraction_id: int = Field(gt=0)
     content: str = Field(min_length=3, max_length=3000)
+    rating: int = Field(ge=1, le=5)
+
+
+class CommentSubmissionUpdate(BaseModel):
+    content: str = Field(min_length=3, max_length=3000)
+    rating: int = Field(ge=1, le=5)
 
 
 class PlaceSuggestionCreate(BaseModel):
@@ -119,8 +137,22 @@ class SubmissionResponse(BaseModel):
     admin_note: str | None = None
     moderated_by_user_id: int | None = None
     moderated_at: datetime | None = None
+    rating: int | None = None
     created_at: datetime
     attraction: AttractionResponse | None = None
+
+
+class PublicReviewResponse(BaseModel):
+    id: int
+    content: str
+    rating: int | None = None
+    created_at: datetime
+
+
+class AttractionReviewSummary(BaseModel):
+    average_rating: float | None = None
+    rating_count: int
+    reviews: list[PublicReviewResponse] = Field(default_factory=list)
 
 
 class SubmissionModeration(BaseModel):
