@@ -1,4 +1,4 @@
-﻿from fastapi import FastAPI, Depends, HTTPException, status
+﻿from fastapi import FastAPI, Depends, HTTPException, Query, status
 import hashlib
 import os
 import re
@@ -118,6 +118,18 @@ def require_admin_user(user: User, db: Session) -> None:
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Доступ только для администратора",
         )
+
+
+def serialize_admin_user(user: User) -> dict:
+    return {
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "display_name": user.display_name,
+        "is_admin": is_admin_user(user),
+        "email_verified": user.email_verified,
+        "created_at": user.created_at,
+    }
 
 
 def username_for_registration(db: Session, user_data: UserRegister) -> str:
@@ -685,11 +697,29 @@ def get_my_profile(
 
 @app.get("/admin/users", response_model=list[AdminUserResponse])
 def list_users_for_admin(
+    limit: int = Query(default=100, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     require_admin_user(current_user, db)
-    return db.scalars(select(User).order_by(User.created_at.desc()).limit(200)).all()
+    users = db.scalars(
+        select(User).order_by(User.created_at.desc()).limit(limit).offset(offset)
+    ).all()
+    return [serialize_admin_user(user) for user in users]
+
+
+@app.get("/admin/users/{user_id}", response_model=AdminUserResponse)
+def get_admin_user_profile(
+    user_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    require_admin_user(current_user, db)
+    target_user = db.get(User, user_id)
+    if target_user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Пользователь не найден")
+    return serialize_admin_user(target_user)
 
 
 @app.patch("/admin/users/{user_id}/role", response_model=AdminUserResponse)

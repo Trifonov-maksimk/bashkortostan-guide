@@ -1,8 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, Check, KeyRound, MapPin, Plus, ShieldCheck, Users, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
+import { ArrowLeft, Check, KeyRound, MapPin, Plus, Search, ShieldCheck, Users, X } from 'lucide-react'
 import {
   changePassword,
   createAdminAttraction,
+  fetchAdminUser,
+  fetchAdminUserComments,
   fetchAdminUsers,
   fetchAdminSubmissions,
   fetchCategories,
@@ -15,6 +17,8 @@ import {
   type Region,
   USER_API,
 } from './tourismApi'
+
+const CoordinatePickerMap = lazy(() => import('./CoordinatePickerMap').then((module) => ({ default: module.CoordinatePickerMap })))
 
 type AdminUser = {
   id: number
@@ -60,6 +64,12 @@ function AdminPage() {
   const [setupAvailable, setSetupAvailable] = useState(false)
   const [managedUsers, setManagedUsers] = useState<AdminManagedUser[]>([])
   const [usersLoading, setUsersLoading] = useState(false)
+  const [userSearch, setUserSearch] = useState('')
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null)
+  const [selectedProfile, setSelectedProfile] = useState<AdminManagedUser | null>(null)
+  const [selectedComments, setSelectedComments] = useState<CommunitySubmission[]>([])
+  const [profileLoading, setProfileLoading] = useState(false)
+  const [profileErrorMessage, setProfileErrorMessage] = useState('')
   const [roleBusyId, setRoleBusyId] = useState<number | null>(null)
   const [passwordForm, setPasswordForm] = useState({ current: '', next: '', confirm: '' })
   const [passwordMessage, setPasswordMessage] = useState('')
@@ -118,6 +128,22 @@ function AdminPage() {
       .finally(() => { if (active) setQueueLoading(false) })
     return () => { active = false }
   }, [user, tab])
+
+  useEffect(() => {
+    if (!selectedUserId || tab !== 'users') return
+    let active = true
+    Promise.all([fetchAdminUser(selectedUserId), fetchAdminUserComments(selectedUserId)])
+      .then(([profile, comments]) => {
+        if (!active) return
+        setSelectedProfile(profile)
+        setSelectedComments(comments)
+      })
+      .catch((error: unknown) => {
+        if (active) setProfileErrorMessage(error instanceof Error ? error.message : 'Не удалось загрузить профиль.')
+      })
+      .finally(() => { if (active) setProfileLoading(false) })
+    return () => { active = false }
+  }, [selectedUserId, tab])
 
   const updateForm = (field: keyof typeof emptyForm, value: string) => {
     setForm((current) => ({ ...current, [field]: value }))
@@ -185,11 +211,26 @@ function AdminPage() {
     try {
       const updated = await updateAdminRole(target.id, !target.is_admin)
       setManagedUsers((current) => current.map((item) => item.id === updated.id ? updated : item))
+      setSelectedProfile((current) => current?.id === updated.id ? updated : current)
     } catch (error) {
       setQueueError(error instanceof Error ? error.message : 'Не удалось изменить роль.')
     } finally {
       setRoleBusyId(null)
     }
+  }
+
+  const openUserProfile = (member: AdminManagedUser) => {
+    if (selectedUserId === member.id) {
+      setSelectedUserId(null)
+      setSelectedProfile(null)
+      setSelectedComments([])
+      return
+    }
+    setSelectedUserId(member.id)
+    setSelectedProfile(null)
+    setSelectedComments([])
+    setProfileErrorMessage('')
+    setProfileLoading(true)
   }
 
   const submitPasswordChange = async (event: FormEvent<HTMLFormElement>) => {
@@ -211,6 +252,12 @@ function AdminPage() {
       setPasswordBusy(false)
     }
   }
+
+  const visibleManagedUsers = managedUsers.filter((member) =>
+    `${member.display_name ?? ''} ${member.username} ${member.email ?? ''}`
+      .toLocaleLowerCase('ru-RU')
+      .includes(userSearch.trim().toLocaleLowerCase('ru-RU')),
+  )
 
   return (
     <main className="admin-page">
@@ -268,6 +315,21 @@ function AdminPage() {
                   <label className="admin-form-wide">Краткое описание<input required minLength={5} maxLength={500} value={form.short_description} onChange={(event) => updateForm('short_description', event.target.value)} placeholder="Короткий текст для карточки в каталоге" /></label>
                   <label>Категория<select required value={form.category_id} onChange={(event) => updateForm('category_id', event.target.value)}><option value="">Выберите категорию</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
                   <label>Район или город<select required value={form.region_id} onChange={(event) => updateForm('region_id', event.target.value)}><option value="">Выберите территорию</option>{regions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+                  <div className="admin-coordinate-field admin-form-wide">
+                    <div><strong>Поставьте отметку на карте</strong><span>Нажмите в нужном месте или перетащите метку.</span></div>
+                    <Suspense fallback={<div className="coordinate-picker-loading">Загружаем карту…</div>}>
+                      <CoordinatePickerMap
+                        value={{
+                          latitude: form.latitude.trim() ? Number(form.latitude) : null,
+                          longitude: form.longitude.trim() ? Number(form.longitude) : null,
+                        }}
+                        onChange={(coordinates) => {
+                          updateForm('latitude', coordinates.latitude.toFixed(6))
+                          updateForm('longitude', coordinates.longitude.toFixed(6))
+                        }}
+                      />
+                    </Suspense>
+                  </div>
                   <label className="admin-form-wide">Подробное описание<textarea rows={5} value={form.description} onChange={(event) => updateForm('description', event.target.value)} placeholder="История, особенности и советы для посещения" /></label>
                   <label>Широта<input type="number" min="-90" max="90" step="any" value={form.latitude} onChange={(event) => updateForm('latitude', event.target.value)} placeholder="53.5500" /></label>
                   <label>Долгота<input type="number" min="-180" max="180" step="any" value={form.longitude} onChange={(event) => updateForm('longitude', event.target.value)} placeholder="56.0800" /></label>
@@ -287,13 +349,23 @@ function AdminPage() {
               <section className="admin-panel">
                 <div className="admin-panel-heading"><div><span>ДОСТУП</span><h2>Участники и администраторы</h2></div><p>Повышайте участников до администратора и управляйте ролями.</p></div>
                 {queueError && <div className="admin-error-banner">{queueError}</div>}
+                <label className="admin-user-search"><Search size={16} /><input value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder="Поиск по имени, логину или email" /></label>
                 {usersLoading ? <div className="admin-notice">Загружаем пользователей…</div> : <div className="admin-user-list">
-                  {managedUsers.map((member) => <article className="admin-user-row" key={member.id}>
+                  {visibleManagedUsers.map((member) => <article className="admin-user-row" key={member.id}>
                     <div className="admin-user-details"><strong>{member.display_name || member.username}</strong><span>{member.email || member.username} · {member.email_verified ? 'email подтверждён' : 'email не подтверждён'}</span></div>
                     <span className={member.is_admin ? 'admin-role-badge is-admin' : 'admin-role-badge'}>{member.is_admin ? 'Администратор' : 'Участник'}</span>
+                    <button type="button" className="admin-role-button" onClick={() => openUserProfile(member)}>{selectedUserId === member.id ? 'Скрыть профиль' : 'Профиль и комментарии'}</button>
                     <button type="button" className="admin-role-button" disabled={roleBusyId === member.id || member.id === user.id} onClick={() => changeAdminRole(member)}>{roleBusyId === member.id ? 'Сохраняем…' : member.is_admin ? 'Снять права' : 'Назначить администратором'}</button>
+                    {selectedUserId === member.id && <div className="admin-user-profile">
+                      {profileLoading ? <div className="admin-notice">Загружаем профиль и комментарии…</div> : profileErrorMessage ? <div className="admin-error-banner">{profileErrorMessage}</div> : selectedProfile && <>
+                        <div className="admin-user-profile-heading"><div><span>ПРОФИЛЬ УЧАСТНИКА</span><strong>{selectedProfile.display_name || selectedProfile.username}</strong></div><span>Регистрация: {new Date(selectedProfile.created_at).toLocaleDateString('ru-RU')}</span></div>
+                        <dl className="admin-user-profile-facts"><div><dt>Логин</dt><dd>{selectedProfile.username}</dd></div><div><dt>Email</dt><dd>{selectedProfile.email || 'Не указан'}</dd></div><div><dt>Почта</dt><dd>{selectedProfile.email_verified ? 'Подтверждена' : 'Не подтверждена'}</dd></div><div><dt>Роль</dt><dd>{selectedProfile.is_admin ? 'Администратор' : 'Участник'}</dd></div></dl>
+                        <div className="admin-user-comments-heading"><strong>Комментарии участника</strong><span>{selectedComments.length}</span></div>
+                        {selectedComments.length ? <div className="admin-user-comments">{selectedComments.map((comment) => <article className="admin-user-comment" key={comment.id}><div><strong>{comment.attraction?.name || `Место #${comment.attraction_id ?? '—'}`}</strong><span>{new Date(comment.created_at).toLocaleDateString('ru-RU')} · {comment.status === 'approved' ? 'Опубликован' : comment.status === 'rejected' ? 'Отклонён' : 'На проверке'}</span></div><p>{comment.content}</p>{comment.admin_note && <small>Комментарий модератора: {comment.admin_note}</small>}</article>)}</div> : <p className="admin-user-no-comments">Участник пока не оставлял комментариев.</p>}
+                      </>}
+                    </div>}
                   </article>)}
-                  {!managedUsers.length && <div className="admin-notice">Пользователей пока нет.</div>}
+                  {!visibleManagedUsers.length && <div className="admin-notice">{managedUsers.length ? 'По этому запросу участники не найдены.' : 'Пользователей пока нет.'}</div>}
                 </div>}
               </section>
             ) : tab === 'security' ? (

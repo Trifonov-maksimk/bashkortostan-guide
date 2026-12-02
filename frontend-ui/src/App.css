@@ -1900,12 +1900,28 @@ h1 em, h2 em {
 .tourism-map-count { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 3px; padding: 10px 13px; border: 1px solid #dce2d7; border-radius: 30px; background: #f8f8f2; color: #47634d; font-size: 13px; white-space: nowrap; }
 .tourism-map-layout { display: grid; grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); width: min(1320px, 100%); min-height: 590px; margin: 0 auto; overflow: hidden; border: 1px solid #dce1d7; border-radius: 18px; background: #fffefa; box-shadow: 0 18px 50px #27372910; }
 .tourism-map-sidebar { display: flex; flex-direction: column; min-height: 590px; padding: 20px; border-right: 1px solid #e8e9e1; }
+.tourism-map-sidebar { overflow-y: auto; scrollbar-color: #c4d0c1 transparent; scrollbar-width: thin; }
 .tourism-map-search { min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid #e1e4da; border-radius: 8px; background: #fff; color: #829084; }
 .tourism-map-search input { width: 100%; border: 0; outline: 0; background: transparent; color: #294635; font: inherit; font-size: 14px; }
 .tourism-map-search input::placeholder { color: #99a198; }
 .tourism-map-filter { display: grid; gap: 7px; margin-top: 15px; color: #68756a; font-size: 14px; }
 .tourism-map-filter select { width: 100%; min-height: 42px; padding: 0 12px; appearance: none; border: 1px solid #e1e4da; border-radius: 8px; outline: 0; background: #fff; color: #385341; font: inherit; font-size: 14px; }
 .tourism-map-filter select:focus { border-color: #91a58e; box-shadow: 0 0 0 3px #8795781a; }
+.region-svg-filter { margin-top: 14px; padding: 11px; border: 1px solid #e4e8df; border-radius: 10px; background: #f8f8f2; }
+.region-svg-filter-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #546458; font-size: 11px; }
+.region-svg-filter-heading button { padding: 5px 7px; border: 0; border-radius: 5px; background: #e8eee5; color: #4a694e; font: inherit; font-size: 10px; }
+.region-svg-filter-map { display: flex; height: 158px; justify-content: center; align-items: center; overflow: hidden; margin-top: 7px; }
+.region-svg-filter-map svg { display: block; width: auto; height: 152px; max-width: 100%; overflow: visible; background: transparent; }
+.region-svg-filter-map path[data-filter-region] { fill: #d6ddce !important; stroke: #f8f8f2 !important; stroke-width: 2.2px; stroke-linejoin: round; cursor: pointer; transition: fill .18s ease, filter .18s ease; vector-effect: non-scaling-stroke; }
+.region-svg-filter-map path[data-region-type="город"] { fill: #8f78bf !important; }
+.region-svg-filter-map path[data-filter-region]:hover, .region-svg-filter-map path[data-filter-region].is-filter-selected { fill: #3f6149 !important; filter: drop-shadow(0 1px 2px #263e2a38); }
+.region-svg-filter-map path[data-region-type="город"]:hover, .region-svg-filter-map path[data-region-type="город"].is-filter-selected { fill: #7259a7 !important; }
+.region-svg-filter-map path[data-filter-region]:focus-visible { outline: none; filter: drop-shadow(0 0 4px #ad7654); }
+.region-svg-filter-legend { display: flex; flex-wrap: wrap; gap: 8px 12px; color: #879187; font-size: 9px; }
+.region-svg-filter-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.region-svg-filter-legend i { width: 8px; height: 8px; background: #d6ddce; }
+.region-svg-filter-legend .legend-city { background: #8f78bf; }
+.region-svg-filter-message { margin: 10px 0; color: #899389; font-size: 10px; }
 .tourism-map-list { display: grid; align-content: start; gap: 7px; max-height: 300px; min-height: 120px; margin-top: 18px; overflow-y: auto; scrollbar-color: #c4d0c1 transparent; scrollbar-width: thin; }
 .tourism-map-place { width: 100%; min-height: 65px; display: flex; align-items: center; gap: 11px; padding: 7px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #45614b; text-align: left; transition: background .18s, border-color .18s; }
 .tourism-map-place:hover, .tourism-map-place:focus-visible { border-color: #dfe7dc; background: #f3f6f0; }
@@ -1943,7 +1959,10 @@ h1 em, h2 em {
 .tourism-marker-cluster > span { width: 42px; height: 42px; display: grid; place-items: center; border: 4px solid #fffefa; border-radius: 50%; background: #496e4d; box-shadow: 0 3px 12px #20372a35; color: white; font-size: 14px; font-weight: 700; }
 
 .admin-user-list { display: grid; gap: 10px; padding-top: 22px; }
-.admin-user-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 15px; padding: 15px; border: 1px solid #e7e7de; border-radius: 11px; background: #fffefa; }
+.admin-user-search { display: flex; align-items: center; gap: 9px; min-height: 42px; margin-top: 17px; padding: 0 12px; border: 1px solid #e1e4da; border-radius: 8px; background: #fffefa; color: #879187; }
+.admin-user-search input { width: 100%; border: 0; outline: 0; background: transparent; color: #34503b; font: inherit; font-size: 11px; }
+.admin-user-search input::placeholder { color: #a2aaa1; }
+.admin-user-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 15px; padding: 15px; border: 1px solid #e7e7de; border-radius: 11px; background: #fffefa; }
 .admin-user-details { min-width: 0; display: grid; gap: 5px; }
 .admin-user-details strong { overflow: hidden; color: #34503b; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .admin-user-details span { overflow: hidden; color: #879187; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
@@ -1952,8 +1971,40 @@ h1 em, h2 em {
 .admin-role-button { min-height: 35px; padding: 0 11px; border: 1px solid #d8e0d5; border-radius: 7px; background: transparent; color: #45634a; font-size: 10px; font-weight: 600; }
 .admin-role-button:hover:not(:disabled) { background: #eef2eb; }
 .admin-role-button:disabled { opacity: .5; }
+.admin-user-profile { grid-column: 1 / -1; padding-top: 15px; border-top: 1px solid #eeeee7; }
+.admin-user-profile-heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.admin-user-profile-heading > div { display: grid; gap: 5px; }
+.admin-user-profile-heading > div > span { color: #a16c4d; font-size: 9px; font-weight: 700; letter-spacing: 1.6px; }
+.admin-user-profile-heading > div > strong { color: #34503b; font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 500; }
+.admin-user-profile-heading > span { color: #929b92; font-size: 10px; }
+.admin-user-profile-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin: 14px 0 20px; }
+.admin-user-profile-facts > div { min-width: 0; padding: 10px; border-radius: 7px; background: #f5f5ee; }
+.admin-user-profile-facts dt { color: #8b958b; font-size: 9px; }
+.admin-user-profile-facts dd { overflow: hidden; margin: 5px 0 0; color: #4c6251; font-size: 11px; text-overflow: ellipsis; }
+.admin-user-comments-heading { display: flex; align-items: center; gap: 8px; padding-bottom: 9px; border-bottom: 1px solid #edede5; color: #405b46; font-size: 12px; }
+.admin-user-comments-heading span { display: grid; min-width: 20px; height: 20px; place-items: center; border-radius: 50%; background: #e9efe6; color: #4c6b50; font-size: 10px; }
+.admin-user-comments { display: grid; gap: 8px; margin-top: 10px; }
+.admin-user-comment { padding: 12px; border: 1px solid #ecece4; border-radius: 8px; background: #fffefa; }
+.admin-user-comment > div { display: flex; justify-content: space-between; gap: 12px; }
+.admin-user-comment > div strong { color: #436149; font-size: 11px; }
+.admin-user-comment > div span, .admin-user-comment small { color: #939c93; font-size: 9px; }
+.admin-user-comment p { margin: 8px 0 0; color: #59665c; font-size: 11px; line-height: 1.6; white-space: pre-wrap; }
+.admin-user-comment small { display: block; margin-top: 8px; color: #9b6957; }
+.admin-user-no-comments { margin: 13px 0 0; color: #8b958b; font-size: 11px; }
 .admin-password-form { max-width: 760px; }
 .admin-password-form .password-requirements { margin: 0; }
+.admin-coordinate-field { display: grid; gap: 10px; }
+.admin-coordinate-field > div:first-child { display: grid; gap: 4px; }
+.admin-coordinate-field > div:first-child strong { color: #495a4e; font-size: 11px; }
+.admin-coordinate-field > div:first-child span { color: #90998f; font-size: 10px; }
+.coordinate-picker-map { height: 290px; overflow: hidden; border: 1px solid #dfe2d8; border-radius: 10px; background: #e8ece3; }
+.coordinate-picker-map .leaflet-control-zoom { border: 1px solid #d9e0d5; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px #24382c18; }
+.coordinate-picker-map .leaflet-control-zoom a { width: 34px; height: 34px; border: 0; background: #fffefa; color: #385341; line-height: 34px; }
+.coordinate-picker-map .leaflet-control-attribution { padding: 2px 5px; border-radius: 4px 0 0; color: #4f5e52; font-size: 9px; }
+.coordinate-picker-map .leaflet-control-attribution a { color: #3c6847; }
+.coordinate-picker-marker { border: 0; background: transparent; }
+.coordinate-picker-marker > span { position: absolute; left: 5px; top: 3px; width: 20px; height: 20px; border: 2px solid #fffefa; border-radius: 50% 50% 50% 0; background: #ac7250; box-shadow: 0 2px 8px #20372a55; transform: rotate(-45deg); }
+.coordinate-picker-marker > span::after { position: absolute; top: 5px; left: 5px; width: 6px; height: 6px; border-radius: 50%; background: #fffefa; content: ''; }
 .submission-rejection { display: grid; gap: 11px; margin-top: 15px; padding: 14px; border-radius: 9px; background: #f5f2eb; }
 .submission-rejection label { display: grid; gap: 7px; color: #667368; font-size: 11px; }
 .submission-rejection label span { color: #99a097; font-weight: 400; }
@@ -1963,7 +2014,10 @@ h1 em, h2 em {
 @media (max-width: 700px) {
   .admin-user-row { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
   .admin-user-details { grid-column: 1 / -1; }
-  .admin-role-button { justify-self: end; }
+  .admin-user-row > .admin-role-button { justify-self: stretch; }
+  .admin-user-profile-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-user-profile-heading { align-items: flex-start; flex-direction: column; }
+  .admin-user-comment > div { align-items: flex-start; flex-direction: column; gap: 4px; }
 }
 
 @media (max-width: 900px) {

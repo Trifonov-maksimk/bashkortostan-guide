@@ -126,13 +126,47 @@ export async function moderateSubmission(
 }
 
 export async function fetchAdminUsers(): Promise<AdminManagedUser[]> {
-  const response = await fetch(`${USER_API}/admin/users`, { credentials: 'include' })
-  if (!response.ok) {
-    if (response.status === 401) throw new Error('Требуется войти в аккаунт')
-    if (response.status === 403) throw new Error('Нет прав администратора')
-    throw new Error('Не удалось загрузить список пользователей')
+  const allUsers: AdminManagedUser[] = []
+  const pageSize = 200
+  for (let offset = 0; ; offset += pageSize) {
+    const response = await fetch(`${USER_API}/admin/users?limit=${pageSize}&offset=${offset}`, { credentials: 'include' })
+    if (!response.ok) {
+      if (response.status === 401) throw new Error('Требуется войти в аккаунт')
+      if (response.status === 403) throw new Error('Нет прав администратора')
+      throw new Error('Не удалось загрузить список пользователей')
+    }
+    const page = await response.json() as AdminManagedUser[]
+    allUsers.push(...page)
+    if (page.length < pageSize) break
   }
-  return response.json() as Promise<AdminManagedUser[]>
+  return allUsers
+}
+
+export async function fetchAdminUser(userId: number): Promise<AdminManagedUser> {
+  const response = await fetch(`${USER_API}/admin/users/${userId}`, { credentials: 'include' })
+  if (!response.ok) {
+    if (response.status === 404) throw new Error('Пользователь не найден')
+    if (response.status === 403) throw new Error('Нет прав администратора')
+    throw new Error('Не удалось загрузить профиль пользователя')
+  }
+  return response.json() as Promise<AdminManagedUser>
+}
+
+export async function fetchAdminUserComments(userId: number): Promise<CommunitySubmission[]> {
+  const allComments: CommunitySubmission[] = []
+  const pageSize = 200
+  for (let offset = 0; ; offset += pageSize) {
+    const params = new URLSearchParams({ kind: 'comment', status: 'all', limit: String(pageSize), offset: String(offset) })
+    const response = await fetch(`${TOURISM_API}/admin/submissions/by-user/${userId}?${params}`, { credentials: 'include' })
+    if (!response.ok) {
+      if (response.status === 403) throw new Error('Нет прав администратора')
+      throw new Error('Не удалось загрузить комментарии участника')
+    }
+    const page = await response.json() as CommunitySubmission[]
+    allComments.push(...page)
+    if (page.length < pageSize) break
+  }
+  return allComments
 }
 
 export async function updateAdminRole(userId: number, isAdmin: boolean): Promise<AdminManagedUser> {

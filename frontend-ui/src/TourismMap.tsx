@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { LocateFixed, MapPin, Search } from 'lucide-react'
 import * as L from 'leaflet'
 import { MarkerClusterGroup } from 'leaflet.markercluster'
+import { RegionSvgFilter } from './RegionSvgFilter'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import { getAttractionImage, getName, type Attraction, type Category, type Region } from './tourismApi'
@@ -10,6 +11,8 @@ type TourismMapProps = {
   attractions: Attraction[]
   categories: Category[]
   regions: Pick<Region, 'id' | 'name'>[]
+  regionId: string
+  onRegionChange: (regionId: string) => void
 }
 
 const BASHKORTOSTAN_CENTER: L.LatLngExpression = [54.735, 56.0]
@@ -67,13 +70,12 @@ function makePopup(place: Attraction) {
   return wrapper
 }
 
-function TourismMap({ attractions, categories, regions }: TourismMapProps) {
+function TourismMap({ attractions, categories, regions, regionId, onRegionChange }: TourismMapProps) {
   const canvasRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const clustersRef = useRef<MarkerClusterGroup | null>(null)
   const markerRefs = useRef(new Map<number, L.Marker>())
   const [search, setSearch] = useState('')
-  const [regionId, setRegionId] = useState('all')
   const [categoryId, setCategoryId] = useState('all')
 
   const mappedAttractions = useMemo(
@@ -169,10 +171,10 @@ function TourismMap({ attractions, categories, regions }: TourismMapProps) {
       bounds.extend([place.latitude, place.longitude])
     })
 
-    if (visibleAttractions.length > 0 && !map.getBounds().contains(bounds)) {
+    if (visibleAttractions.length > 0 && (regionId !== 'all' || !map.getBounds().contains(bounds))) {
       map.fitBounds(bounds, { padding: [36, 36], maxZoom: 9, animate: false })
     }
-  }, [visibleAttractions])
+  }, [visibleAttractions, regionId])
 
   const focusPlace = (place: Attraction) => {
     if (place.latitude == null || place.longitude == null) return
@@ -208,11 +210,16 @@ function TourismMap({ attractions, categories, regions }: TourismMapProps) {
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Найти место на карте" />
           </label>
           <label className="tourism-map-filter">Район или город
-            <select value={regionId} onChange={(event) => setRegionId(event.target.value)}>
+            <select value={regionId} onChange={(event) => onRegionChange(event.target.value)}>
               <option value="all">Вся республика</option>
               {regions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}
             </select>
           </label>
+          <RegionSvgFilter
+            regions={regions}
+            selectedRegionId={regionId === 'all' ? '' : regionId}
+            onSelect={(id) => onRegionChange(id || 'all')}
+          />
           <label className="tourism-map-filter">Категория
             <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
               <option value="all">Все категории</option>

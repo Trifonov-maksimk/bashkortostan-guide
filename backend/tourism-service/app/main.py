@@ -403,6 +403,34 @@ def get_submissions(
     return db.scalars(statement.limit(limit).offset(offset)).unique().all()
 
 
+@app.get(
+    "/admin/submissions/by-user/{user_id}",
+    response_model=list[SubmissionResponse],
+    tags=["Администрирование"],
+)
+def get_user_submissions_for_admin(
+    user_id: int,
+    kind: str = Query(default="comment", pattern="^(comment|place_suggestion|all)$"),
+    submission_status: str = Query(default="all", alias="status", pattern="^(pending|approved|rejected|all)$"),
+    limit: int = Query(default=100, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+    admin: dict = Depends(require_admin),
+):
+    statement = select(CommunitySubmission).options(
+        joinedload(CommunitySubmission.attraction)
+        .joinedload(Attraction.category),
+        joinedload(CommunitySubmission.attraction)
+        .joinedload(Attraction.region),
+    ).where(CommunitySubmission.user_id == user_id)
+    if kind != "all":
+        statement = statement.where(CommunitySubmission.kind == kind)
+    if submission_status != "all":
+        statement = statement.where(CommunitySubmission.status == submission_status)
+    statement = statement.order_by(CommunitySubmission.created_at.desc())
+    return db.scalars(statement.limit(limit).offset(offset)).unique().all()
+
+
 @app.patch(
     "/admin/submissions/{submission_id}",
     response_model=SubmissionResponse,

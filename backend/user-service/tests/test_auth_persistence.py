@@ -14,7 +14,13 @@ from starlette.responses import Response
 
 from app.database import Base
 from app.dependencies import get_current_user
-from app.main import create_or_get_vk_user, logout, set_session_cookie
+from app.main import (
+    create_or_get_vk_user,
+    get_admin_user_profile,
+    list_users_for_admin,
+    logout,
+    set_session_cookie,
+)
 from app.models import AuthSession, ExternalIdentity, User
 
 
@@ -106,6 +112,29 @@ class AuthPersistenceTests(unittest.TestCase):
             self.db.scalar(select(AuthSession.token_hash)),
         )
         self.assertIsNotNone(stored_session.revoked_at)
+
+    def test_admin_can_list_and_open_a_participant_profile(self):
+        admin = User(
+            username="admin-user",
+            email="admin@example.com",
+            password_hash="hash",
+            is_admin=True,
+        )
+        participant = User(
+            username="participant",
+            email="participant@example.com",
+            password_hash="hash",
+            display_name="Путешественник",
+        )
+        self.db.add_all([admin, participant])
+        self.db.flush()
+
+        users = list_users_for_admin(100, 0, admin, self.db)
+        profile = get_admin_user_profile(participant.id, admin, self.db)
+
+        self.assertEqual({item["id"] for item in users}, {admin.id, participant.id})
+        self.assertEqual(profile["display_name"], "Путешественник")
+        self.assertEqual(profile["email"], "participant@example.com")
 
 
 if __name__ == "__main__":

@@ -61,9 +61,13 @@ function cleanSvg(markup: string) {
   root.querySelectorAll('script, foreignObject, iframe, object, embed').forEach((node) => node.remove())
   // The source SVG contains an opaque page-sized background rectangle.
   root.querySelector('#rect7168')?.remove()
-  root.querySelectorAll('*').forEach((node) => {
+  ;[root, ...root.querySelectorAll('*')].forEach((node) => {
     for (const attribute of [...node.attributes]) {
-      if (/^on/i.test(attribute.name)) node.removeAttribute(attribute.name)
+      if (
+        /^on/i.test(attribute.name) ||
+        /javascript:/i.test(attribute.value) ||
+        (/^(?:xlink:)?href$/i.test(attribute.name) && !attribute.value.trim().startsWith('#'))
+      ) node.removeAttribute(attribute.name)
     }
   })
 
@@ -96,15 +100,16 @@ function normalizeRegionName(name: string) {
   return name.trim().toLocaleLowerCase('ru-RU').replace(/\s+район$/u, '')
 }
 
-export function RegionMap({ regions, attractions }: {
+export function RegionMap({ regions, attractions, selectedKey, onSelectFeature }: {
   regions: RegionMapRegion[]
   attractions: RegionMapAttraction[]
+  selectedKey: string
+  onSelectFeature: (key: string) => void
 }) {
   const mapRef = useRef<HTMLDivElement>(null)
   const [mapMarkup, setMapMarkup] = useState('')
   const [features, setFeatures] = useState<MapFeature[]>([])
   const [mapError, setMapError] = useState(false)
-  const [selectedKey, setSelectedKey] = useState('Ишимбайский')
   const [hoveredKey, setHoveredKey] = useState<string | null>(null)
 
   useEffect(() => {
@@ -179,14 +184,14 @@ export function RegionMap({ regions, attractions }: {
     const handleFocusOut = () => setHoveredKey(null)
     const handleClick = (event: Event) => {
       const key = findRegionPath(event.target)?.getAttribute('data-region-key')
-      if (key) setSelectedKey(key)
+      if (key) onSelectFeature(key)
     }
     const handleKeyDown = (event: Event) => {
       const keyboardEvent = event as KeyboardEvent
       const key = findRegionPath(event.target)?.getAttribute('data-region-key')
       if (key && (keyboardEvent.key === 'Enter' || keyboardEvent.key === ' ')) {
         keyboardEvent.preventDefault()
-        setSelectedKey(key)
+        onSelectFeature(key)
       }
     }
 
@@ -204,7 +209,7 @@ export function RegionMap({ regions, attractions }: {
       svg.removeEventListener('click', handleClick)
       svg.removeEventListener('keydown', handleKeyDown)
     }
-  }, [mapMarkup])
+  }, [mapMarkup, onSelectFeature])
 
   return (
     <section className="region-map-section section" id="district-map">
