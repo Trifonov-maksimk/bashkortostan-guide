@@ -1436,6 +1436,8 @@ h1 em, h2 em {
 }
 
 .place-detail-heading .button-primary {
+  display: flex;
+  width: fit-content;
   margin-top: 18px;
 }
 
@@ -1942,6 +1944,19 @@ h1 em, h2 em {
 .admin-submit:hover, .admin-primary-link:hover { background: #955f40; transform: translateY(-1px); }
 .admin-submit:disabled { cursor: wait; opacity: .7; }
 .admin-submit-arrow { transform: rotate(135deg); }
+.admin-attraction-list { display: grid; gap: 10px; margin-top: 20px; }
+.admin-attraction-row { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: center; gap: 17px; padding: 12px; border: 1px solid #e8e8df; border-radius: 12px; background: #fffefa; }
+.admin-attraction-row > img, .admin-attraction-placeholder { width: 78px; height: 66px; border-radius: 8px; object-fit: cover; }
+.admin-attraction-placeholder { display: grid; place-items: center; background: #edf0e8; color: #83927f; }
+.admin-attraction-info { min-width: 0; }
+.admin-attraction-info > strong { display: block; color: #34503b; font-size: 13px; line-height: 1.4; }
+.admin-attraction-info > span { display: block; margin-top: 4px; color: #a16c4d; font-size: 10px; }
+.admin-attraction-info > p { display: -webkit-box; overflow: hidden; margin: 6px 0 0; color: #7d897f; font-size: 11px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.admin-attraction-edit { display: inline-flex; align-items: center; gap: 7px; }
+.admin-catalog-success { display: flex; align-items: center; gap: 8px; margin-top: 17px; padding: 12px 14px; border: 1px solid #d9e5d5; border-radius: 9px; background: #f0f5ed; color: #3d704e; font-size: 12px; }
+.admin-form-action-buttons { display: flex; align-items: center; gap: 10px; }
+.admin-cancel-edit { min-height: 44px; padding: 0 16px; border: 1px solid #dfe2d8; border-radius: 8px; background: #fffefa; color: #657267; font-size: 12px; }
+.admin-cancel-edit:hover { border-color: #bfc9bc; color: #34503b; }
 .admin-notice, .admin-empty, .admin-access-card { padding: 30px; border: 1px solid #e4e4da; border-radius: 16px; background: #fbfaf5; color: #738076; text-align: center; }
 .admin-access-card { max-width: 540px; margin: 34px auto 0; padding: 42px; }
 .admin-access-card h2 { margin: 0; color: #294635; font-family: 'Playfair Display', serif; font-size: 27px; font-weight: 500; }
@@ -2039,6 +2054,11 @@ h1 em, h2 em {
   .admin-form-wide { grid-column: auto; }
   .admin-form-actions { align-items: flex-start; flex-direction: column; }
   .admin-submit { width: 100%; }
+  .admin-form-action-buttons { width: 100%; }
+  .admin-form-action-buttons > * { flex: 1; }
+  .admin-attraction-row { grid-template-columns: 62px minmax(0, 1fr); gap: 12px; }
+  .admin-attraction-row > img, .admin-attraction-placeholder { width: 62px; height: 62px; }
+  .admin-attraction-edit { grid-column: 1 / -1; justify-content: center; }
   .submission-card { padding: 17px; }
   .admin-access-card { padding: 30px 20px; }
   .community-comment.section { grid-template-columns: 1fr; gap: 20px; padding-top: 40px; padding-bottom: 48px; }

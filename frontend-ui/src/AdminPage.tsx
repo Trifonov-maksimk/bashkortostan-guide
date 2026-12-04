@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, Check, KeyRound, MapPin, Plus, Search, ShieldCheck, Users, X } from 'lucide-react'
+import { ArrowLeft, Check, KeyRound, MapPin, Pencil, Plus, Search, ShieldCheck, Users, X } from 'lucide-react'
 import {
   changePassword,
   createAdminAttraction,
+  fetchAdminAttractions,
   fetchAdminUser,
   fetchAdminUserComments,
   fetchAdminUsers,
@@ -10,7 +11,10 @@ import {
   fetchCategories,
   fetchRegions,
   moderateSubmission,
+  updateAdminAttraction,
   updateAdminRole,
+  getAttractionImage,
+  type Attraction,
   type AdminManagedUser,
   type Category,
   type CommunitySubmission,
@@ -27,7 +31,7 @@ type AdminUser = {
   is_admin: boolean
 }
 
-type AdminTab = 'create' | 'comments' | 'places' | 'users' | 'security'
+type AdminTab = 'create' | 'catalog' | 'comments' | 'places' | 'users' | 'security'
 
 const emptyForm = {
   name: '',
@@ -44,6 +48,12 @@ const emptyForm = {
   ticket_price: '',
   duration_minutes: '',
   best_season: '',
+  phone: '',
+  website_url: '',
+  social_links: '',
+  public_transport: '',
+  parking_info: '',
+  access_info: '',
 }
 
 function AdminPage() {
@@ -57,6 +67,11 @@ function AdminPage() {
   const [queueLoading, setQueueLoading] = useState(false)
   const [queueError, setQueueError] = useState('')
   const [form, setForm] = useState(emptyForm)
+  const [editingAttractionId, setEditingAttractionId] = useState<number | null>(null)
+  const [adminAttractions, setAdminAttractions] = useState<Attraction[]>([])
+  const [catalogLoading, setCatalogLoading] = useState(false)
+  const [catalogSearch, setCatalogSearch] = useState('')
+  const [catalogMessage, setCatalogMessage] = useState('')
   const [formBusy, setFormBusy] = useState(false)
   const [formMessage, setFormMessage] = useState('')
   const [formError, setFormError] = useState('')
@@ -112,7 +127,7 @@ function AdminPage() {
   }, [user])
 
   useEffect(() => {
-    if (!user?.is_admin || tab === 'create') return
+    if (!user?.is_admin || tab === 'create' || tab === 'catalog') return
     if (tab === 'users') {
       fetchAdminUsers()
         .then(setManagedUsers)
@@ -126,6 +141,16 @@ function AdminPage() {
       .then((items) => { if (active) setSubmissions(items) })
       .catch(() => { if (active) setQueueError('Не удалось загрузить очередь. Попробуйте обновить страницу.') })
       .finally(() => { if (active) setQueueLoading(false) })
+    return () => { active = false }
+  }, [user, tab])
+
+  useEffect(() => {
+    if (!user?.is_admin || tab !== 'catalog') return
+    let active = true
+    fetchAdminAttractions()
+      .then((items) => { if (active) setAdminAttractions(items) })
+      .catch((error: unknown) => { if (active) setQueueError(error instanceof Error ? error.message : 'Не удалось загрузить каталог.') })
+      .finally(() => { if (active) setCatalogLoading(false) })
     return () => { active = false }
   }, [user, tab])
 
@@ -158,14 +183,22 @@ function AdminPage() {
     setTab(nextTab)
   }
 
+  const openCatalog = () => {
+    setCatalogLoading(true)
+    setQueueError('')
+    setCatalogMessage('')
+    setTab('catalog')
+  }
+
   const submitAttraction = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setFormBusy(true)
     setFormError('')
     setFormMessage('')
     try {
+      const wasEditing = editingAttractionId != null
       const numeric = (value: string) => value.trim() ? Number(value) : null
-      const created = await createAdminAttraction({
+      const payload = {
         name: form.name.trim(),
         slug: form.slug.trim() || null,
         short_description: form.short_description.trim(),
@@ -180,14 +213,62 @@ function AdminPage() {
         ticket_price: form.ticket_price.trim() || null,
         duration_minutes: numeric(form.duration_minutes),
         best_season: form.best_season.trim() || null,
-      })
+        phone: form.phone.trim() || null,
+        website_url: form.website_url.trim() || null,
+        social_links: form.social_links.split(/\r?\n/).map((link) => link.trim()).filter(Boolean),
+        public_transport: form.public_transport.trim() || null,
+        parking_info: form.parking_info.trim() || null,
+        access_info: form.access_info.trim() || null,
+      }
+      const saved = editingAttractionId == null
+        ? await createAdminAttraction(payload)
+        : await updateAdminAttraction(editingAttractionId, payload)
       setForm(emptyForm)
-      setFormMessage(`«${created.name}» добавлено в каталог.`)
+      if (wasEditing) {
+        setCatalogMessage(`Изменения в карточке «${saved.name}» сохранены.`)
+      } else {
+        setFormMessage(`«${saved.name}» добавлено в каталог.`)
+      }
+      setEditingAttractionId(null)
+      setAdminAttractions((current) => {
+        const hasItem = current.some((item) => item.id === saved.id)
+        return hasItem ? current.map((item) => item.id === saved.id ? saved : item) : [...current, saved].sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+      })
+      if (wasEditing) setTab('catalog')
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'Не удалось добавить место.')
     } finally {
       setFormBusy(false)
     }
+  }
+
+  const editAttraction = (attraction: Attraction) => {
+    setEditingAttractionId(attraction.id)
+    setForm({
+      name: attraction.name,
+      slug: attraction.slug,
+      short_description: attraction.short_description,
+      description: attraction.description ?? '',
+      category_id: String(attraction.category_id),
+      region_id: String(attraction.region_id),
+      address: attraction.address ?? '',
+      latitude: attraction.latitude == null ? '' : String(attraction.latitude),
+      longitude: attraction.longitude == null ? '' : String(attraction.longitude),
+      image_url: attraction.image_url ?? '',
+      opening_hours: attraction.opening_hours ?? '',
+      ticket_price: attraction.ticket_price ?? '',
+      duration_minutes: attraction.duration_minutes == null ? '' : String(attraction.duration_minutes),
+      best_season: attraction.best_season ?? '',
+      phone: attraction.phone ?? '',
+      website_url: attraction.website_url ?? '',
+      social_links: attraction.social_links?.join('\n') ?? '',
+      public_transport: attraction.public_transport ?? '',
+      parking_info: attraction.parking_info ?? '',
+      access_info: attraction.access_info ?? '',
+    })
+    setFormMessage('')
+    setFormError('')
+    setTab('create')
   }
 
   const moderate = async (submission: CommunitySubmission, action: 'approved' | 'rejected') => {
@@ -258,6 +339,9 @@ function AdminPage() {
       .toLocaleLowerCase('ru-RU')
       .includes(userSearch.trim().toLocaleLowerCase('ru-RU')),
   )
+  const visibleAttractions = adminAttractions.filter((item) =>
+    `${item.name} ${item.region.name} ${item.category.name}`.toLocaleLowerCase('ru-RU').includes(catalogSearch.trim().toLocaleLowerCase('ru-RU')),
+  )
 
   return (
     <main className="admin-page">
@@ -296,7 +380,8 @@ function AdminPage() {
         ) : (
           <>
             <div className="admin-tabs" role="tablist" aria-label="Разделы панели администратора">
-              <button className={tab === 'create' ? 'active' : ''} onClick={() => setTab('create')} role="tab" aria-selected={tab === 'create'}><Plus size={16} /> Новое место</button>
+              <button className={tab === 'create' ? 'active' : ''} onClick={() => { setEditingAttractionId(null); setForm(emptyForm); setFormMessage(''); setFormError(''); setTab('create') }} role="tab" aria-selected={tab === 'create'}><Plus size={16} /> Новое место</button>
+              <button className={tab === 'catalog' ? 'active' : ''} onClick={openCatalog} role="tab" aria-selected={tab === 'catalog'}>Каталог мест</button>
               <button className={tab === 'comments' ? 'active' : ''} onClick={() => openQueue('comments')} role="tab" aria-selected={tab === 'comments'}>Комментарии <span>очередь</span></button>
               <button className={tab === 'places' ? 'active' : ''} onClick={() => openQueue('places')} role="tab" aria-selected={tab === 'places'}>Предложенные места <span>очередь</span></button>
               <button className={tab === 'users' ? 'active' : ''} onClick={() => { setUsersLoading(true); setQueueError(''); setTab('users') }} role="tab" aria-selected={tab === 'users'}><Users size={15} /> Пользователи</button>
@@ -306,8 +391,8 @@ function AdminPage() {
             {tab === 'create' ? (
               <section className="admin-panel">
                 <div className="admin-panel-heading">
-                  <div><span>КАТАЛОГ</span><h2>Добавить туристическое место</h2></div>
-                  <p>Новое место сразу появится на сайте и интерактивной карте.</p>
+                  <div><span>{editingAttractionId == null ? 'КАТАЛОГ' : 'РЕДАКТОР КАРТОЧКИ'}</span><h2>{editingAttractionId == null ? 'Добавить туристическое место' : 'Редактировать место'}</h2></div>
+                  <p>{editingAttractionId == null ? 'Новое место сразу появится на сайте и интерактивной карте.' : 'Обновите данные карточки. Изменения появятся на сайте и карте после сохранения.'}</p>
                 </div>
                 <form className="admin-form" onSubmit={submitAttraction}>
                   <label>Название места<input required minLength={2} maxLength={200} value={form.name} onChange={(event) => updateForm('name', event.target.value)} placeholder="Например, Шихан Торатау" /></label>
@@ -339,11 +424,37 @@ function AdminPage() {
                   <label>Стоимость билета<input maxLength={100} value={form.ticket_price} onChange={(event) => updateForm('ticket_price', event.target.value)} placeholder="Бесплатно" /></label>
                   <label>Время на посещение, минут<input type="number" min="1" value={form.duration_minutes} onChange={(event) => updateForm('duration_minutes', event.target.value)} placeholder="180" /></label>
                   <label>Лучший сезон<input maxLength={150} value={form.best_season} onChange={(event) => updateForm('best_season', event.target.value)} placeholder="Весна, лето, осень" /></label>
+                  <label>Телефон<input maxLength={200} value={form.phone} onChange={(event) => updateForm('phone', event.target.value)} placeholder="+7 …" /></label>
+                  <label>Официальный сайт<input type="url" maxLength={1000} value={form.website_url} onChange={(event) => updateForm('website_url', event.target.value)} placeholder="https://…" /></label>
+                  <label>Общественный транспорт<input maxLength={500} value={form.public_transport} onChange={(event) => updateForm('public_transport', event.target.value)} placeholder="Автобус, остановка…" /></label>
+                  <label>Парковка<input maxLength={500} value={form.parking_info} onChange={(event) => updateForm('parking_info', event.target.value)} placeholder="Где оставить автомобиль" /></label>
+                  <label className="admin-form-wide">Как добраться<textarea rows={3} value={form.access_info} onChange={(event) => updateForm('access_info', event.target.value)} placeholder="Советы по дороге к месту" /></label>
+                  <label className="admin-form-wide">Дополнительные ссылки<textarea rows={2} value={form.social_links} onChange={(event) => updateForm('social_links', event.target.value)} placeholder="По одной ссылке на строку" /></label>
                   <div className="admin-form-actions admin-form-wide">
                     <div aria-live="polite">{formMessage && <span className="admin-success"><Check size={16} />{formMessage}</span>}{formError && <span className="admin-error">{formError}</span>}</div>
-                    <button className="admin-submit" type="submit" disabled={formBusy || !categories.length || !regions.length}>{formBusy ? 'Сохраняем…' : 'Добавить место'}<ArrowLeft className="admin-submit-arrow" size={16} /></button>
+                    <div className="admin-form-action-buttons">
+                      {editingAttractionId != null && <button className="admin-cancel-edit" type="button" onClick={() => { setEditingAttractionId(null); setForm(emptyForm); setFormMessage(''); setFormError(''); setTab('catalog') }}>Отмена</button>}
+                      <button className="admin-submit" type="submit" disabled={formBusy || !categories.length || !regions.length}>{formBusy ? 'Сохраняем…' : editingAttractionId == null ? 'Добавить место' : 'Сохранить изменения'}<ArrowLeft className="admin-submit-arrow" size={16} /></button>
+                    </div>
                   </div>
                 </form>
+              </section>
+            ) : tab === 'catalog' ? (
+              <section className="admin-panel">
+                <div className="admin-panel-heading"><div><span>КАТАЛОГ</span><h2>Карточки туристических мест</h2></div><p>Выберите карточку, чтобы изменить описание, фото, расположение и информацию для посещения.</p></div>
+                {queueError && <div className="admin-error-banner">{queueError}</div>}
+                {catalogMessage && <div className="admin-catalog-success"><Check size={16} />{catalogMessage}</div>}
+                <label className="admin-user-search"><Search size={16} /><input value={catalogSearch} onChange={(event) => setCatalogSearch(event.target.value)} placeholder="Поиск по месту, району или категории" /></label>
+                {catalogLoading ? <div className="admin-notice">Загружаем каталог…</div> : visibleAttractions.length ? <div className="admin-attraction-list">
+                  {visibleAttractions.map((item) => {
+                    const image = getAttractionImage(item)
+                    return <article className="admin-attraction-row" key={item.id}>
+                      {image ? <img src={image} alt="" loading="lazy" /> : <div className="admin-attraction-placeholder"><MapPin size={20} /></div>}
+                      <div className="admin-attraction-info"><strong>{item.name}</strong><span>{item.region.name} · {item.category.name}</span><p>{item.short_description}</p></div>
+                      <button className="admin-role-button admin-attraction-edit" type="button" onClick={() => editAttraction(item)}><Pencil size={15} />Редактировать</button>
+                    </article>
+                  })}
+                </div> : <div className="admin-notice">{adminAttractions.length ? 'По вашему запросу ничего не найдено.' : 'В каталоге пока нет мест.'}</div>}
               </section>
             ) : tab === 'users' ? (
               <section className="admin-panel">

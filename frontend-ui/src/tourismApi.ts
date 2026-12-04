@@ -140,6 +140,24 @@ export async function createAdminAttraction(payload: AttractionInput): Promise<A
   return sendJson<Attraction>('/admin/attractions', 'POST', payload)
 }
 
+export async function updateAdminAttraction(id: number, payload: AttractionInput): Promise<Attraction> {
+  return sendJson<Attraction>(`/admin/attractions/${id}`, 'PATCH', payload)
+}
+
+export async function fetchAdminAttractions(): Promise<Attraction[]> {
+  const attractions: Attraction[] = []
+  const pageSize = 100
+  for (let offset = 0; ; offset += pageSize) {
+    const params = new URLSearchParams({ limit: String(pageSize), offset: String(offset) })
+    const response = await fetch(`${TOURISM_API}/admin/attractions?${params}`, {
+      credentials: 'include',
+    })
+    const page = await readJson<Attraction[]>(response)
+    attractions.push(...page)
+    if (page.length < pageSize) return attractions
+  }
+}
+
 export async function fetchAdminSubmissions(
   kind: 'comment' | 'place_suggestion',
 ): Promise<CommunitySubmission[]> {

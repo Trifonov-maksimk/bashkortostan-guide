@@ -204,6 +204,30 @@ def get_attractions(
 
 
 @app.get(
+    "/admin/attractions",
+    response_model=list[AttractionResponse],
+    tags=["Администрирование"],
+)
+def get_attractions_for_admin(
+    limit: int = Query(default=100, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+    admin: dict = Depends(require_admin),
+):
+    statement = (
+        select(Attraction)
+        .options(
+            joinedload(Attraction.category),
+            joinedload(Attraction.region),
+        )
+        .order_by(Attraction.name)
+        .limit(limit)
+        .offset(offset)
+    )
+    return db.scalars(statement).unique().all()
+
+
+@app.get(
     "/attractions/{attraction_id}",
     response_model=AttractionResponse,
     tags=["Достопримечательности"],
@@ -343,6 +367,53 @@ def create_attraction(
         select(Attraction)
         .options(joinedload(Attraction.category), joinedload(Attraction.region))
         .where(Attraction.id == attraction.id)
+    ).unique().one()
+
+
+@app.patch(
+    "/admin/attractions/{attraction_id}",
+    response_model=AttractionResponse,
+    tags=["Администрирование"],
+)
+def update_attraction(
+    attraction_id: int,
+    payload: AttractionCreate,
+    db: Session = Depends(get_db),
+    admin: dict = Depends(require_admin),
+):
+    attraction = db.get(Attraction, attraction_id)
+    if attraction is None:
+        raise HTTPException(status_code=404, detail="Место не найдено")
+    if db.get(Category, payload.category_id) is None:
+        raise HTTPException(status_code=422, detail="Выбрана неизвестная категория")
+    if db.get(Region, payload.region_id) is None:
+        raise HTTPException(status_code=422, detail="Выбран неизвестный район")
+
+    slug = (payload.slug or make_slug(payload.name)).strip().lower()
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+        raise HTTPException(status_code=422, detail="Slug должен быть в формате латиницы")
+    duplicate = db.scalar(
+        select(Attraction.id).where(
+            Attraction.slug == slug,
+            Attraction.id != attraction_id,
+        )
+    )
+    if duplicate is not None:
+        raise HTTPException(status_code=409, detail="Место с таким адресом уже существует")
+
+    for field, value in payload.model_dump(exclude={"slug"}).items():
+        setattr(attraction, field, value)
+    attraction.slug = slug
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Не удалось сохранить изменения места") from exc
+
+    return db.scalars(
+        select(Attraction)
+        .options(joinedload(Attraction.category), joinedload(Attraction.region))
+        .where(Attraction.id == attraction_id)
     ).unique().one()
 
 
