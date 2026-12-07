@@ -69,6 +69,28 @@ export function AttractionPage({ slug }: { slug: string }) {
     return () => controller.abort()
   }, [slug])
 
+  useEffect(() => {
+    if (!attraction) return
+    const description = attraction.short_description.trim().slice(0, 180)
+    const previousTitle = document.title
+    const descriptionTag = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    const openGraphTitleTag = document.querySelector<HTMLMetaElement>('meta[property="og:title"]')
+    const openGraphDescriptionTag = document.querySelector<HTMLMetaElement>('meta[property="og:description"]')
+    const previousDescription = descriptionTag?.content
+    const previousOpenGraphTitle = openGraphTitleTag?.content
+    const previousOpenGraphDescription = openGraphDescriptionTag?.content
+    document.title = `${attraction.name} — ${attraction.region.name} | БашГид`
+    if (descriptionTag) descriptionTag.content = description
+    if (openGraphTitleTag) openGraphTitleTag.content = `${attraction.name} — БашГид`
+    if (openGraphDescriptionTag) openGraphDescriptionTag.content = description
+    return () => {
+      document.title = previousTitle
+      if (descriptionTag && previousDescription != null) descriptionTag.content = previousDescription
+      if (openGraphTitleTag && previousOpenGraphTitle != null) openGraphTitleTag.content = previousOpenGraphTitle
+      if (openGraphDescriptionTag && previousOpenGraphDescription != null) openGraphDescriptionTag.content = previousOpenGraphDescription
+    }
+  }, [attraction])
+
   const attractionId = attraction?.id
 
   useEffect(() => {

@@ -72,6 +72,27 @@ class PasswordChangeRequest(BaseModel):
         return password
 
 
+class PasswordResetRequest(BaseModel):
+    token: str = Field(min_length=32, max_length=200)
+    new_password: str = Field(min_length=10, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password_strength(cls, password: str) -> str:
+        classes = sum((
+            any(char.islower() for char in password),
+            any(char.isupper() for char in password),
+            any(char.isdigit() for char in password),
+            any(not char.isalnum() for char in password),
+        ))
+        if len(password) < 10 or classes < 3 or password_strength_score(password) < 4:
+            raise ValueError(
+                "Новый пароль должен быть не короче 10 символов и включать 3 из 4 типов: "
+                "строчные, заглавные буквы, цифры и специальные знаки"
+            )
+        return password
+
+
 class AdminRoleUpdate(BaseModel):
     is_admin: bool
 

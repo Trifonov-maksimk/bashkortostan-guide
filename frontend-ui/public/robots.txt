@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /login
+Disallow: /register
+Disallow: /setup-admin
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email

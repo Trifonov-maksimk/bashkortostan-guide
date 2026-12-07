@@ -1,5 +1,6 @@
 ﻿from fastapi import FastAPI, Depends, HTTPException, Query, status
 import hashlib
+import logging
 import os
 import re
 import secrets
@@ -18,6 +19,7 @@ from app.database import get_db
 from app.models import (
     AuthSession,
     EmailVerificationToken,
+    PasswordResetToken,
     ExternalIdentity,
     User,
     VkAuthTransaction,
@@ -28,6 +30,7 @@ from app.schemas import (
     EmailVerificationRequest,
     EmailResendRequest,
     PasswordChangeRequest,
+    PasswordResetRequest,
     AdminRoleUpdate,
     AdminUserResponse,
     AuthMessageResponse,
@@ -40,7 +43,7 @@ from app.security import (
     create_access_token,
 )
 from app.dependencies import get_current_user
-from app.email_service import EmailDeliveryError, send_verification_email
+from app.email_service import EmailDeliveryError, send_password_reset_email, send_verification_email
 from app.vk_oauth import (
     VK_ID_CLIENT_ID,
     VkProviderError,
@@ -57,6 +60,7 @@ app = FastAPI(
     description="Сервис пользователей туристического путеводителя по Башкортостану",
     version="1.0.0",
 )
+logger = logging.getLogger(__name__)
 
 FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173").rstrip("/")
 AUTH_COOKIE_NAME = "bashkortostan_session"
@@ -71,6 +75,8 @@ AUTH_COOKIE_TTL_SECONDS = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")) * 
 VK_TRANSACTION_TTL_SECONDS = 600
 EMAIL_VERIFICATION_TTL = timedelta(hours=24)
 EMAIL_RESEND_INTERVAL = timedelta(minutes=1)
+PASSWORD_RESET_TTL = timedelta(minutes=30)
+PASSWORD_RESET_RESEND_INTERVAL = timedelta(minutes=1)
 
 app.add_middleware(
     CORSMiddleware,
@@ -516,6 +522,110 @@ def resend_verification(
             detail="Письмо пока не отправлено. Проверьте почтовые настройки и попробуйте позже.",
         ) from exc
     return {"message": generic_message}
+
+
+@app.post("/auth/forgot-password", response_model=AuthMessageResponse)
+def forgot_password(
+    payload: EmailResendRequest,
+    db: Session = Depends(get_db),
+):
+    generic_message = "Если для этого email есть аккаунт, инструкция по восстановлению отправлена."
+    user = db.scalar(select(User).where(User.email == str(payload.email)))
+    if user is None or not user.email_verified or not user.password_hash:
+        return {"message": generic_message}
+
+    latest = db.scalar(
+        select(PasswordResetToken)
+        .where(PasswordResetToken.user_id == user.id)
+        .order_by(PasswordResetToken.created_at.desc())
+        .limit(1)
+    )
+    if latest is not None:
+        created_at = latest.created_at
+        if created_at.tzinfo is None:
+            created_at = created_at.replace(tzinfo=timezone.utc)
+        if created_at + PASSWORD_RESET_RESEND_INTERVAL > datetime.now(timezone.utc):
+            return {"message": generic_message}
+
+    token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    db.query(PasswordResetToken).filter(
+        PasswordResetToken.user_id == user.id,
+        PasswordResetToken.used_at.is_(None),
+    ).delete(synchronize_session=False)
+    db.add(
+        PasswordResetToken(
+            token_hash=token_hash,
+            user_id=user.id,
+            expires_at=datetime.now(timezone.utc) + PASSWORD_RESET_TTL,
+        )
+    )
+    db.commit()
+    reset_url = f"{FRONTEND_ORIGIN}/reset-password?token={token}"
+    try:
+        send_password_reset_email(user.email or "", reset_url)
+    except EmailDeliveryError:
+        logger.warning("Password reset email delivery failed")
+        db.query(PasswordResetToken).filter(
+            PasswordResetToken.token_hash == token_hash,
+            PasswordResetToken.used_at.is_(None),
+        ).delete(synchronize_session=False)
+        db.commit()
+    return {"message": generic_message}
+
+
+@app.post("/auth/reset-password", response_model=AuthMessageResponse)
+def reset_password(
+    payload: PasswordResetRequest,
+    db: Session = Depends(get_db),
+):
+    token_hash = hashlib.sha256(payload.token.encode("utf-8")).hexdigest()
+    reset_token = db.get(PasswordResetToken, token_hash)
+    now = datetime.now(timezone.utc)
+    expires_at = reset_token.expires_at if reset_token is not None else None
+    if expires_at is not None and expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if (
+        reset_token is None
+        or reset_token.used_at is not None
+        or expires_at is None
+        or expires_at <= now
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Ссылка недействительна или срок её действия истёк. Запросите новую.",
+        )
+
+    user = db.get(User, reset_token.user_id)
+    if user is None or not user.password_hash:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Ссылка недействительна или срок её действия истёк. Запросите новую.",
+        )
+
+    claimed = db.query(PasswordResetToken).filter(
+        PasswordResetToken.token_hash == token_hash,
+        PasswordResetToken.used_at.is_(None),
+    ).update({PasswordResetToken.used_at: now}, synchronize_session=False)
+    if claimed != 1:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Ссылка недействительна или срок её действия истёк. Запросите новую.",
+        )
+
+    user.password_hash = hash_password(payload.new_password)
+    db.query(PasswordResetToken).filter(
+        PasswordResetToken.user_id == user.id,
+        PasswordResetToken.token_hash != token_hash,
+        PasswordResetToken.used_at.is_(None),
+    ).update({PasswordResetToken.used_at: now}, synchronize_session=False)
+    db.query(AuthSession).filter(
+        AuthSession.user_id == user.id,
+        AuthSession.revoked_at.is_(None),
+    ).update({AuthSession.revoked_at: now}, synchronize_session=False)
+    db.commit()
+    return {"message": "Пароль обновлён. Войдите с новым паролем."}
 
 
 @app.get("/auth/vk/start", include_in_schema=False)

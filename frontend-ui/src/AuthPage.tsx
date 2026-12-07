@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowLeft, Check, LockKeyhole, Mail, ShieldCheck } from 'lucide-react'
 import { USER_API } from './tourismApi'
 
-type AuthMode = 'login' | 'register' | 'verify' | 'bootstrap'
+type AuthMode = 'login' | 'register' | 'verify' | 'bootstrap' | 'forgot' | 'reset'
 
 function strength(password: string) {
   const groups = [
@@ -40,13 +40,17 @@ function AuthPage({ mode }: { mode: AuthMode }) {
   const [password, setPassword] = useState('')
   const [passwordAgain, setPasswordAgain] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(() => mode === 'reset' && !new URLSearchParams(window.location.search).get('token')
+    ? 'В ссылке нет токена восстановления. Запросите новое письмо.'
+    : '')
   const [message, setMessage] = useState('')
   const [registered, setRegistered] = useState(false)
+  const [resetComplete, setResetComplete] = useState(false)
   const [resendOpen, setResendOpen] = useState(false)
   const [bootstrapUnavailable, setBootstrapUnavailable] = useState(false)
   const [bootstrapChecking, setBootstrapChecking] = useState(mode === 'bootstrap')
   const verificationToken = useState(() => new URLSearchParams(window.location.search).get('token') || '')[0]
+  const resetToken = useState(() => new URLSearchParams(window.location.search).get('token') || '')[0]
   const [verificationState, setVerificationState] = useState<'checking' | 'success' | 'error'>(
     () => verificationToken ? 'checking' : 'error',
   )
@@ -82,13 +86,29 @@ function AuthPage({ mode }: { mode: AuthMode }) {
     return () => { active = false }
   }, [mode, verificationToken])
 
+  useEffect(() => {
+    if (mode !== 'reset') return
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`)
+  }, [mode, resetToken])
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setBusy(true)
     setError('')
     setMessage('')
     try {
-      if (mode === 'register' || mode === 'bootstrap') {
+      if (mode === 'forgot') {
+        const result = await postAuth<{ message: string }>('/auth/forgot-password', { email: email.trim() })
+        setRegistered(true)
+        setMessage(result.message)
+      } else if (mode === 'reset') {
+        if (!resetToken) throw new Error('В ссылке нет токена восстановления. Запросите новое письмо.')
+        if (password !== passwordAgain) throw new Error('Пароли не совпадают.')
+        if (!passwordQuality.strong) throw new Error('Усильте пароль: длина от 10 символов и минимум 3 типа символов.')
+        const result = await postAuth<{ message: string }>('/auth/reset-password', { token: resetToken, new_password: password })
+        setResetComplete(true)
+        setMessage(result.message)
+      } else if (mode === 'register' || mode === 'bootstrap') {
         if (password !== passwordAgain) throw new Error('Пароли не совпадают.')
         if (!passwordQuality.strong) throw new Error('Усильте пароль: длина от 10 символов и минимум 3 типа символов.')
         const result = await postAuth<{ message: string }>(mode === 'bootstrap' ? '/auth/bootstrap-admin' : '/auth/register', {
@@ -135,7 +155,10 @@ function AuthPage({ mode }: { mode: AuthMode }) {
 
   const isRegister = mode === 'register' || mode === 'bootstrap'
   const isBootstrap = mode === 'bootstrap'
-  const title = isBootstrap ? 'Первый администратор' : isRegister ? 'Создать аккаунт' : 'С возвращением'
+  const isForgot = mode === 'forgot'
+  const isReset = mode === 'reset'
+  const needsNewPassword = isRegister || isReset
+  const title = isBootstrap ? 'Первый администратор' : isRegister ? 'Создать аккаунт' : isForgot ? 'Восстановить пароль' : isReset ? 'Новый пароль' : 'С возвращением'
 
   return (
     <main className="auth-page">
@@ -158,6 +181,23 @@ function AuthPage({ mode }: { mode: AuthMode }) {
             <p>{verificationState === 'checking' ? 'Это займёт всего пару секунд.' : verificationState === 'success' ? message : error || 'В ссылке нет токена подтверждения.'}</p>
             {verificationState !== 'checking' && <a className="auth-primary-link" href="/login">Перейти ко входу</a>}
           </div>
+        ) : isForgot && registered ? (
+          <div className="auth-card auth-result-card" aria-live="polite">
+            <span className="auth-icon"><Mail size={22} /></span>
+            <span className="auth-eyebrow">ВОССТАНОВЛЕНИЕ ДОСТУПА</span>
+            <h1>Проверьте почту</h1>
+            <p>{message}</p>
+            <p className="auth-muted">Если письмо не пришло, проверьте папку «Спам». Для защиты аккаунтов мы показываем одинаковый ответ для любого адреса.</p>
+            <a className="auth-primary-link" href="/login">Вернуться ко входу</a>
+          </div>
+        ) : isReset && resetComplete ? (
+          <div className="auth-card auth-result-card" aria-live="polite">
+            <span className="auth-icon success"><Check size={22} /></span>
+            <span className="auth-eyebrow">ВОССТАНОВЛЕНИЕ ДОСТУПА</span>
+            <h1>Пароль изменён</h1>
+            <p>{message}</p>
+            <a className="auth-primary-link" href="/login">Перейти ко входу</a>
+          </div>
         ) : registered ? (
           <div className="auth-card auth-result-card" aria-live="polite">
             <span className="auth-icon"><Mail size={22} /></span>
@@ -178,14 +218,14 @@ function AuthPage({ mode }: { mode: AuthMode }) {
               <span className="auth-icon"><LockKeyhole size={21} /></span>
               <span className="auth-eyebrow">{isBootstrap ? 'ПЕРВИЧНАЯ НАСТРОЙКА' : 'ЛИЧНЫЙ КАБИНЕТ УЧАСТНИКА'}</span>
               <h1>{title}</h1>
-              <p>{isBootstrap ? 'Создайте защищённую учётную запись администратора. Надёжный пароль задаёте вы.' : isRegister ? 'Сохраняйте свои предложения и делитесь открытиями.' : 'Войдите, чтобы увидеть профиль и свои предложения.'}</p>
+              <p>{isBootstrap ? 'Создайте защищённую учётную запись администратора. Надёжный пароль задаёте вы.' : isRegister ? 'Сохраняйте свои предложения и делитесь открытиями.' : isForgot ? 'Укажите email аккаунта — отправим ссылку для смены пароля.' : isReset ? 'Придумайте надёжный пароль для своего аккаунта.' : 'Войдите, чтобы увидеть профиль и свои предложения.'}</p>
             </div>
 
             {isBootstrap && bootstrapChecking ? <div className="admin-notice">Проверяем доступность первичной настройки…</div> : isBootstrap && bootstrapUnavailable ? <div className="auth-error" role="alert">Первичная настройка уже закрыта или доступна только локально. Войдите под существующим администратором.</div> : <>
-            {!isBootstrap && <a className="auth-vk-button" href={`${USER_API}/auth/vk/start`}>
+            {!isBootstrap && !isForgot && !isReset && <a className="auth-vk-button" href={`${USER_API}/auth/vk/start`}>
               <span className="vk-mark">vk</span>Продолжить с VK ID
             </a>}
-            {!isBootstrap && <div className="auth-divider"><span>или по электронной почте</span></div>}
+            {!isBootstrap && !isForgot && !isReset && <div className="auth-divider"><span>или по электронной почте</span></div>}
 
             <form className="auth-form" onSubmit={submit}>
               {isRegister && !isBootstrap && (
@@ -193,13 +233,13 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                   <input maxLength={150} value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="Имя или псевдоним" autoComplete="name" />
                 </label>
               )}
-              <label>Электронная почта
+              {!isReset && <label>Электронная почта
                 <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
-              </label>
-              <label>Пароль
-                <input required type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} minLength={isRegister ? 10 : undefined} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={isRegister ? 'Не менее 10 символов' : 'Введите пароль'} />
-              </label>
-              {isRegister && (
+              </label>}
+              {!isForgot && <label>Пароль
+                <input required type="password" autoComplete={needsNewPassword ? 'new-password' : 'current-password'} minLength={needsNewPassword ? 10 : undefined} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={needsNewPassword ? 'Не менее 10 символов' : 'Введите пароль'} />
+              </label>}
+              {needsNewPassword && (
                 <>
                   <div className="password-meter" aria-live="polite">
                     <div className="password-meter-bars" aria-label={`Надёжность пароля: ${passwordQuality.score} из 6`}>
@@ -215,10 +255,12 @@ function AuthPage({ mode }: { mode: AuthMode }) {
               )}
               {error && <p className="auth-error" role="alert">{error}</p>}
               {message && <p className="auth-success" role="status">{message}</p>}
-              <button className="auth-submit" type="submit" disabled={busy || (isRegister && !passwordQuality.strong)}>
-                {busy ? 'Подождите…' : isBootstrap ? 'Создать администратора' : isRegister ? 'Зарегистрироваться' : 'Войти'}
+              <button className="auth-submit" type="submit" disabled={busy || (needsNewPassword && !passwordQuality.strong)}>
+                {busy ? 'Подождите…' : isBootstrap ? 'Создать администратора' : isRegister ? 'Зарегистрироваться' : isForgot ? 'Отправить ссылку' : isReset ? 'Сохранить пароль' : 'Войти'}
               </button>
             </form>
+
+            {mode === 'login' && <a className="auth-text-link auth-forgot-link" href="/forgot-password">Забыли пароль?</a>}
 
             {!isRegister && resendOpen && (
               <form className="auth-resend-inline" onSubmit={resend}>
@@ -228,9 +270,9 @@ function AuthPage({ mode }: { mode: AuthMode }) {
             )}
 
             <div className="auth-switch">
-              {isBootstrap ? <a href="/admin">Вернуться в панель</a> : isRegister ? <>Уже есть аккаунт? <a href="/login">Войти</a></> : <>Впервые у нас? <a href="/register">Создать аккаунт</a></>}
+              {isBootstrap ? <a href="/admin">Вернуться в панель</a> : isRegister ? <>Уже есть аккаунт? <a href="/login">Войти</a></> : isForgot || isReset ? <a href="/login">Вернуться ко входу</a> : <>Впервые у нас? <a href="/register">Создать аккаунт</a></>}
             </div>
-            <p className="auth-privacy"><ShieldCheck size={14} />Ваш пароль хранится в защищённом виде.</p>
+            {!isForgot && <p className="auth-privacy"><ShieldCheck size={14} />Ваш пароль хранится в защищённом виде.</p>}
             </>}
           </div>
         )}

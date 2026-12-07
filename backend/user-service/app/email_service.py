@@ -8,7 +8,7 @@ class EmailDeliveryError(RuntimeError):
     pass
 
 
-def send_verification_email(email: str, verification_url: str) -> None:
+def _send_email(email: str, subject: str, body: str) -> None:
     host = os.getenv("SMTP_HOST", "").strip()
     if not host:
         raise EmailDeliveryError("SMTP_HOST is not configured")
@@ -24,16 +24,10 @@ def send_verification_email(email: str, verification_url: str) -> None:
         raise EmailDeliveryError("SMTP_FROM_EMAIL is not configured")
 
     message = EmailMessage()
-    message["Subject"] = "Подтвердите адрес электронной почты — БашГид"
+    message["Subject"] = subject
     message["From"] = sender
     message["To"] = email
-    message.set_content(
-        "Здравствуйте!\n\n"
-        "Чтобы завершить регистрацию в БашГиде, подтвердите адрес электронной почты "
-        "по ссылке:\n"
-        f"{verification_url}\n\n"
-        "Ссылка действует 24 часа. Если вы не регистрировались, просто удалите это письмо."
-    )
+    message.set_content(body)
 
     username = os.getenv("SMTP_USER", "").strip()
     password = os.getenv("SMTP_PASSWORD", "")
@@ -56,4 +50,28 @@ def send_verification_email(email: str, verification_url: str) -> None:
                     smtp.login(username, password)
                 smtp.send_message(message)
     except (OSError, smtplib.SMTPException) as exc:
-        raise EmailDeliveryError("Could not deliver verification email") from exc
+        raise EmailDeliveryError("Could not deliver email") from exc
+
+
+def send_verification_email(email: str, verification_url: str) -> None:
+    _send_email(
+        email,
+        "Подтвердите адрес электронной почты — БашГид",
+        "Здравствуйте!\n\n"
+        "Чтобы завершить регистрацию в БашГиде, подтвердите адрес электронной почты "
+        "по ссылке:\n"
+        f"{verification_url}\n\n"
+        "Ссылка действует 24 часа. Если вы не регистрировались, просто удалите это письмо.",
+    )
+
+
+def send_password_reset_email(email: str, reset_url: str) -> None:
+    _send_email(
+        email,
+        "Восстановление пароля — БашГид",
+        "Здравствуйте!\n\n"
+        "Чтобы задать новый пароль для БашГида, откройте ссылку:\n"
+        f"{reset_url}\n\n"
+        "Ссылка действует 30 минут и может быть использована только один раз. "
+        "Если вы не запрашивали восстановление, удалите это письмо — пароль не изменится.",
+    )

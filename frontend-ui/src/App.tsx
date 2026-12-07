@@ -166,6 +166,12 @@ function App() {
   if (window.location.pathname === '/verify-email') {
     return <AuthPage mode="verify" />
   }
+  if (window.location.pathname === '/forgot-password' || window.location.pathname === '/forgot-password/') {
+    return <AuthPage mode="forgot" />
+  }
+  if (window.location.pathname === '/reset-password' || window.location.pathname === '/reset-password/') {
+    return <AuthPage mode="reset" />
+  }
   if (window.location.pathname === '/account' || window.location.pathname === '/account/') {
     return <AccountPage />
   }
@@ -228,6 +234,7 @@ function HomePage() {
   const [catalogRetry, setCatalogRetry] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [aiOpen, setAiOpen] = useState(false)
+  const [assistantTheme, setAssistantTheme] = useState<'nature' | 'water' | 'culture' | null>(null)
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null)
   const catalogQueryRef = useRef('')
   const [authNotice, setAuthNotice] = useState(() => {
@@ -250,6 +257,15 @@ function HomePage() {
       window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
     }
   }, [])
+
+  useEffect(() => {
+    if (!aiOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAiOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [aiOpen])
 
   const logout = async () => {
     try {
@@ -358,6 +374,18 @@ function HomePage() {
     }
   }
 
+  const assistantKeywords: Record<NonNullable<typeof assistantTheme>, string[]> = {
+    nature: ['гора', 'горы', 'хребет', 'скала', 'шихан', 'пещера', 'водопад', 'заповед', 'природ'],
+    water: ['озеро', 'река', 'водопад', 'водохранилище', 'источник', 'вода'],
+    culture: ['музей', 'истор', 'археол', 'храм', 'монастыр', 'памятник', 'крепост', 'культура'],
+  }
+  const assistantMatches = assistantTheme
+    ? mapAttractions.filter((place) => {
+      const text = `${place.name} ${place.short_description} ${place.description ?? ''} ${place.category.name} ${place.region.name}`.toLocaleLowerCase('ru')
+      return assistantKeywords[assistantTheme].some((keyword) => text.includes(keyword))
+    }).slice(0, 3)
+    : []
+
   return (
     <main>
       <header className="header">
@@ -401,7 +429,7 @@ function HomePage() {
 
         <button className="header-ai" onClick={() => setAiOpen(true)}>
           <Sparkles size={16} />
-          ИИ-помощник
+            Подбор мест
         </button>
 
         <button
@@ -755,27 +783,36 @@ function HomePage() {
 
       {aiOpen && (
         <div className="modal-backdrop" onClick={() => setAiOpen(false)}>
-          <div className="ai-modal" onClick={(event) => event.stopPropagation()}>
-            <button className="modal-close" onClick={() => setAiOpen(false)}>
+          <div className="ai-modal" role="dialog" aria-modal="true" aria-labelledby="assistant-title" onClick={(event) => event.stopPropagation()}>
+            <button className="modal-close" type="button" aria-label="Закрыть подбор мест" onClick={() => setAiOpen(false)}>
               <X />
             </button>
             <div className="assistant-icon"><Sparkles size={25} /></div>
-            <span className="section-label">ИНТЕЛЛЕКТУАЛЬНЫЙ ПОМОЩНИК</span>
-            <h2>Привет! Я БашГид.</h2>
+            <span className="section-label">ПОДБОР ПО ИНТЕРЕСАМ</span>
+            <h2 id="assistant-title">Привет! Я БашГид.</h2>
             <p>
-              Скоро здесь можно будет рассказать о своих предпочтениях,
-              а я помогу подобрать путешествие по Башкортостану.
+              Расскажите, что вам интересно, и я найду подходящие места в каталоге Башкортостана.
             </p>
             <div className="ai-suggestions">
-              <button onClick={() => setSearch('горы')}>Хочу в горы</button>
-              <button onClick={() => setSearch('озеро')}>Люблю озёра</button>
-              <button onClick={() => setSearch('пещера')}>Интересна история</button>
+              <button className={assistantTheme === 'nature' ? 'is-selected' : ''} aria-pressed={assistantTheme === 'nature'} onClick={() => setAssistantTheme('nature')}>Природа и горы</button>
+              <button className={assistantTheme === 'water' ? 'is-selected' : ''} aria-pressed={assistantTheme === 'water'} onClick={() => setAssistantTheme('water')}>Вода и озёра</button>
+              <button className={assistantTheme === 'culture' ? 'is-selected' : ''} aria-pressed={assistantTheme === 'culture'} onClick={() => setAssistantTheme('culture')}>История и культура</button>
             </div>
+            {assistantTheme && <div className="assistant-results" aria-live="polite">
+              {assistantMatches.length ? assistantMatches.map((place) => (
+                <a className="assistant-result" href={`/places/${place.slug}`} key={place.id} onClick={() => setAiOpen(false)}>
+                  <span><strong>{place.name}</strong><small>{place.region.name} · {place.category.name}</small></span>
+                  <ArrowUpRight size={16} />
+                </a>
+              )) : <p className="assistant-empty">Загружаем каталог или пока не нашли совпадений. Попробуйте другую тему.</p>}
+            </div>}
             <button className="button-primary" onClick={() => {
               setAiOpen(false)
+              if (assistantTheme) setSearch(assistantTheme === 'nature' ? 'гора' : assistantTheme === 'water' ? 'озеро' : 'история')
+              if (assistantTheme) setActiveCategoryId(null)
               document.getElementById('places')?.scrollIntoView({ behavior: 'smooth' })
             }}>
-              Подобрать места <ArrowRight size={17} />
+              {assistantTheme ? 'Искать в каталоге' : 'Перейти к местам'} <ArrowRight size={17} />
             </button>
           </div>
         </div>
