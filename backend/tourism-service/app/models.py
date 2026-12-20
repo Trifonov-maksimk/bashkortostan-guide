@@ -39,6 +39,8 @@ class Region(Base):
     region_type: Mapped[str] = mapped_column(String(50), default="район")
     description: Mapped[str | None] = mapped_column(Text)
 
+    map_key: Mapped[str | None] = mapped_column(String(100), unique=True)
+    parent_id: Mapped[int | None] = mapped_column(ForeignKey("regions.id"))
     attractions: Mapped[list["Attraction"]] = relationship(back_populates="region")
 
 
@@ -58,6 +60,8 @@ class Attraction(Base):
     latitude: Mapped[float | None] = mapped_column(Float)
     longitude: Mapped[float | None] = mapped_column(Float)
 
+    photos: Mapped[list[str] | None] = mapped_column(JSON)
+    facts: Mapped[list[str] | None] = mapped_column(JSON)
     image_url: Mapped[str | None] = mapped_column(String(500))
     opening_hours: Mapped[str | None] = mapped_column(String(200))
     ticket_price: Mapped[str | None] = mapped_column(String(100))
@@ -103,6 +107,8 @@ class CommunitySubmission(Base):
     region_id: Mapped[int | None] = mapped_column(ForeignKey("regions.id"))
     latitude: Mapped[float | None] = mapped_column(Float)
     longitude: Mapped[float | None] = mapped_column(Float)
+    photos: Mapped[list[str] | None] = mapped_column(JSON)
+    extra_info: Mapped[str | None] = mapped_column(Text)
     admin_note: Mapped[str | None] = mapped_column(String(500))
     moderated_by_user_id: Mapped[int | None] = mapped_column(Integer)
     moderated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

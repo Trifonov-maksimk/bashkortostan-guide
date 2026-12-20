@@ -1,4 +1,6 @@
 import os
+import logging
+from typing import Literal
 import re
 import unicodedata
 from datetime import datetime, timezone
@@ -6,13 +8,14 @@ from datetime import datetime, timezone
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import func, or_, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.database import get_db
 from app.models import Attraction, Category, CommunitySubmission, RouteStop, Region, TouristRoute
 from app.schemas import (
+    LEGACY_PHOTOS,
     AttractionCreate,
     AttractionResponse,
     CategoryResponse,
@@ -86,7 +89,14 @@ async def get_authenticated_user(request: Request) -> dict:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Не удалось проверить пользователя",
         )
-    return response.json()
+    try:
+        profile = response.json()
+        if isinstance(profile, dict) and type(profile.get("id")) is int and type(profile.get("is_admin")) is bool:
+            return profile
+    except ValueError:
+        pass
+    logging.getLogger(__name__).warning("Invalid response from User Service")
+    raise HTTPException(503, "Не удалось проверить пользователя")
 
 
 async def require_admin(user: dict = Depends(get_authenticated_user)) -> dict:
@@ -166,7 +176,9 @@ def get_regions(db: Session = Depends(get_db)):
     tags=["Достопримечательности"],
 )
 def get_attractions(
-    q: str | None = Query(default=None, description="Поиск по названию и описанию"),
+    season: str | None = Query(None, min_length=1, max_length=150),
+    sort: Literal["name", "newest", "duration", "photos"] = "name",
+    q: str | None = Query(default=None, max_length=200, description="Поиск по названию и описанию"),
     category_id: int | None = Query(default=None, gt=0),
     region_id: int | None = Query(default=None, gt=0),
     limit: int = Query(default=20, ge=1, le=100),
@@ -189,6 +201,7 @@ def get_attractions(
                 Attraction.name.ilike(search),
                 Attraction.short_description.ilike(search),
                 Attraction.description.ilike(search),
+                Attraction.region.has(Region.name.ilike(search)),
             )
         )
 
@@ -196,9 +209,25 @@ def get_attractions(
         statement = statement.where(Attraction.category_id == category_id)
 
     if region_id is not None:
-        statement = statement.where(Attraction.region_id == region_id)
+        children = select(Region.id).where(Region.parent_id == region_id)
+        statement = statement.where(or_(Attraction.region_id == region_id, Attraction.region_id.in_(children)))
 
-    statement = statement.order_by(Attraction.name).limit(limit).offset(offset)
+    if season:
+        statement = statement.where(Attraction.best_season == season)
+    ordering = {
+        "name": Attraction.name,
+        "photos": case(
+            (or_(Attraction.image_url.is_not(None), Attraction.slug.in_(tuple(LEGACY_PHOTOS))), 0),
+            else_=1,
+        ),
+        "newest": Attraction.created_at.desc(),
+        "duration": Attraction.duration_minutes.asc().nulls_last(),
+    }
+    if sort == "photos":
+        statement = statement.order_by(ordering[sort], Attraction.name, Attraction.id)
+    else:
+        statement = statement.order_by(ordering[sort], Attraction.id)
+    statement = statement.limit(limit).offset(offset)
 
     return db.scalars(statement).unique().all()
 
@@ -220,7 +249,7 @@ def get_attractions_for_admin(
             joinedload(Attraction.category),
             joinedload(Attraction.region),
         )
-        .order_by(Attraction.name)
+        .order_by(Attraction.name, Attraction.id)
         .limit(limit)
         .offset(offset)
     )
@@ -292,6 +321,8 @@ def get_attraction_by_slug(
 )
 def get_attraction_reviews(
     attraction_id: int,
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
 ):
     attraction = db.scalar(
@@ -303,8 +334,9 @@ def get_attraction_reviews(
     if attraction is None:
         raise HTTPException(status_code=404, detail="Место не найдено")
 
-    average_rating, rating_count = db.execute(
+    total, average_rating, rating_count = db.execute(
         select(
+            func.count(CommunitySubmission.id),
             func.avg(CommunitySubmission.rating),
             func.count(CommunitySubmission.rating),
         ).where(
@@ -321,9 +353,10 @@ def get_attraction_reviews(
             CommunitySubmission.attraction_id == attraction_id,
         )
         .order_by(CommunitySubmission.created_at.desc(), CommunitySubmission.id.desc())
-        .limit(100)
+        .limit(limit).offset(offset)
     ).all()
     return AttractionReviewSummary(
+        total=total,
         average_rating=round(float(average_rating), 1) if average_rating is not None else None,
         rating_count=rating_count,
         reviews=[
@@ -361,6 +394,8 @@ def create_attraction(
         raise HTTPException(status_code=409, detail="Место с таким адресом уже существует")
 
     attraction = Attraction(**payload.model_dump(exclude={"slug"}), slug=slug)
+    if not attraction.image_url and attraction.photos:
+        attraction.image_url = attraction.photos[0]
     db.add(attraction)
     db.commit()
     return db.scalars(
@@ -401,9 +436,11 @@ def update_attraction(
     if duplicate is not None:
         raise HTTPException(status_code=409, detail="Место с таким адресом уже существует")
 
-    for field, value in payload.model_dump(exclude={"slug"}).items():
+    for field, value in payload.model_dump(exclude={"slug"}, exclude_unset=True).items():
         setattr(attraction, field, value)
     attraction.slug = slug
+    if not attraction.image_url and attraction.photos:
+        attraction.image_url = attraction.photos[0]
     try:
         db.commit()
     except IntegrityError as exc:
@@ -415,6 +452,38 @@ def update_attraction(
         .options(joinedload(Attraction.category), joinedload(Attraction.region))
         .where(Attraction.id == attraction_id)
     ).unique().one()
+
+
+@app.delete("/admin/attractions/{attraction_id}", status_code=204)
+def archive_attraction(
+    attraction_id: int,
+    db: Session = Depends(get_db),
+    admin: dict = Depends(require_admin),
+):
+    attraction = db.get(Attraction, attraction_id)
+    if attraction is None:
+        raise HTTPException(404, "Место не найдено")
+    if db.scalar(select(RouteStop.id).join(TouristRoute).where(
+        RouteStop.attraction_id == attraction_id, TouristRoute.is_active.is_(True)
+    )):
+        raise HTTPException(409, "Сначала уберите место из активных маршрутов")
+    attraction.is_active = False
+    db.commit()
+    return Response(status_code=204)
+
+
+@app.post("/admin/attractions/{attraction_id}/restore", response_model=AttractionResponse)
+def restore_attraction(
+    attraction_id: int,
+    db: Session = Depends(get_db),
+    admin: dict = Depends(require_admin),
+):
+    attraction = db.get(Attraction, attraction_id)
+    if attraction is None:
+        raise HTTPException(404, "Место не найдено")
+    attraction.is_active = True
+    db.commit()
+    return attraction
 
 
 @app.post(
@@ -559,6 +628,8 @@ def submit_place_suggestion(
 
     submission = CommunitySubmission(
         kind="place_suggestion",
+        photos=payload.photos,
+        extra_info=payload.extra_info,
         user_id=user["id"],
         name=payload.name.strip(),
         content=payload.content.strip(),
@@ -619,7 +690,7 @@ def get_submissions(
         statement = statement.where(CommunitySubmission.kind == kind)
     if submission_status != "all":
         statement = statement.where(CommunitySubmission.status == submission_status)
-    statement = statement.order_by(CommunitySubmission.created_at.desc())
+    statement = statement.order_by(CommunitySubmission.created_at.desc(), CommunitySubmission.id.desc())
     return db.scalars(statement.limit(limit).offset(offset)).unique().all()
 
 
@@ -647,7 +718,7 @@ def get_user_submissions_for_admin(
         statement = statement.where(CommunitySubmission.kind == kind)
     if submission_status != "all":
         statement = statement.where(CommunitySubmission.status == submission_status)
-    statement = statement.order_by(CommunitySubmission.created_at.desc())
+    statement = statement.order_by(CommunitySubmission.created_at.desc(), CommunitySubmission.id.desc())
     return db.scalars(statement.limit(limit).offset(offset)).unique().all()
 
 
@@ -662,10 +733,10 @@ def moderate_submission(
     db: Session = Depends(get_db),
     admin: dict = Depends(require_admin),
 ):
-    submission = db.get(CommunitySubmission, submission_id)
+    submission = db.get(CommunitySubmission, submission_id, with_for_update=True)
     if submission is None:
         raise HTTPException(status_code=404, detail="Предложение не найдено")
-    if submission.status != "pending":
+    if submission.status != "pending" and not (submission.kind == "comment" and submission.status != payload.status):
         raise HTTPException(status_code=409, detail="Предложение уже обработано")
 
     if payload.status == "approved" and submission.kind == "place_suggestion":
@@ -681,6 +752,9 @@ def moderate_submission(
             name=submission.name or "Новое место",
             slug=candidate,
             short_description=submission.content[:500],
+            photos=submission.photos,
+            image_url=submission.photos[0] if submission.photos else None,
+            access_info=submission.extra_info,
             description=submission.content,
             category_id=submission.category_id,
             region_id=submission.region_id,
@@ -716,7 +790,12 @@ def moderate_submission(
     tags=["Туристические маршруты"],
 )
 def get_routes(db: Session = Depends(get_db)):
-    statement = (
+    statement = active_routes().order_by(TouristRoute.name)
+    return db.scalars(statement).unique().all()
+
+
+def active_routes():
+    return (
         select(TouristRoute)
         .options(
             selectinload(TouristRoute.stops)
@@ -726,11 +805,11 @@ def get_routes(db: Session = Depends(get_db)):
             .joinedload(RouteStop.attraction)
             .joinedload(Attraction.region),
         )
-        .where(TouristRoute.is_active.is_(True))
-        .order_by(TouristRoute.name)
+        .where(
+            TouristRoute.is_active.is_(True),
+            ~TouristRoute.stops.any(RouteStop.attraction.has(Attraction.is_active.is_(False))),
+        )
     )
-
-    return db.scalars(statement).unique().all()
 
 
 @app.get(
@@ -742,22 +821,7 @@ def get_route(
     route_id: int,
     db: Session = Depends(get_db),
 ):
-    statement = (
-        select(TouristRoute)
-        .options(
-            selectinload(TouristRoute.stops)
-            .joinedload("attraction")
-            .joinedload("category"),
-            selectinload(TouristRoute.stops)
-            .joinedload("attraction")
-            .joinedload("region"),
-        )
-        .where(
-            TouristRoute.id == route_id,
-            TouristRoute.is_active.is_(True),
-        )
-    )
-
+    statement = active_routes().where(TouristRoute.id == route_id)
     route = db.scalars(statement).unique().first()
 
     if route is None:

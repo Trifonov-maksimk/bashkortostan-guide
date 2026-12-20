@@ -17,6 +17,8 @@ export type Region = {
   id: number
   name: string
   region_type?: string
+  map_key?: string | null
+  parent_id?: number | null
   description?: string | null
 }
 
@@ -31,7 +33,21 @@ export type Attraction = {
   address?: string | null
   latitude?: number | null
   longitude?: number | null
+  photos?: string[] | null
+  facts?: string[] | null
+  is_active?: boolean
   image_url?: string | null
+  coordinate_source?: string | null
+  coordinate_note?: string | null
+  location_source?: string | null
+  photo_credit?: {
+    caption?: string | null
+    url: string
+    author: string
+    license: string
+    source: string
+    license_url: string
+  } | null
   opening_hours?: string | null
   ticket_price?: string | null
   phone?: string | null
@@ -54,6 +70,7 @@ export type PublicReview = {
 }
 
 export type AttractionReviewSummary = {
+  total: number
   average_rating: number | null
   rating_count: number
   reviews: PublicReview[]
@@ -81,6 +98,8 @@ export type TouristRoute = {
 
 export type AttractionQuery = {
   query?: string
+  season?: string
+  sort?: string
   categoryId?: number | null
   regionId?: number | null
   limit?: number
@@ -105,6 +124,8 @@ export type CommunitySubmission = {
   region_id: number | null
   latitude: number | null
   longitude: number | null
+  photos?: string[] | null
+  extra_info?: string | null
   admin_note: string | null
   created_at: string
   attraction: Attraction | null
@@ -130,8 +151,7 @@ async function sendJson<T>(path: string, method: 'POST' | 'PATCH', body: unknown
   if (!response.ok) {
     if (response.status === 401) throw new Error('Требуется войти в аккаунт')
     if (response.status === 403) throw new Error('Нет прав администратора')
-    const payload = await response.json().catch(() => null) as { detail?: string } | null
-    throw new Error(payload?.detail || 'Не удалось выполнить запрос')
+    throw new Error(await errorMessage(response))
   }
   return response.json() as Promise<T>
 }
@@ -161,10 +181,14 @@ export async function fetchAdminAttractions(): Promise<Attraction[]> {
 export async function fetchAdminSubmissions(
   kind: 'comment' | 'place_suggestion',
 ): Promise<CommunitySubmission[]> {
-  const response = await fetch(`${TOURISM_API}/admin/submissions?kind=${kind}&status=pending`, {
-    credentials: 'include',
-  })
-  return readJson<CommunitySubmission[]>(response)
+  const items: CommunitySubmission[] = []
+  for (let offset = 0; ; offset += 100) {
+    const params = new URLSearchParams({ kind, status: kind === 'comment' ? 'all' : 'pending', offset: String(offset), limit: '100' })
+    const response = await fetch(`${TOURISM_API}/admin/submissions?${params}`, { credentials: 'include' })
+    const page = await readJson<CommunitySubmission[]>(response)
+    items.push(...page)
+    if (page.length < 100) return items
+  }
 }
 
 export async function fetchMySubmissions(): Promise<CommunitySubmission[]> {
@@ -263,35 +287,20 @@ export async function changePassword(payload: {
   return response.json() as Promise<{ message: string }>
 }
 
-async function sendSubmission<T>(path: string, body: unknown): Promise<T> {
-  const response = await fetch(TOURISM_API + path, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  if (response.status === 401) throw new Error('Требуется войти в аккаунт')
-  if (!response.ok) {
-    const payload = await response.json().catch(() => null) as { detail?: string } | null
-    throw new Error(payload?.detail || 'Не удалось отправить предложение')
-  }
-  return response.json() as Promise<T>
-}
-
 export async function submitComment(
   attractionId: number,
   content: string,
   rating: number,
 ): Promise<CommunitySubmission> {
-  return sendSubmission<CommunitySubmission>('/submissions/comments', {
+  return sendJson<CommunitySubmission>('/submissions/comments', 'POST', {
     attraction_id: attractionId,
     content,
     rating,
   })
 }
 
-export async function fetchAttractionReviews(attractionId: number, signal?: AbortSignal): Promise<AttractionReviewSummary> {
-  const response = await fetch(`${TOURISM_API}/attractions/${attractionId}/reviews`, { signal })
+export async function fetchAttractionReviews(attractionId: number, signal?: AbortSignal, offset = 0): Promise<AttractionReviewSummary> {
+  const response = await fetch(`${TOURISM_API}/attractions/${attractionId}/reviews?limit=10&offset=${offset}`, { signal })
   return readJson<AttractionReviewSummary>(response)
 }
 
@@ -321,10 +330,12 @@ export async function submitPlaceSuggestion(payload: {
   content: string
   category_id: number
   region_id: number
+  photos: string[]
+  extra_info: string
   latitude: number
   longitude: number
 }): Promise<CommunitySubmission> {
-  return sendSubmission<CommunitySubmission>('/submissions/places', payload)
+  return sendJson<CommunitySubmission>('/submissions/places', 'POST', payload)
 }
 
 async function readJson<T>(response: Response): Promise<T> {
@@ -346,6 +357,8 @@ export async function fetchRegions(signal?: AbortSignal): Promise<Region[]> {
 
 export async function fetchAttractions({
   query,
+  season,
+  sort,
   categoryId,
   regionId,
   limit = 20,
@@ -356,6 +369,8 @@ export async function fetchAttractions({
     limit: String(limit),
     offset: String(offset),
   })
+  if (season) params.set("season", season)
+  if (sort) params.set("sort", sort)
   if (query?.trim()) params.set('q', query.trim())
   if (categoryId != null) params.set('category_id', String(categoryId))
   if (regionId != null) params.set('region_id', String(regionId))
@@ -384,15 +399,30 @@ export function getName(value: { name: string } | string | null | undefined): st
   return typeof value === 'string' ? value : value?.name ?? ''
 }
 
-const localAttractionImages: Record<string, string> = {
-  toratau: '/toratau-hero.png',
-  yuraktau: '/places/yuraktau.jpg',
-  'lake-bannoe': '/places/lake-bannoe.jpg',
-  'gadelsha-waterfall': '/places/gadelsha-waterfall.jpg',
-  'shulgan-tash': '/places/shulgan-tash.jpg',
-  'bashkiria-national-park': '/places/bashkiria-park.jpg',
+export function getAttractionImage(attraction: Pick<Attraction, 'image_url'>) {
+  return attraction.image_url || null
 }
 
-export function getAttractionImage(attraction: Pick<Attraction, 'image_url' | 'slug'>): string | null {
-  return attraction.image_url || localAttractionImages[attraction.slug] || null
+export async function fetchAllPlaces(signal: AbortSignal) {
+  const places: Attraction[] = []
+  while (true) {
+    const page = await fetchAttractions({ limit: 100, offset: places.length, signal })
+    places.push(...page)
+    if (page.length < 100) return places
+  }
+}
+
+export async function setArchived(id: number, archived: boolean) {
+  const path = '/admin/attractions/' + id + (archived ? '' : '/restore')
+  const response = await fetch(TOURISM_API + path, {
+    method: archived ? 'DELETE' : 'POST', credentials: 'include',
+  })
+  if (!response.ok) throw new Error(await errorMessage(response))
+}
+
+async function errorMessage(response: Response) {
+  const data = await response.json().catch(() => null)
+  if (typeof data?.detail === 'string') return data.detail
+  if (response.status === 422) return 'Проверьте заполнение полей, длину текста и формат ссылок.'
+  return 'Не удалось выполнить запрос. Попробуйте ещё раз.'
 }

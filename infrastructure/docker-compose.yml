@@ -9,7 +9,7 @@ services:
       POSTGRES_USER: ${USER_DB_USER}
       POSTGRES_PASSWORD: ${USER_DB_PASSWORD}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - user_db_data:/var/lib/postgresql/data
     healthcheck:
@@ -27,7 +27,7 @@ services:
       POSTGRES_USER: ${TOURISM_DB_USER}
       POSTGRES_PASSWORD: ${TOURISM_DB_PASSWORD}
     ports:
-      - "5434:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - tourism_db_data:/var/lib/postgresql/data
     healthcheck:
@@ -45,7 +45,7 @@ services:
       POSTGRES_USER: ${AI_DB_USER}
       POSTGRES_PASSWORD: ${AI_DB_PASSWORD}
     ports:
-      - "5435:5432"
+      - "127.0.0.1:5435:5432"
     volumes:
       - ai_db_data:/var/lib/postgresql/data
     healthcheck:
@@ -59,6 +59,13 @@ services:
       context: ..
       dockerfile: backend/user-service/Dockerfile
     container_name: bashkortostan-user-service
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/database', timeout=3).close()"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 4
     ports:
       - "127.0.0.1:8001:8000"
     environment:
@@ -71,6 +78,7 @@ services:
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
       FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-}
+      ALLOW_ADMIN_SETUP: "false"
       ADMIN_USER_IDS: ${ADMIN_USER_IDS:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
@@ -88,6 +96,12 @@ services:
       context: ..
       dockerfile: backend/tourism-service/Dockerfile
     container_name: bashkortostan-tourism-service
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/database', timeout=3).close()"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 4
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://${TOURISM_DB_USER}:${TOURISM_DB_PASSWORD}@tourism-db:5432/${TOURISM_DB_NAME}
@@ -106,12 +120,20 @@ services:
       context: ..
       dockerfile: backend/ai-service/Dockerfile
     container_name: bashkortostan-ai-service
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 4
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://${AI_DB_USER}:${AI_DB_PASSWORD}@ai-db:5432/${AI_DB_NAME}
       TOURISM_SERVICE_URL: http://tourism-service:8000
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
     ports:
-      - "8003:8000"
+      - "127.0.0.1:8003:8000"
     depends_on:
       ai-db:
         condition: service_healthy

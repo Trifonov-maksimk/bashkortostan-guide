@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, CheckCircle2, Clock3, LogOut, MapPin, MessageCircle, ShieldCheck, Star, Trash2 } from 'lucide-react'
 import { deleteMyReview, fetchMySubmissions, type CommunitySubmission, USER_API } from './tourismApi'
+import { ThemeToggle } from './ThemeToggle'
 
 type AccountUser = {
   id: number
@@ -23,6 +24,8 @@ function AccountPage() {
   const [submissions, setSubmissions] = useState<CommunitySubmission[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
+  const [profileStatus, setProfileStatus] = useState('')
+  const [saving, setSaving] = useState(false)
   const [logoutBusy, setLogoutBusy] = useState(false)
   const [deletingReviewId, setDeletingReviewId] = useState<number | null>(null)
   const [reviewActionError, setReviewActionError] = useState('')
@@ -47,12 +50,32 @@ function AccountPage() {
     return () => { active = false }
   }, [])
 
+  const saveProfile = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const name = new FormData(event.currentTarget).get('display_name')
+    setSaving(true)
+    try {
+      const response = await fetch(USER_API + '/users/me', {
+        method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ display_name: name }),
+      })
+      if (!response.ok) throw new Error()
+      setUser(await response.json())
+      setProfileStatus('Имя обновлено')
+    } catch {
+      setProfileStatus('Не удалось сохранить имя. Проверьте ввод и авторизацию.')
+    } finally { setSaving(false) }
+  }
+
   const logout = async () => {
     setLogoutBusy(true)
     try {
-      await fetch(`${USER_API}/auth/logout`, { method: 'POST', credentials: 'include' })
-    } finally {
+      const response = await fetch(USER_API + '/auth/logout', { method: 'POST', credentials: 'include' })
+      if (!response.ok) throw new Error()
       window.location.assign('/')
+    } catch {
+      setLogoutBusy(false)
+      setProfileStatus('Выход не выполнен. Попробуйте снова.')
     }
   }
 
@@ -77,7 +100,7 @@ function AccountPage() {
     <main className="account-page">
       <header className="account-header">
         <a className="logo" href="/"><span className="logo-icon"><MapPin size={23} /></span><span><strong>БАШКОРТОСТАН</strong><small>ЛИЧНЫЙ КАБИНЕТ</small></span></a>
-        <a className="community-back" href="/"><ArrowLeft size={16} /> На сайт</a>
+        <div className="header-tools"><ThemeToggle /><a className="community-back" href="/"><ArrowLeft size={16} /> На сайт</a></div>
       </header>
       <div className="account-content">
         <span className="auth-eyebrow">КАБИНЕТ УЧАСТНИКА</span>
@@ -95,6 +118,11 @@ function AccountPage() {
               <div className="account-profile-main">
                 <span className="account-small-label">ПРОФИЛЬ</span>
                 <h2>{user.display_name || user.username}</h2>
+                <form onSubmit={saveProfile} className="profile-edit">
+                  <input key={user.display_name} name="display_name" aria-label="Отображаемое имя" required maxLength={150} defaultValue={user.display_name || user.username} />
+                  <button disabled={saving}>Сохранить имя</button>
+                  <span role="status">{profileStatus}</span>
+                </form>
                 <p>{user.email || 'Аккаунт VK ID'}</p>
               </div>
               <div className={user.email_verified ? 'account-verification verified' : 'account-verification'}>

@@ -1,8 +1,28 @@
 ﻿from datetime import datetime
 
-from typing import Literal
+import json
+from pathlib import Path
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, HttpUrl, TypeAdapter, field_validator, model_validator
+
+
+http_url = TypeAdapter(HttpUrl)
+
+
+def photo_url(value: str) -> str:
+    url = http_url.validate_python(value)
+    if url.scheme != "https" or url.username or url.password:
+        raise ValueError("Укажите HTTPS-ссылку без учётных данных")
+    return value
+
+
+Photo = Annotated[str, Field(max_length=500), AfterValidator(photo_url)]
+Fact = Annotated[str, Field(min_length=2, max_length=500)]
+
+
+class WriteModel(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
 
 
 class CategoryResponse(BaseModel):
@@ -20,10 +40,51 @@ class RegionResponse(BaseModel):
     id: int
     name: str
     region_type: str
+    map_key: str | None = None
+    parent_id: int | None = None
     description: str | None = None
 
 
+CATALOG = json.loads((Path(__file__).resolve().parents[1] / "data/catalog.json").read_text("utf-8"))
+LEGACY_PHOTOS = {
+    "toratau": "/toratau-hero.png",
+    "yuraktau": "/places/yuraktau.jpg",
+    "lake-bannoe": "/places/lake-bannoe.jpg",
+    "shulgan-tash": "/places/shulgan-tash.jpg",
+}
+
+
+PHOTO_BY_URL = {row["photo"]["url"]: row["photo"] for row in CATALOG.values() if "photo" in row}
+
+
+class PhotoCredit(BaseModel):
+    caption: str | None = None
+    url: str
+    source: str
+    author: str
+    license: str
+    license_url: str
+
+
 class AttractionResponse(BaseModel):
+    photo_credit: PhotoCredit | None = None
+    coordinate_source: str | None = None
+    coordinate_note: str | None = None
+    location_source: str | None = None
+
+    @model_validator(mode="after")
+    def with_cover(self):
+        record = CATALOG.get(self.slug, {})
+        if not self.image_url:
+            self.image_url = self.photos[0] if self.photos else LEGACY_PHOTOS.get(self.slug)
+        if self.image_url in PHOTO_BY_URL:
+            self.photo_credit = PhotoCredit(**PHOTO_BY_URL[self.image_url])
+        if record.get("point") == [self.latitude, self.longitude]:
+            self.coordinate_source = record["source"]
+            self.coordinate_note = record.get("coordinate_note")
+            self.location_source = record.get("location_source")
+        return self
+
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -37,6 +98,9 @@ class AttractionResponse(BaseModel):
     latitude: float | None = None
     longitude: float | None = None
     image_url: str | None = None
+    photos: list[str] | None = None
+    facts: list[str] | None = None
+    is_active: bool = True
     opening_hours: str | None = None
     ticket_price: str | None = None
     phone: str | None = None
@@ -74,10 +138,27 @@ class RouteResponse(BaseModel):
     difficulty: str
     start_point: str | None = None
     end_point: str | None = None
-    stops: list[RouteStopResponse] = []
+    stops: list[RouteStopResponse] = Field(default_factory=list)
 
 
-class AttractionCreate(BaseModel):
+class AttractionCreate(WriteModel):
+    photos: list[Photo] | None = Field(None, max_length=8)
+    facts: list[Fact] | None = Field(None, max_length=10)
+
+    @field_validator("image_url", "website_url")
+    @classmethod
+    def check_link(cls, value, info):
+        if value and not (info.field_name == "image_url" and (value in PHOTO_BY_URL or value in LEGACY_PHOTOS.values())):
+            http_url.validate_python(value)
+        return value
+
+    @field_validator("social_links")
+    @classmethod
+    def check_social_links(cls, links):
+        for link in links or []:
+            http_url.validate_python(link)
+        return links
+
     name: str = Field(min_length=2, max_length=200)
     slug: str | None = Field(default=None, max_length=220)
     short_description: str = Field(min_length=5, max_length=500)
@@ -100,18 +181,20 @@ class AttractionCreate(BaseModel):
     best_season: str | None = Field(default=None, max_length=150)
 
 
-class CommentSubmissionCreate(BaseModel):
+class CommentSubmissionCreate(WriteModel):
     attraction_id: int = Field(gt=0)
     content: str = Field(min_length=3, max_length=3000)
     rating: int = Field(ge=1, le=5)
 
 
-class CommentSubmissionUpdate(BaseModel):
+class CommentSubmissionUpdate(WriteModel):
     content: str = Field(min_length=3, max_length=3000)
     rating: int = Field(ge=1, le=5)
 
 
-class PlaceSuggestionCreate(BaseModel):
+class PlaceSuggestionCreate(WriteModel):
+    photos: list[Photo] = Field(default_factory=list, max_length=8)
+    extra_info: str | None = Field(None, max_length=1500)
     name: str = Field(min_length=2, max_length=200)
     content: str = Field(min_length=5, max_length=3000)
     category_id: int = Field(gt=0)
@@ -121,6 +204,8 @@ class PlaceSuggestionCreate(BaseModel):
 
 
 class SubmissionResponse(BaseModel):
+    photos: list[str] | None = None
+    extra_info: str | None = None
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -150,11 +235,12 @@ class PublicReviewResponse(BaseModel):
 
 
 class AttractionReviewSummary(BaseModel):
+    total: int
     average_rating: float | None = None
     rating_count: int
     reviews: list[PublicReviewResponse] = Field(default_factory=list)
 
 
-class SubmissionModeration(BaseModel):
+class SubmissionModeration(WriteModel):
     status: Literal["approved", "rejected"]
     admin_note: str | None = Field(default=None, max_length=500)

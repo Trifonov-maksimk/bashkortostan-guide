@@ -5,10 +5,13 @@ export type RegionMapRegion = {
   id: number
   name: string
   region_type?: string
+  parent_id?: number | null
+  map_key?: string | null
   description?: string | null
 }
 
 export type RegionMapAttraction = {
+  slug: string
   id: number
   name: string
   region_id?: number
@@ -36,16 +39,6 @@ const cityIds = new Set([
 ])
 
 const decorativeIds = new Set(['polyline2801', 'polyline2994', 'path13', 'path8483'])
-
-// Explicit crosswalk from source SVG ids to the region names currently published by tourism-service.
-const backendRegionNames: Record<string, string> = {
-  Абзелиловский: 'Абзелиловский район',
-  Бурзянский: 'Бурзянский район',
-  Ишимбайский: 'Ишимбайский район',
-  Мелеузовский: 'Мелеузовский район',
-  Стерлитамакский: 'Стерлитамакский район',
-  Учалинский: 'Учалинский район',
-}
 
 function getFeatureName(feature: MapFeature) {
   return feature.type === 'город' ? `г. ${feature.name}` : `${feature.name} район`
@@ -96,10 +89,6 @@ function cleanSvg(markup: string) {
   return { markup: new XMLSerializer().serializeToString(root), features }
 }
 
-function normalizeRegionName(name: string) {
-  return name.trim().toLocaleLowerCase('ru-RU').replace(/\s+район$/u, '')
-}
-
 export function RegionMap({ regions, attractions, selectedKey, onSelectFeature }: {
   regions: RegionMapRegion[]
   attractions: RegionMapAttraction[]
@@ -140,15 +129,14 @@ export function RegionMap({ regions, attractions, selectedKey, onSelectFeature }
     () => features.find((feature) => feature.key === hoveredKey) ?? null,
     [features, hoveredKey],
   )
-  const selectedBackendName = selectedFeature ? backendRegionNames[selectedFeature.key] : null
-  const backendRegion = selectedBackendName
-    ? regions.find((region) => normalizeRegionName(region.name) === normalizeRegionName(selectedBackendName))
-    : undefined
+  const backendRegion = regions.find(region => region.map_key === selectedKey || region.name === selectedKey)
+  const related = regions.filter(region => region.parent_id === backendRegion?.id && region.parent_id != null)
+  const selectedName = backendRegion?.name ?? (selectedFeature ? getFeatureName(selectedFeature) : '')
   const regionAttractions = backendRegion
     ? attractions.filter((attraction) => {
         const regionId = attraction.region_id ??
           (typeof attraction.region === 'object' ? attraction.region.id : undefined)
-        return regionId === backendRegion.id
+        return regionId === backendRegion.id || related.some(city => city.id === regionId)
       })
     : []
 
@@ -157,6 +145,7 @@ export function RegionMap({ regions, attractions, selectedKey, onSelectFeature }
     if (!svg) return
 
     svg.querySelectorAll('[data-region-key]').forEach((path) => {
+      path.setAttribute("aria-pressed", String(path.getAttribute("data-region-key") === selectedKey))
       path.classList.toggle('is-selected', path.getAttribute('data-region-key') === selectedKey)
       path.classList.toggle('is-hovered', path.getAttribute('data-region-key') === hoveredKey)
     })
@@ -212,14 +201,22 @@ export function RegionMap({ regions, attractions, selectedKey, onSelectFeature }
   }, [mapMarkup, onSelectFeature])
 
   return (
-    <section className="region-map-section section" id="district-map">
+    <section className="region-map-section section" id="territories">
       <div className="section-label">02 — ИССЛЕДУЙ РЕГИОН</div>
       <div className="section-heading region-map-heading">
         <div>
           <h2>Башкортостан <em>на карте</em></h2>
           <p>Выберите район или город — посмотрим, что интересного рядом.</p>
         </div>
-        <span className="places-count">54 РАЙОНА · 9 ГОРОДОВ</span>
+        <label className="territory-picker">Районы и города
+          <select value={backendRegion?.id ?? ''} onChange={e => {
+            const region = regions.find(r => r.id === Number(e.target.value))
+            onSelectFeature(region?.map_key ?? region?.name ?? '')
+          }}>
+            <option value="">Выберите территорию</option>
+            {regions.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select>
+        </label>
       </div>
 
       <div className="region-map-layout">
@@ -245,17 +242,19 @@ export function RegionMap({ regions, attractions, selectedKey, onSelectFeature }
         </div>
 
         <aside className="region-map-details" aria-live="polite">
-          {selectedFeature ? (
+          {selectedName ? (
             <>
               <div className="region-map-detail-kicker">
                 <MapPin size={15} />
-                {selectedFeature.key === 'Уфа'
+                {selectedKey === 'Уфа'
                   ? 'СТОЛИЦА БАШКОРТОСТАНА'
-                  : selectedFeature.type === 'город' ? 'ГОРОД' : 'ТЕРРИТОРИЯ БАШКОРТОСТАНА'}
+                  : (backendRegion?.region_type ?? selectedFeature?.type) === 'город' ? 'ГОРОД' : 'ТЕРРИТОРИЯ БАШКОРТОСТАНА'}
               </div>
-              <h3>{getFeatureName(selectedFeature)}</h3>
+              <h3>{selectedName}</h3>
               <p className="region-map-description">
-                {backendRegion?.description || 'Откройте достопримечательности и маршруты этой части Башкортостана.'}
+                {backendRegion?.parent_id
+                  ? regions.find(r => r.id === backendRegion.parent_id)?.name
+                  : related.length ? related.map(r => r.name).join(', ') : backendRegion?.description}
               </p>
 
               <div className="region-map-attractions">
@@ -265,7 +264,7 @@ export function RegionMap({ regions, attractions, selectedKey, onSelectFeature }
                 </div>
                 {regionAttractions.length > 0 ? (
                   regionAttractions.slice(0, 3).map((attraction) => (
-                    <a className="region-map-attraction" href="#places" key={attraction.id}>
+                    <a className="region-map-attraction" href={`/places/${encodeURIComponent(attraction.slug)}`} key={attraction.id}>
                       <span>{attraction.name}</span>
                       <ArrowUpRight size={16} />
                     </a>
@@ -276,9 +275,9 @@ export function RegionMap({ regions, attractions, selectedKey, onSelectFeature }
                   </p>
                 )}
               </div>
-              <a className="region-map-link" href="#places">
-                Все туристические места <ArrowUpRight size={16} />
-              </a>
+              {backendRegion && <a className="region-map-link" href={`/regions/${backendRegion.id}`}>
+                Открыть территорию <ArrowUpRight size={16} />
+              </a>}
             </>
           ) : (
             <p>Выберите район на карте, чтобы открыть его описание и достопримечательности.</p>

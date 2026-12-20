@@ -46,6 +46,19 @@ class AttractionReviewTests(unittest.TestCase):
         self.db.close()
         self.engine.dispose()
 
+    def test_review_validation_and_remoderation(self):
+        place = self.attraction.id
+        payload = {"attraction_id": place, "content": "   ", "rating": 5}
+        self.assertEqual(self.client.post("/submissions/comments", json=payload).status_code, 422)
+        result = self.client.post("/submissions/comments", json=payload | {"content": "Отличный вид"})
+        path = f"/admin/submissions/{result.json()['id']}"
+        self.assertEqual(self.client.patch(path, json={"status": "approved"}).status_code, 403)
+        app.dependency_overrides[get_authenticated_user] = lambda: {"id": 9, "is_admin": True}
+        for state, count in (("approved", 1), ("rejected", 0)):
+            self.assertEqual(self.client.patch(path, json={"status": state}).status_code, 200)
+            summary = self.client.get(f"/attractions/{place}/reviews").json()
+            self.assertEqual(summary["rating_count"], count)
+
     def test_public_summary_uses_approved_reviews_only(self):
         self.db.add_all([
             CommunitySubmission(kind="comment", status="approved", user_id=1, attraction_id=self.attraction.id, content="Прекрасное место.", rating=5),
@@ -59,6 +72,10 @@ class AttractionReviewTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["average_rating"], 4.5)
+        page = self.client.get(f"/attractions/{self.attraction.id}/reviews?limit=1&offset=1").json()
+        self.assertEqual(page["total"], 3)
+        self.assertEqual(page["reviews"], response.json()["reviews"][1:2])
+        self.assertEqual(page["average_rating"], 4.5)
         self.assertEqual(response.json()["rating_count"], 2)
         self.assertEqual(len(response.json()["reviews"]), 3)
 

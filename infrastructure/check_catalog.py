@@ -1,0 +1,81 @@
+"""Read-only verification against the running local Vite proxy."""
+import json
+from pathlib import Path
+from urllib.request import build_opener, ProxyHandler
+from xml.etree import ElementTree
+
+ROOT = Path(__file__).resolve().parents[1]
+HTTP = build_opener(ProxyHandler({}))
+
+
+def read(path):
+    with HTTP.open("http://127.0.0.1:5173" + path, timeout=15) as response:
+        return response.read()
+
+
+def api(path):
+    return json.loads(read("/tourism-api" + path))
+
+
+def places(query=""):
+    result = []
+    while True:
+        page = api(f"/attractions?limit=100&offset={len(result)}{query}")
+        result.extend(page)
+        if len(page) < 100:
+            return result
+
+
+def check():
+    svg = ElementTree.fromstring(read("/bashkortostan-regions.svg"))
+    keys = {node.get("id") for node in svg.findall(".//{*}path[@id]")}
+    keys -= {"polyline2801", "polyline2994", "path13", "path8483"}
+    regions = api("/regions")
+    mapped = [r["map_key"] for r in regions if r["map_key"]]
+    assert len(mapped) == len(keys) == 63 and set(mapped) == keys
+    districts = {r["id"] for r in regions if r["region_type"] == "район"}
+    cities = [r for r in regions if r["region_type"] == "город"]
+    assert len(districts) == 54 and len(cities) == 21
+    assert sum(c["parent_id"] in districts and not c["map_key"] for c in cities) == 12
+    catalog = places()
+    assert len({p["id"] for p in catalog}) == len(catalog)
+    direct = {p["region_id"] for p in catalog if p["coordinate_source"]}
+    for region in regions:
+        rid = region["id"]
+        assert rid in direct, f"No directly assigned sourced place in {region['name']}"
+        expected = {p["id"] for p in catalog if rid in (p["region_id"], p["region"]["parent_id"])}
+        assert {p["id"] for p in places(f"&region_id={rid}")} == expected, region["name"]
+
+    covers = set()
+    verified = total_points = 0
+    for item in catalog:
+        slug = item["slug"]
+        if item["latitude"] is not None and item["longitude"] is not None:
+            total_points += 1
+        if item["coordinate_source"]:
+            assert 51.5 <= item["latitude"] <= 56.6 and 53 <= item["longitude"] <= 59.8, slug
+            verified += 1
+        credit = item["photo_credit"]
+        if credit:
+            path = credit["url"]
+            assert path.startswith("/places/commons/") and path == item["image_url"], slug
+            content = read(path)
+            assert content.startswith(b"\xff\xd8") and content.endswith(b"\xff\xd9"), path
+            assert content == (ROOT / "frontend-ui/public" / path[1:]).read_bytes()
+            covers.add(path)
+    routes = api("/routes")
+    stops = 0
+    for route in routes:
+        assert route == api(f"/routes/{route['id']}")
+        for index, stop in enumerate(route["stops"], 1):
+            point = stop["attraction"]
+            assert index == stop["position"] and point["coordinate_source"], route["slug"]
+            assert point == api(f"/attractions/by-slug/{point['slug']}"), point["slug"]
+            stops += 1
+    print(f"{len(regions)} territories, {len(direct)} with sourced places, {len(keys)} SVG features")
+    print(f"{len(catalog)} places, {len(covers)} local covers, {verified}/{total_points} sourced points")
+    print(f"{len(routes)} routes, {stops} stops")
+
+
+if __name__ == "__main__":
+    check()

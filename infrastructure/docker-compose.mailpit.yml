@@ -12,6 +12,7 @@ services:
       FRONTEND_ORIGIN: http://localhost:5173
       FRONTEND_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
       AUTH_COOKIE_SECURE: "false"
+      ALLOW_ADMIN_SETUP: "true"
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
       SMTP_USER: ""

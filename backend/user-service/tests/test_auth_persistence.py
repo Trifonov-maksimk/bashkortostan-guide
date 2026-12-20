@@ -1,9 +1,10 @@
 import os
 import unittest
+import secrets
 from http.cookies import SimpleCookie
 
 os.environ.setdefault("DATABASE_URL", "sqlite://")
-os.environ.setdefault("SECRET_KEY", "unit-test-only-key")
+os.environ.setdefault("SECRET_KEY", secrets.token_urlsafe(48))
 
 from fastapi import HTTPException
 from sqlalchemy import create_engine, select
@@ -88,6 +89,37 @@ class AuthPersistenceTests(unittest.TestCase):
 
         self.assertNotEqual(existing.id, vk_user.id)
         self.assertIsNone(vk_user.email)
+
+    def test_profile_edits_cannot_grant_admin(self):
+        from app.main import update_profile
+        from app.schemas import ProfileUpdate
+        from pydantic import ValidationError
+
+        user = User(username="guest", password_hash="hash")
+        self.db.add(user)
+        self.db.flush()
+        result = update_profile(ProfileUpdate(display_name="  Гость  "), user, self.db)
+        self.assertEqual(result["display_name"], "Гость")
+        with self.assertRaises(ValidationError):
+            ProfileUpdate(display_name="Гость", is_admin=True)
+        with self.assertRaises(ValidationError):
+            ProfileUpdate(display_name="   ")
+
+    def test_logout_revokes_bearer_for_the_same_session(self):
+        from app.security import create_access_token
+        from fastapi.security import HTTPAuthorizationCredentials
+
+        user = User(username="guest", password_hash="hash")
+        self.db.add(user)
+        self.db.flush()
+        sid = set_session_cookie(Response(), user.id, self.db)
+        token = create_access_token(user.id, sid)
+        credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
+        request = Request({"type": "http", "headers": [(b"authorization", b"Bearer " + token.encode())]})
+        self.assertEqual(get_current_user(request, credentials, self.db).id, user.id)
+        logout(request, Response(), self.db)
+        with self.assertRaises(HTTPException):
+            get_current_user(request, credentials, self.db)
 
     def test_logout_revokes_the_server_side_session(self):
         user = User(username="session-user", email="session@example.com", password_hash="hash")

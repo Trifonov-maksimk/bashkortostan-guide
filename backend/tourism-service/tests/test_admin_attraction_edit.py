@@ -10,7 +10,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.database import Base, get_db
 from app.main import app, get_authenticated_user
-from app.models import Attraction, Category, Region
+from app.models import Attraction, Category, Region, TouristRoute, RouteStop
 
 
 class AdminAttractionEditTests(unittest.TestCase):
@@ -72,6 +72,59 @@ class AdminAttractionEditTests(unittest.TestCase):
         }
         payload.update(overrides)
         return payload
+
+    def test_route_detail_matches_list_and_protects_stops(self):
+        route = TouristRoute(name="Урал", slug="ural", description="По горам")
+        route.stops.append(RouteStop(position=1, attraction=self.attraction))
+        self.db.add(route)
+        self.db.commit()
+        result = self.client.get(f"/routes/{route.id}")
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json(), self.client.get("/routes").json()[0])
+        self.assertEqual(self.client.get("/routes/9876").status_code, 404)
+        self.assertEqual(self.client.delete(f"/admin/attractions/{self.attraction.id}").status_code, 409)
+
+    def test_archive_is_reversible_and_admin_only(self):
+        path = f"/admin/attractions/{self.attraction.id}"
+        self.assertEqual(self.client.delete(path).status_code, 204)
+        self.assertEqual(self.client.get("/attractions").json(), [])
+        self.assertEqual(self.client.get("/attractions/by-slug/toratau").status_code, 404)
+        self.assertTrue(self.client.post(path + "/restore").json()["is_active"])
+        app.dependency_overrides[get_authenticated_user] = lambda: {"id": 8, "is_admin": False}
+        self.assertEqual(self.client.delete(path).status_code, 403)
+        self.assertEqual(self.client.post(path + "/restore").status_code, 403)
+
+    def test_gallery_facts_and_filters(self):
+        photos = ["https://example.com/peak.jpg"]
+        facts = ["Тестовый факт"]
+        path = f"/admin/attractions/{self.attraction.id}"
+        result = self.client.patch(path, json=self.payload(photos=photos, facts=facts))
+        self.assertEqual(result.json()["photos"], photos)
+        params = {"q": "Ишимбайский", "season": "Лето", "sort": "duration"}
+        items = self.client.get("/attractions", params=params).json()
+        self.assertEqual(items[0]["facts"], facts)
+        self.db.add(Attraction(name="Абзац", slug="abc", short_description="Без фото",
+                               category_id=self.category.id, region_id=self.region.id))
+        self.db.commit()
+        ordered = self.client.get("/attractions?sort=photos").json()
+        self.assertEqual(ordered[0]["id"], self.attraction.id)
+        self.assertEqual(self.client.get("/attractions", params={"season": "Зима"}).json(), [])
+        self.assertEqual(self.client.get("/attractions?sort=bad").status_code, 422)
+
+    def test_suggestion_is_private_until_approved(self):
+        data = dict(name="Смотровая площадка", content="На берегу реки",
+                    latitude=54, longitude=56, category_id=self.category.id, region_id=self.region.id,
+                    photos=["https://example.com/river.jpg"], extra_info="Идти пешком")
+        for invalid in ({"photos": ["file:///tmp/photo"]}, {"name": "   "}, {"longitude": 190}):
+            self.assertEqual(self.client.post("/submissions/places", json=data | invalid).status_code, 422)
+        submission = self.client.post("/submissions/places", json=data).json()
+        path = f"/admin/submissions/{submission['id']}"
+        self.assertEqual(len(self.client.get("/attractions").json()), 1)
+        result = self.client.patch(path, json={"status": "approved"})
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["attraction"]["photos"], data["photos"])
+        self.assertEqual(len(self.client.get("/attractions").json()), 2)
+        self.assertEqual(self.client.patch(path, json={"status": "approved"}).status_code, 409)
 
     def test_admin_can_edit_an_existing_attraction(self):
         response = self.client.patch(

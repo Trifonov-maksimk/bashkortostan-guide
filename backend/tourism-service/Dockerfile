@@ -10,6 +10,7 @@ COPY backend/tourism-service/app ./app
 COPY backend/tourism-service/alembic.ini ./alembic.ini
 COPY backend/tourism-service/migrations ./migrations
 COPY backend/tourism-service/scripts ./scripts
+COPY backend/tourism-service/seed.py ./seed.py
 COPY backend/tourism-service/data ./data
 
 EXPOSE 8000

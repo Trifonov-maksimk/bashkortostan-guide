@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowLeft, Check, LockKeyhole, Mail, ShieldCheck } from 'lucide-react'
 import { USER_API } from './tourismApi'
+import { ThemeToggle } from './ThemeToggle'
 
 type AuthMode = 'login' | 'register' | 'verify' | 'bootstrap' | 'forgot' | 'reset'
 
@@ -167,7 +168,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
           <span className="logo-icon"><span className="auth-logo-mark">Б</span></span>
           <span><strong>БАШКОРТОСТАН</strong><small>ТЕРРИТОРИЯ ОТКРЫТИЙ</small></span>
         </a>
-        <a className="community-back" href="/"><ArrowLeft size={16} /> На главную</a>
+        <div className="header-tools"><ThemeToggle /><a className="community-back" href="/"><ArrowLeft size={16} /> На главную</a></div>
       </header>
 
       <section className="auth-card-wrap">

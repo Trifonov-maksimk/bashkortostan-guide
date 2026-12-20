@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -10,6 +10,8 @@ import {
   Ticket,
 } from 'lucide-react'
 import {
+  deleteMyReview,
+  fetchAttractions,
   fetchAttractionBySlug,
   fetchAttractionReviews,
   fetchMyAttractionReview,
@@ -20,6 +22,9 @@ import {
   type AttractionReviewSummary,
   type CommunitySubmission,
 } from './tourismApi'
+import { ThemeToggle } from './ThemeToggle'
+
+const MiniMap = lazy(() => import('./CoordinatePickerMap').then(m => ({ default: m.CoordinatePickerMap })))
 
 function formatDuration(minutes: number | null | undefined): string | null {
   if (!minutes || minutes <= 0) return null
@@ -34,6 +39,10 @@ export function AttractionPage({ slug }: { slug: string }) {
   const [attraction, setAttraction] = useState<Attraction | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<'not-found' | 'request-failed' | null>(null)
+  const [similar, setSimilar] = useState<Attraction[]>([])
+  const [selectedImage, setSelectedImage] = useState('')
+  const [moreBusy, setMoreBusy] = useState(false)
+  const [moreError, setMoreError] = useState(false)
   const [comment, setComment] = useState('')
   const [rating, setRating] = useState(5)
   const [reviewSummary, setReviewSummary] = useState<AttractionReviewSummary | null>(null)
@@ -49,6 +58,9 @@ export function AttractionPage({ slug }: { slug: string }) {
     fetchAttractionBySlug(slug, controller.signal)
       .then((item) => {
         setAttraction(item)
+        fetchAttractions({ categoryId: item.category_id, limit: 4, signal: controller.signal })
+          .then(places => setSimilar(places.filter(p => p.id !== item.id).slice(0, 3)))
+          .catch(() => setSimilar([]))
         setReviewSummary(null)
         setReviewsLoading(true)
         setMyReview(null)
@@ -155,9 +167,37 @@ export function AttractionPage({ slug }: { slug: string }) {
     )
   }
 
-  const image = getAttractionImage(attraction)
+  const image = selectedImage || getAttractionImage(attraction)
+  const gallery = [...new Set([getAttractionImage(attraction), ...(attraction.photos ?? [])].filter((url): url is string => Boolean(url)))]
+  const loadReviews = async () => {
+    if (!reviewSummary) return
+    setMoreBusy(true)
+    setMoreError(false)
+    try {
+      const page = await fetchAttractionReviews(attraction.id, undefined, reviewSummary.reviews.length)
+      setReviewSummary({ ...page, reviews: [...reviewSummary.reviews, ...page.reviews] })
+    } catch { setMoreError(true) }
+    finally { setMoreBusy(false) }
+  }
   const duration = formatDuration(attraction.duration_minutes)
   const description = attraction.description || attraction.short_description
+
+  const removeReview = async () => {
+    if (!myReview || !window.confirm('Удалить ваш отзыв и оценку?')) return
+    setCommentBusy(true)
+    setCommentError('')
+    setCommentMessage('')
+    try {
+      await deleteMyReview(myReview.id)
+      setMyReview(null)
+      setComment('')
+      setRating(5)
+      setCommentMessage('Отзыв удалён.')
+      setReviewSummary(await fetchAttractionReviews(attraction.id).catch(() => null))
+    } catch {
+      setCommentError('Не удалось удалить отзыв. Проверьте авторизацию.')
+    } finally { setCommentBusy(false) }
+  }
 
   const handleCommentSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -169,11 +209,11 @@ export function AttractionPage({ slug }: { slug: string }) {
         ? await updateMyReview(myReview.id, comment.trim(), rating)
         : await submitComment(attraction.id, comment.trim(), rating)
       setMyReview(savedReview)
-      if (!myReview) setComment('')
+      setComment(savedReview.content)
       setRating(savedReview.rating ?? 5)
       setCommentMessage(myReview ? 'Изменения отправлены на повторную проверку.' : 'Спасибо! Отзыв отправлен на проверку.')
       const updatedSummary = await fetchAttractionReviews(attraction.id).catch(() => null)
-      if (updatedSummary) setReviewSummary(updatedSummary)
+      setReviewSummary(updatedSummary)
     } catch (reason) {
       setCommentError(reason instanceof Error ? reason.message : 'Не удалось отправить комментарий.')
     } finally {
@@ -188,11 +228,14 @@ export function AttractionPage({ slug }: { slug: string }) {
           <span className="logo-icon"><Mountain size={25} /></span>
           <span><strong>БАШКОРТОСТАН</strong><small>ТЕРРИТОРИЯ ОТКРЫТИЙ</small></span>
         </a>
-        <nav className="place-page-nav" aria-label="Основная навигация">
-          <a href="/#places">Места</a>
-          <a href="/#district-map">Карта районов</a>
-          <a href="/login">Личный кабинет</a>
-        </nav>
+        <div className="header-tools">
+          <nav className="place-page-nav" aria-label="Основная навигация">
+            <a href="/#places">Места</a>
+            <a href="/#district-map">Карта районов</a>
+            <a href="/login">Личный кабинет</a>
+          </nav>
+          <ThemeToggle />
+        </div>
       </header>
 
       <nav className="place-breadcrumbs" aria-label="Навигационная цепочка">
@@ -204,7 +247,7 @@ export function AttractionPage({ slug }: { slug: string }) {
       <section className="place-detail-hero">
         <div className="place-detail-image">
           {image
-            ? <img src={image} alt={attraction.name} fetchPriority="high" />
+            ? <img src={image} referrerPolicy="no-referrer" alt={attraction.name} fetchPriority="high" />
             : <div className="place-detail-image-placeholder">
                 <Mountain size={54} />
                 <span>Фотография скоро появится</span>
@@ -217,6 +260,15 @@ export function AttractionPage({ slug }: { slug: string }) {
           <span className="section-label">{attraction.category.name}</span>
           <h1>{attraction.name}</h1>
           <p>{attraction.short_description}</p>
+          {attraction.photo_credit && image === attraction.photo_credit.url && (
+            <small className="source-line">{attraction.photo_credit.caption || 'Фото'} · <a href={attraction.photo_credit.source} target="_blank" rel="noreferrer">
+              {attraction.photo_credit.author}</a> · <a href={attraction.photo_credit.license_url} target="_blank" rel="noreferrer">
+              {attraction.photo_credit.license}</a> · Wikimedia Commons
+            </small>
+          )}
+          {gallery.length > 1 && <div className="place-gallery">{gallery.map((url, i) =>
+            <button key={url} aria-pressed={image === url} onClick={() => setSelectedImage(url)}><img src={url} referrerPolicy="no-referrer" alt={`Фото ${i + 1}`} /></button>
+          )}</div>}
           <div className="place-rating-summary" aria-label={reviewSummary?.average_rating == null ? 'Оценок пока нет' : `Средняя оценка ${reviewSummary.average_rating} из 5`}>
             <Star size={17} fill="currentColor" />
             <strong>{reviewSummary?.average_rating?.toFixed(1) ?? '—'}</strong>
@@ -233,6 +285,17 @@ export function AttractionPage({ slug }: { slug: string }) {
           <span className="section-label">ИСТОРИЯ И ВПЕЧАТЛЕНИЯ</span>
           <h2>Откройте <em>это место</em></h2>
           <p>{description}</p>
+          <a className="inline-link" href={`/regions/${attraction.region_id}`}>{attraction.region.name} ↗</a>
+          {!!attraction.facts?.length && <><h3>Интересные факты</h3><ul>{attraction.facts.map((fact, i) => <li key={i}>{fact}</li>)}</ul></>}
+          {attraction.latitude != null && attraction.longitude != null && <>
+            {attraction.coordinate_note && <p>{attraction.coordinate_note}
+              {attraction.location_source && <> <a className="inline-link" href={attraction.location_source} target="_blank" rel="noreferrer">Об источнике ↗</a></>}
+            </p>}
+            <p>{attraction.latitude}, {attraction.longitude} · Схема местности
+              {attraction.coordinate_source && <> · <a className="inline-link" href={attraction.coordinate_source} target="_blank" rel="noreferrer">Сверить координаты ↗</a></>}
+            </p>
+            <Suspense fallback={<p>Загружаем карту…</p>}><MiniMap value={{ latitude: attraction.latitude, longitude: attraction.longitude }} /></Suspense>
+          </>}
           {attraction.address && (
             <p className="place-detail-address"><MapPin size={17} />{attraction.address}</p>
           )}
@@ -263,7 +326,7 @@ export function AttractionPage({ slug }: { slug: string }) {
               <div><dt>Телефон</dt><dd><a href={`tel:${attraction.phone.replace(/[^+\d]/g, '')}`}>{attraction.phone}</a></dd></div>
             )}
             {attraction.website_url && (
-              <div><dt>Сайт</dt><dd><a href={attraction.website_url} target="_blank" rel="noreferrer">Официальный сайт</a></dd></div>
+              <div><dt>Сайт</dt><dd><a href={attraction.website_url} target="_blank" rel="noreferrer">Открыть сайт</a></dd></div>
             )}
             {attraction.social_links?.length ? (
               <div><dt>Социальные сети</dt><dd className="place-social-links">{attraction.social_links.map((link) => <a href={link} key={link} target="_blank" rel="noreferrer">Открыть ссылку</a>)}</dd></div>
@@ -297,6 +360,9 @@ export function AttractionPage({ slug }: { slug: string }) {
         </aside>
       </section>
 
+      {similar.length > 0 && <section className="section similar-places"><h2>Похожие места</h2>
+        {similar.map(item => <a className="region-map-attraction" key={item.id} href={`/places/${encodeURIComponent(item.slug)}`}>{item.name}<ArrowUpRight size={16} /></a>)}
+      </section>}
       <section className="place-reviews section" aria-labelledby="reviews-title">
         <div className="place-reviews-heading">
           <div><span className="section-label">ОТЗЫВЫ ПОСЕТИТЕЛЕЙ</span><h2 id="reviews-title">Впечатления путешественников</h2></div>
@@ -318,6 +384,9 @@ export function AttractionPage({ slug }: { slug: string }) {
             ))}
           </div>
         )}
+        {moreError && <p role="alert">Не удалось загрузить отзывы. Попробуйте ещё раз.</p>}
+        {reviewSummary && reviewSummary.total > reviewSummary.reviews.length &&
+          <button className="button-primary" disabled={moreBusy || commentBusy} onClick={loadReviews}>Ещё отзывы</button>}
       </section>
 
       <section className="community-comment section" aria-labelledby="comment-title">
@@ -350,9 +419,10 @@ export function AttractionPage({ slug }: { slug: string }) {
           <div className="community-form-footer">
             <div aria-live="polite">
               {commentMessage && <span className="community-success">{commentMessage}</span>}
-              {commentError && <span className="community-error">{commentError}{commentError.toLocaleLowerCase('ru-RU').includes('авторизац') && <>. <a href="/login">Войти в кабинет</a></>}</span>}
+              {commentError && <span className="community-error">{commentError}{commentError.toLocaleLowerCase('ru-RU').match(/авторизац|войти/) && <>. <a href="/login">Войти в кабинет</a></>}</span>}
             </div>
-            <button className="button-primary" type="submit" disabled={commentBusy || !comment.trim()}>
+            {myReview && <button type="button" className="category" disabled={commentBusy || moreBusy} onClick={removeReview}>Удалить отзыв</button>}
+            <button className="button-primary" type="submit" disabled={commentBusy || moreBusy || !comment.trim()}>
               {commentBusy ? 'Сохраняем…' : myReview ? 'Сохранить изменения' : 'Отправить отзыв'}
             </button>
           </div>

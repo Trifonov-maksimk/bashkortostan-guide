@@ -1,5 +1,6 @@
 ﻿from fastapi import FastAPI, Depends, HTTPException, Query, status
 import hashlib
+import jwt
 import logging
 import os
 import re
@@ -26,6 +27,7 @@ from app.models import (
 )
 from app.schemas import (
     UserRegister,
+    ProfileUpdate,
     UserLogin,
     EmailVerificationRequest,
     EmailResendRequest,
@@ -41,6 +43,7 @@ from app.security import (
     hash_password,
     verify_password,
     create_access_token,
+    decode_access_token,
 )
 from app.dependencies import get_current_user
 from app.email_service import EmailDeliveryError, send_password_reset_email, send_verification_email
@@ -196,7 +199,7 @@ def send_registration_verification(db: Session, user: User, verification_url: st
 
 
 def admin_setup_is_open(db: Session) -> bool:
-    return not registered_admin_user_ids(db)
+    return os.getenv("ALLOW_ADMIN_SETUP", "").lower() == "true" and not registered_admin_user_ids(db)
 
 
 def is_loopback_origin(origin: str | None) -> bool:
@@ -206,14 +209,15 @@ def is_loopback_origin(origin: str | None) -> bool:
     return hostname in {"localhost", "127.0.0.1", "::1"}
 
 
-def set_session_cookie(response: Response, user_id: int, db: Session) -> None:
+def set_session_cookie(response: Response, user_id: int, db: Session) -> str:
     token = secrets.token_urlsafe(32)
     expires_at = datetime.now(timezone.utc) + timedelta(
         seconds=AUTH_COOKIE_TTL_SECONDS
     )
+    session_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
     db.add(
         AuthSession(
-            token_hash=hashlib.sha256(token.encode("utf-8")).hexdigest(),
+            token_hash=session_hash,
             user_id=user_id,
             expires_at=expires_at,
         )
@@ -228,6 +232,7 @@ def set_session_cookie(response: Response, user_id: int, db: Session) -> None:
         samesite="lax",
         path="/",
     )
+    return session_hash
 
 
 def create_email_verification(db: Session, user: User) -> str:
@@ -357,7 +362,10 @@ def health():
 
 @app.get("/health/database")
 def database_health(db: Session = Depends(get_db)):
-    db.execute(text("SELECT 1"))
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception as exc:
+        raise HTTPException(503, "Database connection failed") from exc
 
     return {
         "status": "healthy",
@@ -406,6 +414,8 @@ def bootstrap_first_admin(
         request.headers.get("origin")
     ):
         raise HTTPException(status_code=404, detail="Первичная настройка недоступна")
+    if db.get_bind().dialect.name == "postgresql":
+        db.execute(text("SELECT pg_advisory_xact_lock(14641001)"))
     if not admin_setup_is_open(db):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -449,8 +459,8 @@ def login(
             detail="Сначала подтвердите адрес электронной почты",
         )
 
-    access_token = create_access_token(user.id)
-    set_session_cookie(response, user.id, db)
+    session_hash = set_session_cookie(response, user.id, db)
+    access_token = create_access_token(user.id, session_hash)
 
     return {
         "access_token": access_token,
@@ -669,13 +679,13 @@ def vk_login_callback(
     error: str | None = None,
     db: Session = Depends(get_db),
 ):
-    if not state:
+    if not state or not state.isascii() or len(state) > 128:
         return auth_result_redirect("error")
     browser_state = request.cookies.get(VK_STATE_COOKIE_NAME)
-    if not browser_state or not secrets.compare_digest(browser_state, state):
+    if not browser_state or not browser_state.isascii() or not secrets.compare_digest(browser_state, state):
         return auth_result_redirect("error")
 
-    transaction = db.get(VkAuthTransaction, state)
+    transaction = db.get(VkAuthTransaction, state, with_for_update=True)
     if transaction is None:
         return auth_result_redirect("error")
 
@@ -739,12 +749,19 @@ def logout(
     db: Session = Depends(get_db),
 ):
     token = request.cookies.get(AUTH_COOKIE_NAME)
-    if token:
-        token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
-        auth_session = db.get(AuthSession, token_hash)
-        if auth_session is not None and auth_session.revoked_at is None:
-            auth_session.revoked_at = datetime.now(timezone.utc)
-            db.commit()
+    hashes = {hashlib.sha256(token.encode()).hexdigest()} if token else set()
+    scheme, _, bearer = request.headers.get("authorization", "").partition(" ")
+    if scheme.lower() == "bearer":
+        try:
+            hashes.add(decode_access_token(bearer)["sid"])
+        except (jwt.InvalidTokenError, KeyError, TypeError):
+            pass
+    if hashes:
+        db.query(AuthSession).filter(
+            AuthSession.token_hash.in_(hashes), AuthSession.revoked_at.is_(None)
+        ).update({AuthSession.revoked_at: datetime.now(timezone.utc)}, synchronize_session=False)
+        db.commit()
+    response.status_code = status.HTTP_204_NO_CONTENT
     response.delete_cookie(
         key=AUTH_COOKIE_NAME,
         path="/",
@@ -788,6 +805,17 @@ def change_password(
     sessions.update({AuthSession.revoked_at: now}, synchronize_session=False)
     db.commit()
     return {"message": "Пароль обновлён. Остальные активные сеансы завершены."}
+
+
+@app.patch("/users/me", response_model=UserResponse)
+def update_profile(
+    payload: ProfileUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    current_user.display_name = payload.display_name
+    db.commit()
+    return get_my_profile(current_user)
 
 
 @app.get("/users/me", response_model=UserResponse)

@@ -13,6 +13,7 @@ import {
   moderateSubmission,
   updateAdminAttraction,
   updateAdminRole,
+  setArchived,
   getAttractionImage,
   type Attraction,
   type AdminManagedUser,
@@ -21,6 +22,7 @@ import {
   type Region,
   USER_API,
 } from './tourismApi'
+import { ThemeToggle } from './ThemeToggle'
 
 const CoordinatePickerMap = lazy(() => import('./CoordinatePickerMap').then((module) => ({ default: module.CoordinatePickerMap })))
 
@@ -43,7 +45,7 @@ const emptyForm = {
   address: '',
   latitude: '',
   longitude: '',
-  image_url: '',
+  image_url: '', photos: '', facts: '',
   opening_hours: '',
   ticket_price: '',
   duration_minutes: '',
@@ -56,11 +58,22 @@ const emptyForm = {
   access_info: '',
 }
 
+const catalogFilters = {
+  all: 'Все',
+  photos: 'Без фото',
+  points: 'Без координат',
+} as const
+type CatalogFilter = keyof typeof catalogFilters
+const filterKeys = Object.keys(catalogFilters) as CatalogFilter[]
+
 function AdminPage() {
+  const [initialQuery] = useState(() => new URLSearchParams(window.location.search))
+  const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>(() =>
+    filterKeys.find(key => key === initialQuery.get('catalog')) ?? 'all')
   const [user, setUser] = useState<AdminUser | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [profileError, setProfileError] = useState(false)
-  const [tab, setTab] = useState<AdminTab>('create')
+  const [tab, setTab] = useState<AdminTab>(initialQuery.has('catalog') ? 'catalog' : 'create')
   const [categories, setCategories] = useState<Category[]>([])
   const [regions, setRegions] = useState<Region[]>([])
   const [submissions, setSubmissions] = useState<CommunitySubmission[]>([])
@@ -69,8 +82,8 @@ function AdminPage() {
   const [form, setForm] = useState(emptyForm)
   const [editingAttractionId, setEditingAttractionId] = useState<number | null>(null)
   const [adminAttractions, setAdminAttractions] = useState<Attraction[]>([])
-  const [catalogLoading, setCatalogLoading] = useState(false)
-  const [catalogSearch, setCatalogSearch] = useState('')
+  const [catalogLoading, setCatalogLoading] = useState(initialQuery.has('catalog'))
+  const [catalogSearch, setCatalogSearch] = useState(initialQuery.get('place') ?? '')
   const [catalogMessage, setCatalogMessage] = useState('')
   const [formBusy, setFormBusy] = useState(false)
   const [formMessage, setFormMessage] = useState('')
@@ -184,6 +197,7 @@ function AdminPage() {
   }
 
   const openCatalog = () => {
+    if (tab === 'catalog') return
     setCatalogLoading(true)
     setQueueError('')
     setCatalogMessage('')
@@ -209,6 +223,8 @@ function AdminPage() {
         latitude: numeric(form.latitude),
         longitude: numeric(form.longitude),
         image_url: form.image_url.trim() || null,
+        photos: form.photos.split('\n').map(value => value.trim()).filter(Boolean),
+        facts: form.facts.split('\n').map(value => value.trim()).filter(Boolean),
         opening_hours: form.opening_hours.trim() || null,
         ticket_price: form.ticket_price.trim() || null,
         duration_minutes: numeric(form.duration_minutes),
@@ -255,6 +271,8 @@ function AdminPage() {
       latitude: attraction.latitude == null ? '' : String(attraction.latitude),
       longitude: attraction.longitude == null ? '' : String(attraction.longitude),
       image_url: attraction.image_url ?? '',
+      photos: attraction.photos?.join('\n') ?? '',
+      facts: attraction.facts?.join('\n') ?? '',
       opening_hours: attraction.opening_hours ?? '',
       ticket_price: attraction.ticket_price ?? '',
       duration_minutes: attraction.duration_minutes == null ? '' : String(attraction.duration_minutes),
@@ -271,12 +289,28 @@ function AdminPage() {
     setTab('create')
   }
 
+  const toggleArchive = async (item: Attraction) => {
+    const archive = item.is_active !== false
+    if (archive && !window.confirm(`Убрать «${item.name}» из публичного каталога? Место можно восстановить.`)) return
+    setQueueError('')
+    setCatalogMessage('')
+    try {
+      await setArchived(item.id, archive)
+      setAdminAttractions(items => items.map(place => place.id === item.id ? { ...place, is_active: !archive } : place))
+      setCatalogMessage(archive ? 'Место перенесено в архив.' : 'Место возвращено в каталог.')
+    } catch (error) {
+      setQueueError(error instanceof Error ? error.message : 'Не удалось изменить статус места')
+    }
+  }
+
   const moderate = async (submission: CommunitySubmission, action: 'approved' | 'rejected') => {
     setModeratingId(submission.id)
     setQueueError('')
     try {
-      await moderateSubmission(submission.id, action, action === 'rejected' ? rejectionNote : undefined)
-      setSubmissions((current) => current.filter((item) => item.id !== submission.id))
+      const updated = await moderateSubmission(submission.id, action, action === 'rejected' ? rejectionNote : undefined)
+      setSubmissions(current => submission.kind === 'comment'
+        ? current.map(item => item.id === updated.id ? updated : item)
+        : current.filter(item => item.id !== submission.id))
       setRejectingId(null)
       setRejectionNote('')
     } catch (error) {
@@ -339,9 +373,15 @@ function AdminPage() {
       .toLocaleLowerCase('ru-RU')
       .includes(userSearch.trim().toLocaleLowerCase('ru-RU')),
   )
-  const visibleAttractions = adminAttractions.filter((item) =>
-    `${item.name} ${item.region.name} ${item.category.name}`.toLocaleLowerCase('ru-RU').includes(catalogSearch.trim().toLocaleLowerCase('ru-RU')),
+  const matchingPlaces = adminAttractions.filter((item) =>
+    `${item.name} ${item.region.name} ${item.category.name} ${item.slug}`.toLocaleLowerCase('ru-RU').includes(catalogSearch.trim().toLocaleLowerCase('ru-RU')),
   )
+  const catalogLists = {
+    all: matchingPlaces,
+    photos: matchingPlaces.filter(item => item.is_active !== false && !item.image_url && !item.photos?.length),
+    points: matchingPlaces.filter(item => item.is_active !== false && (item.latitude == null || item.longitude == null)),
+  }
+  const visibleAttractions = catalogLists[catalogFilter]
 
   return (
     <main className="admin-page">
@@ -350,7 +390,7 @@ function AdminPage() {
           <span className="logo-icon"><MapPin size={23} /></span>
           <span><strong>БАШКОРТОСТАН</strong><small>ПАНЕЛЬ УПРАВЛЕНИЯ</small></span>
         </a>
-        <a className="admin-back-link" href="/"><ArrowLeft size={16} /> На сайт</a>
+        <div className="header-tools"><ThemeToggle /><a className="admin-back-link" href="/"><ArrowLeft size={16} /> На сайт</a></div>
       </header>
 
       <div className="admin-content">
@@ -419,7 +459,9 @@ function AdminPage() {
                   <label>Широта<input type="number" min="-90" max="90" step="any" value={form.latitude} onChange={(event) => updateForm('latitude', event.target.value)} placeholder="53.5500" /></label>
                   <label>Долгота<input type="number" min="-180" max="180" step="any" value={form.longitude} onChange={(event) => updateForm('longitude', event.target.value)} placeholder="56.0800" /></label>
                   <label className="admin-form-wide">Адрес<input maxLength={300} value={form.address} onChange={(event) => updateForm('address', event.target.value)} placeholder="Адрес или ориентир" /></label>
-                  <label className="admin-form-wide">Ссылка на фотографию<input type="url" maxLength={500} value={form.image_url} onChange={(event) => updateForm('image_url', event.target.value)} placeholder="https://…" /></label>
+                  <label className="admin-form-wide">Галерея · до 8 HTTPS-ссылок по одной в строке<textarea value={form.photos} onChange={e => updateForm('photos', e.target.value)} /></label>
+                  <label className="admin-form-wide">Интересные факты · до 10 строк по 500 символов<textarea value={form.facts} onChange={e => updateForm('facts', e.target.value)} /></label>
+                  <label className="admin-form-wide">Фотография · URL или путь каталога<input type="text" maxLength={500} value={form.image_url} onChange={(event) => updateForm('image_url', event.target.value)} placeholder="https://…" /></label>
                   <label>Режим работы<input maxLength={200} value={form.opening_hours} onChange={(event) => updateForm('opening_hours', event.target.value)} placeholder="Круглосуточно" /></label>
                   <label>Стоимость билета<input maxLength={100} value={form.ticket_price} onChange={(event) => updateForm('ticket_price', event.target.value)} placeholder="Бесплатно" /></label>
                   <label>Время на посещение, минут<input type="number" min="1" value={form.duration_minutes} onChange={(event) => updateForm('duration_minutes', event.target.value)} placeholder="180" /></label>
@@ -445,13 +487,24 @@ function AdminPage() {
                 {queueError && <div className="admin-error-banner">{queueError}</div>}
                 {catalogMessage && <div className="admin-catalog-success"><Check size={16} />{catalogMessage}</div>}
                 <label className="admin-user-search"><Search size={16} /><input value={catalogSearch} onChange={(event) => setCatalogSearch(event.target.value)} placeholder="Поиск по месту, району или категории" /></label>
+                <div className="admin-catalog-filters" role="group" aria-label="Полнота карточек">
+                  {filterKeys.map(key => (
+                    <button key={key} type="button" className={catalogFilter === key ? 'category active' : 'category'}
+                      aria-pressed={catalogFilter === key} onClick={() => setCatalogFilter(key)}>
+                      {catalogFilters[key]}{!catalogLoading && ` · ${catalogLists[key].length}`}
+                    </button>
+                  ))}
+                </div>
                 {catalogLoading ? <div className="admin-notice">Загружаем каталог…</div> : visibleAttractions.length ? <div className="admin-attraction-list">
                   {visibleAttractions.map((item) => {
                     const image = getAttractionImage(item)
                     return <article className="admin-attraction-row" key={item.id}>
                       {image ? <img src={image} alt="" loading="lazy" /> : <div className="admin-attraction-placeholder"><MapPin size={20} /></div>}
                       <div className="admin-attraction-info"><strong>{item.name}</strong><span>{item.region.name} · {item.category.name}</span><p>{item.short_description}</p></div>
+                      <div className="admin-row-actions">
                       <button className="admin-role-button admin-attraction-edit" type="button" onClick={() => editAttraction(item)}><Pencil size={15} />Редактировать</button>
+                      <button className="admin-role-button" type="button" onClick={() => toggleArchive(item)}>{item.is_active === false ? 'Вернуть из архива' : 'В архив'}</button>
+                      </div>
                     </article>
                   })}
                 </div> : <div className="admin-notice">{adminAttractions.length ? 'По вашему запросу ничего не найдено.' : 'В каталоге пока нет мест.'}</div>}
@@ -507,13 +560,17 @@ function AdminPage() {
                         {submission.name && <h3>{submission.name}</h3>}
                         {submission.attraction && <p className="submission-place">К месту: {submission.attraction.name}</p>}
                         {submission.rating != null && <span className="submission-review-rating">Оценка: {submission.rating} из 5</span>}
+                        <strong>{{pending: 'На проверке', approved: 'Опубликовано', rejected: 'Отклонено'}[submission.status]}</strong>
+                        {submission.extra_info && <p>{submission.extra_info}</p>}
+                        {submission.photos?.map((photo, i) => <a className="inline-link" key={i} href={photo} target="_blank" rel="noreferrer">Фото {i + 1} ↗</a>)}
+                        {submission.admin_note && <p>{submission.admin_note}</p>}
                         <p className="submission-content">{submission.content}</p>
                         {submission.latitude != null && submission.longitude != null && <a className="submission-coordinates" href={`/?lat=${submission.latitude}&lon=${submission.longitude}#district-map`}><MapPin size={15} />{submission.latitude.toFixed(4)}, {submission.longitude.toFixed(4)}</a>}
                         <div className="submission-actions">
-                          <button className="approve-button" disabled={moderatingId === submission.id} onClick={() => moderate(submission, 'approved')}><Check size={16} />{tab === 'places' ? 'Одобрить и добавить' : 'Одобрить'}</button>
-                          <button className="reject-button" disabled={moderatingId === submission.id} onClick={() => { setRejectingId(rejectingId === submission.id ? null : submission.id); setRejectionNote('') }}><X size={16} />Отклонить</button>
+                          <button className="approve-button" disabled={submission.status === "approved" || moderatingId === submission.id} onClick={() => moderate(submission, 'approved')}><Check size={16} />{tab === 'places' ? 'Одобрить и добавить' : 'Одобрить'}</button>
+                          <button className="reject-button" disabled={submission.status === "rejected" || moderatingId === submission.id} onClick={() => { setRejectingId(rejectingId === submission.id ? null : submission.id); setRejectionNote('') }}><X size={16} />Отклонить</button>
                         </div>
-                        {rejectingId === submission.id && <div className="submission-rejection"><label>Причина отклонения <span>необязательно</span><textarea rows={2} maxLength={1000} value={rejectionNote} onChange={(event) => setRejectionNote(event.target.value)} placeholder="Коротко объясните решение" /></label><button type="button" className="reject-button" disabled={moderatingId === submission.id} onClick={() => moderate(submission, 'rejected')}>{moderatingId === submission.id ? 'Сохраняем…' : 'Подтвердить отклонение'}</button></div>}
+                        {rejectingId === submission.id && <div className="submission-rejection"><label>Причина отклонения <span>необязательно</span><textarea rows={2} maxLength={500} value={rejectionNote} onChange={(event) => setRejectionNote(event.target.value)} placeholder="Коротко объясните решение" /></label><button type="button" className="reject-button" disabled={submission.status === "rejected" || moderatingId === submission.id} onClick={() => moderate(submission, 'rejected')}>{moderatingId === submission.id ? 'Сохраняем…' : 'Подтвердить отклонение'}</button></div>}
                       </article>
                     ))}
                   </div>

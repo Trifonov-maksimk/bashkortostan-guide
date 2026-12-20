@@ -1,0 +1,2683 @@
+{
+  "abzanovskiy-vodopad": {
+    "name": "Абзановский водопад",
+    "point": [
+      54.46595,
+      56.642583
+    ],
+    "source": "https://uraloved.ru/abzanovskij-asinskij-vodopad",
+    "photo": {
+      "url": "/places/commons/abzanovskiy-vodopad.jpg",
+      "author": "Blackknight2018",
+      "source": "https://commons.wikimedia.org/wiki/File:Waterfall_-_Abzan_-.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "agidel-fountain": {
+    "name": "Световой фонтан в Агидели",
+    "category": "culture",
+    "region": "г. Агидель",
+    "short_description": "Городской фонтан с подсветкой для вечерней прогулки.",
+    "description": "Днём здесь удобно сделать остановку во время знакомства с Агиделью. Если хотите увидеть подсветку, проверьте сезонное расписание работы фонтана.",
+    "point": [
+      55.899768,
+      53.929567
+    ],
+    "source": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/dostoprimechatelnosti-agideli-svetovoj-fontan/",
+    "photo": {
+      "url": "/places/commons/agidel-fountain.jpg",
+      "author": "Источник — agidel.bashkortostan.ru, фотограф не указан",
+      "source": "https://commons.wikimedia.org/wiki/File:\"Световой_фонтан\"_в_Агидели_2021-04-21.jpg",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0"
+    }
+  },
+  "agidel-victory": {
+    "name": "Парк Победы в Агидели",
+    "category": "history",
+    "region": "г. Агидель",
+    "short_description": "Мемориальный парк для прогулки по Агидели.",
+    "description": "Парк посвящён памяти участников Великой Отечественной войны. Отсюда можно продолжить пешую прогулку в сторону светового фонтана.",
+    "point": [
+      55.899397,
+      53.922644
+    ],
+    "source": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/park-pobedy-v-gorode-agidel/"
+  },
+  "akhunovo-mosque": {
+    "name": "Историческая мечеть в Ахуново",
+    "category": "history",
+    "region": "Учалинский район",
+    "short_description": "Памятник мусульманской архитектуры на Партизанской улице.",
+    "description": "В Ахуново сохранилась сельская мечеть с минаретом над крышей. Во время осмотра здания с улицы обратите внимание на силуэт минарета.",
+    "address": "Ахуново, ул. Партизанская, 34",
+    "point": [
+      54.205552,
+      59.594408
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Учалинский_район",
+    "photo": {
+      "url": "/places/commons/akhunovo-mosque.jpg",
+      "author": "Рәшиҙә Ғизәтуллина",
+      "source": "https://commons.wikimedia.org/wiki/File:1870_йылғы_мәсет.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "akyar-reservoir": {
+    "name": "Акъярское водохранилище",
+    "category": "nature",
+    "region": "Хайбуллинский район",
+    "short_description": "Степной водоём Хайбуллинского района.",
+    "description": "Открытые берега позволяют увидеть, как очертания водоёма повторяют рельеф долины. На карте отмечена акватория. Подъезд к берегу планируйте отдельно.",
+    "point": [
+      51.8867,
+      58.1301
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Акъярское_водохранилище"
+  },
+  "andreevka-bogoroditsy": {
+    "name": "Церковь Богородицы в Андреевке",
+    "category": "history",
+    "region": "Аургазинский район",
+    "short_description": "Сельский храм 1869–1872 годов на Школьной улице.",
+    "description": "В исторических источниках у Андреевки встречается второе название — Шмитово. По нему можно найти сведения о храме и старой застройке села.",
+    "address": "Андреевка, ул. Школьная, 6",
+    "point": [
+      54.233948,
+      55.706139
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Аургазинский_район"
+  },
+  "apteka-lebedkova": {
+    "name": "Аптека Лебедькова",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.618056,
+      55.96548
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Стерлитамак",
+    "photo": {
+      "url": "/places/commons/apteka-lebedkova.jpg",
+      "author": "Tatyana morozova",
+      "source": "https://commons.wikimedia.org/wiki/File:Стерлитамак,_ул._Карла_Маркса,_104._Аптека_Лебедькова.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "askinskaya-ledyanaya-peschera": {
+    "name": "Аскинская ледяная пещера",
+    "previous_region": "Архангельский район",
+    "region": "Гафурийский район",
+    "point": [
+      54.235737,
+      56.90277
+    ],
+    "source": "https://bashrdct.ru/o-nas/poznavatelnyj-turizm/katalog-marshrutov/marshruty-turistskie/57-peshchera-askinskaya.html",
+    "photo": {
+      "url": "/places/commons/askinskaya-ledyanaya-peschera.jpg",
+      "author": "Игорь326",
+      "source": "https://commons.wikimedia.org/wiki/File:Ледяная_Аскынская_пещера.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "aslykul": {
+    "name": "Озеро Аслыкуль",
+    "region": "Давлекановский район",
+    "category": "nature",
+    "short_description": "Самое большое озеро Башкортостана среди открытых холмов Предуралья.",
+    "description": "Пологие берега сменяются крутыми склонами. В ясную погоду с возвышенностей видна почти вся чаша озера. Метка обозначает акваторию, для подъезда выберите разрешённый участок берега.",
+    "point": [
+      54.3128,
+      54.5772
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Аслыкуль",
+    "photo": {
+      "url": "/places/commons/aslykul.jpg",
+      "author": "Беляева Ольга",
+      "source": "https://commons.wikimedia.org/wiki/File:Вид_на_озеро_Аслы-Куль_с_горы.JPG",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "audiogid-sterlitamak-kupecheskiy": {
+    "name": "Аудиогид «Стерлитамак купеческий»",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.618644,
+      55.963282
+    ],
+    "source": "https://www.openstreetmap.org/node/3415461137",
+    "coordinate_note": "Старт аудиогида на Исторической площади. Ориентир — памятник Салавату Юлаеву.",
+    "location_source": "https://ufa.aif.ru/culture/poyavilsya-besplatnyy-turisticheskiy-putevoditel-po-sterlitamaku"
+  },
+  "bakaly-trinity": {
+    "name": "Троицкая церковь в Бакалах",
+    "category": "history",
+    "region": "Бакалинский район",
+    "short_description": "Храм начала XX века на Октябрьской улице.",
+    "description": "Церковь строили с 1911 по 1914 год. При осмотре с улицы обратите внимание на то, как меняется силуэт здания от колокольни к основной части храма.",
+    "address": "Бакалы, ул. Октябрьская, 8",
+    "point": [
+      55.179081,
+      53.800648
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Бакалинский_район",
+    "photo": {
+      "url": "/places/commons/bakaly-trinity.jpg",
+      "author": "Yanabnana",
+      "source": "https://commons.wikimedia.org/wiki/File:Свято-Троицкий_Храм,с.Бакалы_2020г.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "bashkiria-national-park": {
+    "name": "Национальный парк Башкирия",
+    "point": [
+      53.05,
+      56.5333
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Башкирия_(национальный_парк)",
+    "seed_point": [
+      53.05,
+      56.55
+    ],
+    "photo": {
+      "url": "/places/commons/bashkiria-national-park.jpg",
+      "author": "Sergey Averchenko",
+      "source": "https://commons.wikimedia.org/wiki/File:Каменный_страж_Куперли.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "bayki-archangel": {
+    "name": "Михаило-Архангельская церковь в Байках",
+    "category": "history",
+    "region": "Караидельский район",
+    "short_description": "Каменная церковь в селе Байки.",
+    "description": "В истории храма выделяют два периода строительства — 1810–1820-е годы и 1864 год. Найти здание можно на Первомайской улице.",
+    "address": "Байки, ул. Первомайская, 4",
+    "point": [
+      55.840461,
+      56.809156
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Караидельский_район"
+  },
+  "baymak-kabanov": {
+    "name": "Магазин Кабанова в Баймаке",
+    "category": "history",
+    "region": "г. Баймак",
+    "short_description": "Здание старой торговой лавки на улице Азанова.",
+    "description": "Магазин построили в 1910-х годах. Это один из ориентиров для прогулки по Баймаку в поисках следов дореволюционной торговли.",
+    "address": "Баймак, ул. Азанова, 20",
+    "point": [
+      52.598997,
+      58.325517
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Сибай"
+  },
+  "belebey-romanov-school": {
+    "name": "Романовская школа в Белебее",
+    "category": "history",
+    "region": "г. Белебей",
+    "short_description": "Школьное здание 1912 года в исторической части города.",
+    "description": "Здание на улице Карла Маркса напоминает о дореволюционном Белебее. Рассмотрите с улицы, как оформлены вход и высокие окна бывших классов.",
+    "address": "Белебей, ул. Карла Маркса, 26",
+    "point": [
+      54.109839,
+      54.122166
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Белебей",
+    "photo": {
+      "url": "/places/commons/belebey-romanov-school.jpg",
+      "author": "Kiboune",
+      "source": "https://commons.wikimedia.org/wiki/File:Романовская_школа,_город_Белебей.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "beloretsk-water-tower": {
+    "name": "Водонапорная башня Белорецка",
+    "category": "history",
+    "region": "г. Белорецк",
+    "short_description": "Памятник городского водоснабжения с узнаваемым силуэтом.",
+    "description": "Башню легко узнать по расширяющейся верхней части. Раньше высота сооружения помогала создавать напор воды в городской сети. Возможность подъёма стоит уточнить до визита.",
+    "point": [
+      53.970428,
+      58.404897
+    ],
+    "source": "https://tamtak.ru/places/1805.html",
+    "photo": {
+      "url": "/places/commons/beloretsk-water-tower.jpg",
+      "author": "Natulka1992",
+      "source": "https://commons.wikimedia.org/wiki/File:Водонапорная_башня_г._Белорецк.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "berezovka-nativity": {
+    "name": "Церковь Рождества Христова в Берёзовке",
+    "category": "history",
+    "region": "Уфимский район",
+    "short_description": "Храм XVIII века в Уфимском районе.",
+    "description": "В перечне памятников церковь датирована 1780 годом. Историческое здание находится на Центральной улице села Берёзовка.",
+    "address": "Берёзовка, ул. Центральная, 24а",
+    "point": [
+      54.580874,
+      55.853274
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Уфимский_район",
+    "photo": {
+      "url": "/places/commons/berezovka-nativity.jpg",
+      "author": "Архитектор-реставратор",
+      "source": "https://commons.wikimedia.org/wiki/File:Уф-кий-р-н-с-Бер-ка.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "birskie-mineralnye-istochniki-takzhe-izvestnyy-kak-solyonyy-klyuch-ili-solyanka": {
+    "name": "Бирские минеральные источники (также известный как Солёный Ключ или Солянка)",
+    "point": [
+      55.385,
+      55.511111
+    ],
+    "source": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/birsk-rol-mineralnogo-istochnika-solyanka-v-voennye-gody/"
+  },
+  "birskiy-istoricheskiy-muzey": {
+    "name": "Бирский исторический музей",
+    "previous_region": "Бирский район",
+    "region": "г. Бирск",
+    "point": [
+      55.415566,
+      55.529372
+    ],
+    "source": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/birskij-istoricheskij-muzej/"
+  },
+  "bizhbulyak-trinity": {
+    "name": "Троицкая церковь в Бижбуляке",
+    "category": "history",
+    "region": "Бижбулякский район",
+    "short_description": "Храм второй половины XIX века на Центральной улице.",
+    "description": "Церковь возводили в 1863–1868 годах. Во время прогулки по центру Бижбуляка её удобно найти по колокольне.",
+    "address": "Бижбуляк, ул. Центральная, 35",
+    "point": [
+      53.697741,
+      54.270211
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Бижбулякский_район",
+    "photo": {
+      "url": "/places/commons/bizhbulyak-trinity.jpg",
+      "author": "Matveev Michail",
+      "source": "https://commons.wikimedia.org/wiki/File:Церковь_в_Бижбуляке_-_panoramio.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "blagoveschenskiy-armaturnyy-zavod-baz": {
+    "name": "Благовещенский арматурный завод (БАЗ)",
+    "previous_region": "Благовещенский район",
+    "region": "г. Благовещенск",
+    "point": [
+      55.03,
+      55.965
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Благовещенский_арматурный_завод",
+    "photo": {
+      "url": "/places/commons/blagoveschenskiy-armaturnyy-zavod-baz.jpg",
+      "author": "Marketingbaz",
+      "source": "https://commons.wikimedia.org/wiki/File:Baz_sky.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "blagoveschenskiy-istoriko-kraevedcheskiy-muzey": {
+    "name": "Благовещенский историко-краеведческий музей",
+    "previous_region": "Благовещенский район",
+    "region": "г. Благовещенск",
+    "point": [
+      55.032616,
+      55.96751
+    ],
+    "source": "https://www.openstreetmap.org/way/170528620",
+    "coordinate_note": "Адрес музея по данным учреждения — ул. Седова, 2.",
+    "location_source": "https://www.blag-museum.ru/",
+    "text_correction": {
+      "short_description": "Историко-краеведческий музей Благовещенского района на улице Седова, 2.",
+      "description": "Историко-краеведческий музей Благовещенского района на улице Седова, 2. Экспозиция знакомит с историей Благовещенска и окрестных сёл. Посещение можно совместить с прогулкой у старых заводских зданий и бывшей учительской семинарии. Уточните время экскурсий на сайте музея."
+    }
+  },
+  "blue-spring": {
+    "name": "Голубое озеро у Новомусино",
+    "region": "Кармаскалинский район",
+    "category": "nature",
+    "short_description": "Небольшой карстовый родник с прозрачной водой у подножия склона.",
+    "description": "Голубой оттенок заметнее всего в ясную погоду. Обратите внимание на ручей, по которому вода уходит из озера в сторону реки Узень.",
+    "point": [
+      54.3557,
+      55.8742
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Голубое_озеро_(Башкортостан)",
+    "photo": {
+      "url": "/places/commons/blue-spring.jpg",
+      "author": "Kudrjashov Andrey",
+      "source": "https://commons.wikimedia.org/wiki/File:Голубое_озеро_(Глубина)_(2)_-_panoramio.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "bolshaya-tastuba": {
+    "name": "Гора Большая Тастуба",
+    "category": "nature",
+    "region": "Дуванский район",
+    "short_description": "Лысая гора между Тастубой и Вознесенкой.",
+    "description": "За двумя названиями скрывается одна вершина. С открытых участков склона можно рассмотреть, как лесные полосы сменяются полями. Метка показывает гору.",
+    "point": [
+      55.6226,
+      58.2124
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Природные_памятники_России/Башкортостан",
+    "photo": {
+      "url": "/places/commons/bolshaya-tastuba.jpg",
+      "author": "Кристина Дейнеко",
+      "source": "https://commons.wikimedia.org/wiki/File:Тастуба_(Лысая_гора).jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "bolsheustikinskoe-ilya": {
+    "name": "Ильинская церковь в Большеустьикинском",
+    "category": "history",
+    "region": "Мечетлинский район",
+    "short_description": "Храм Илии Пророка в центре села.",
+    "description": "В истории церкви на улице Ленина отмечены две даты — 1830 и 1873 годы. Здание показывает, как менялась храмовая застройка села в XIX веке.",
+    "address": "Большеустьикинское, ул. Ленина, 18",
+    "point": [
+      55.948804,
+      58.266964
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Мечетлинский_район",
+    "photo": {
+      "url": "/places/commons/bolsheustikinskoe-ilya.jpg",
+      "author": "Николай Максимович",
+      "source": "https://commons.wikimedia.org/wiki/File:Большеустьикинское._Церковь_Илии_Пророка_-_panoramio.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "bondarevskoe-nikolskaya": {
+    "name": "Никольская церковь в Бондаревском",
+    "category": "history",
+    "region": "Стерлибашевский район",
+    "short_description": "Историческое место в селе Бондаревском.",
+    "description": "Строительство кирпичной церкви относится к 1855–1873 годам. В краеведческих материалах её можно найти по посвящению святителю Николаю. Доступ внутрь требует уточнения.",
+    "address": "Бондаревское",
+    "point": [
+      53.44958,
+      55.112638
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Стерлибашевский_район"
+  },
+  "bronzovye-gusi-sterlitamaka": {
+    "name": "Бронзовые гуси Стерлитамака",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.619173,
+      55.96242
+    ],
+    "source": "https://www.openstreetmap.org/way/107027991",
+    "coordinate_note": "Одна из семи фигурок — гусь-пекарь на доме по ул. Худайбердина, 20А.",
+    "location_source": "https://i-gazeta.com/articles/poehali/2025-12-03/v-bashkirii-poyavilis-novye-art-ob-ekty-ischem-gusey-v-sterlitamake-4492164"
+  },
+  "buraevo-galieva": {
+    "name": "Дом культуры имени Рауфы Галиевой",
+    "category": "culture",
+    "region": "Бураевский район",
+    "short_description": "Районная концертная площадка в Бураево.",
+    "description": "В афише Дома культуры можно найти выступления местных коллективов. Расписание концертов и условия посещения уточняйте у организаторов перед поездкой.",
+    "address": "Бураево, ул. Ленина, 70",
+    "point": [
+      55.840376,
+      55.410773
+    ],
+    "source": "https://edu2you.ru/place/127804"
+  },
+  "chekmagush-culture": {
+    "name": "Районный дом культуры в Чекмагуше",
+    "category": "culture",
+    "region": "Чекмагушевский район",
+    "short_description": "Площадка районных праздников и концертов на улице Мира.",
+    "description": "В Доме культуры выступают местные творческие коллективы. Чтобы познакомиться с их репертуаром, заранее посмотрите афишу и выберите день концерта.",
+    "address": "Чекмагуш, ул. Мира, 28",
+    "point": [
+      55.14,
+      54.6394
+    ],
+    "source": "https://ufa.bebeshka.info/ufa/rayonnyy-dom-kultury-434727/",
+    "website_url": "https://www.culture.ru/institutes/41767/raionnyi-dom-kultury-s-chekmagush",
+    "photo": {
+      "url": "/places/commons/chekmagush-culture.jpg",
+      "author": "Gummy-beer",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Дворец_культуры,_Чекмагуш.jpg"
+    }
+  },
+  "cheraul-topchienkov": {
+    "name": "Дом купца Топчиенкова в Черауле",
+    "category": "history",
+    "region": "Янаульский район",
+    "short_description": "Купеческий дом с магазином начала XX века.",
+    "description": "В этом здании жилые помещения соседствовали с торговыми. На нижнем этаже работала лавка. Дом на Садовой улице датируют 1900–1910 годами.",
+    "address": "Чераул, ул. Садовая, 16",
+    "point": [
+      56.070583,
+      54.923338
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Янаульский_район",
+    "photo": {
+      "url": "/places/commons/cheraul-topchienkov.jpg",
+      "author": "Rimad11",
+      "source": "https://commons.wikimedia.org/wiki/File:Дом_купца_Топчиенкова.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "davlekanovo-hakimov": {
+    "name": "Музей Ахияра Хакимова",
+    "category": "culture",
+    "region": "г. Давлеканово",
+    "short_description": "Литературный музей на Набережной в Давлеканово.",
+    "description": "Экспозиция знакомит с жизнью и произведениями башкирского писателя Ахияра Хакимова. Посещение музея можно совместить с прогулкой вдоль Дёмы.",
+    "address": "Давлеканово, ул. Набережная, 31",
+    "point": [
+      54.210981,
+      55.032645
+    ],
+    "source": "https://www.komandirovka.ru/sights/davlekanovo/museum-ahiyara-hakimova/",
+    "website_url": "https://www.culture.ru/institutes/41883/muzei-akhiyara-khakimova"
+  },
+  "dedovo-monastery": {
+    "name": "Покрово-Эннатский монастырь",
+    "category": "history",
+    "region": "Федоровский район",
+    "short_description": "Монастырский комплекс в селе Дедово.",
+    "description": "Сельская обитель известна под именем Покрово-Эннатского монастыря. Перед визитом уточните распорядок и правила посещения территории, особенно в дни церковных праздников.",
+    "address": "с. Дедово",
+    "point": [
+      53.031772,
+      55.118401
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Покрово-Эннатский_монастырь",
+    "photo": {
+      "url": "/places/commons/dedovo-monastery.jpg",
+      "author": "Qweasdqwe",
+      "source": "https://commons.wikimedia.org/wiki/File:Pokrovsky_monastery_in_Dedovo_2012_2.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "detskiy-dendrologicheskiy-park-berendey-birsk-ul-karla-marksa-1b": {
+    "name": "Детский дендрологический парк «Берендей» (Бирск, ул. Карла Маркса 1Б)",
+    "previous_region": "Бирский район",
+    "region": "г. Бирск",
+    "point": [
+      55.403459,
+      55.546985
+    ],
+    "source": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/dostoprimechatelnosti-birska-park-berendej/"
+  },
+  "dokhodnyy-dom-patrikeeva": {
+    "name": "Доходный дом Патрикеева",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.618131,
+      55.962204
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Стерлитамак",
+    "photo": {
+      "url": "/places/commons/dokhodnyy-dom-patrikeeva.jpg",
+      "author": "AnDari",
+      "source": "https://commons.wikimedia.org/wiki/File:Дом_Патрикеева_(4).jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "dom-kuptsa-simonova": {
+    "name": "Дом купца Симонова",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.619737,
+      55.96284
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Стерлитамак",
+    "photo": {
+      "url": "/places/commons/dom-kuptsa-simonova.jpg",
+      "author": "Druchina.Polina",
+      "source": "https://commons.wikimedia.org/wiki/File:Улица_Худайбердина_,_20.JPG",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "dom-kuptsa-zvezdina": {
+    "name": "Дом купца Звездина",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.619362,
+      55.966199
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Стерлитамак",
+    "photo": {
+      "url": "/places/commons/dom-kuptsa-zvezdina.jpg",
+      "author": "AnDari",
+      "source": "https://commons.wikimedia.org/wiki/File:Дом_купца_Звездина_(1).jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "dom-muzey-akhmed-zaki-validi": {
+    "name": "Дом музей Ахмед-Заки Валиди",
+    "point": [
+      53.564293,
+      56.480855
+    ],
+    "source": "https://gazetavibor.ru/news/novosti/2022-07-08/chto-posmotret-v-geoparke-toratau-2869492"
+  },
+  "dom-usmanova": {
+    "name": "Дом Усманова",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.619009,
+      55.960504
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Стерлитамак",
+    "photo": {
+      "url": "/places/commons/dom-usmanova.jpg",
+      "author": "Tatyana morozova",
+      "source": "https://commons.wikimedia.org/wiki/File:Стерлитамак,_ул.Мира,_53.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "dyurtyuli-museum": {
+    "name": "Историко-краеведческий музей Дюртюлей",
+    "category": "culture",
+    "region": "г. Дюртюли",
+    "short_description": "Музей истории города и окрестных сёл.",
+    "description": "Знакомство с Дюртюлями здесь можно начать с предметов повседневного быта. Обратите внимание на то, как менялись занятия жителей и обстановка их домов.",
+    "point": [
+      55.485861,
+      54.872653
+    ],
+    "source": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/interesnye-predmety-istoriko-kraevedcheskogo-muzeya-goroda-dyurtyuli/"
+  },
+  "ermolaevo-park": {
+    "name": "Ермолаевский парк",
+    "category": "nature",
+    "region": "Куюргазинский район",
+    "short_description": "Исторический парк в Ермолаево, известный как Шоттовский дендропарк.",
+    "description": "Название парка связано с семьёй Шоттов. Во время прогулки по старым посадкам интересно сравнить форму крон и кору разных пород деревьев.",
+    "address": "с. Ермолаево",
+    "point": [
+      52.70333,
+      55.79667
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Ермолаевский_парк"
+  },
+  "gadelsha-waterfall": {
+    "name": "Водопад Гадельша",
+    "previous_region": "Учалинский район",
+    "region": "Баймакский район",
+    "point": [
+      52.7575,
+      58.3722
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Гадельша_(водопад)",
+    "seed_point": [
+      53.55,
+      58.55
+    ],
+    "seed_description": "Водопад Гадельша — природная достопримечательность, расположенная в Учалинском районе. Сезонность и доступность маршрута зависят от погоды.",
+    "photo": {
+      "url": "/places/commons/gadelsha-waterfall.jpg",
+      "author": "Pesotsky",
+      "source": "https://commons.wikimedia.org/wiki/File:Каскад_водопадов_Гадельша_-_panoramio.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "gareev-square": {
+    "name": "Сквер имени Мусы Гареева",
+    "category": "history",
+    "region": "Илишевский район",
+    "short_description": "Памятное место в Верхнеяркеево, посвящённое лётчику Мусе Гарееву.",
+    "description": "Знакомство с историей дважды Героя Советского Союза можно начать со сквера. Рядом находится музей Мусы Гареева, где можно узнать больше о его жизни и службе.",
+    "address": "с. Верхнеяркеево",
+    "point": [
+      55.44413,
+      54.31031
+    ],
+    "source": "https://mapcarta.com/ru/W553779076"
+  },
+  "goluboy-karer-s-beloy-glinoy": {
+    "name": "Голубой карьер с белой глиной",
+    "point": [
+      54.877149,
+      56.692893
+    ],
+    "source": "https://dots-map.com/lokatsii/chto-posmotret-v-iglinskom-rajone/"
+  },
+  "gora-yangantau": {
+    "name": "Гора Янгантау",
+    "point": [
+      55.2986,
+      58.1317
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Янгантау_(гора)",
+    "photo": {
+      "url": "/places/commons/gora-yangantau.jpg",
+      "author": "nekor",
+      "source": "https://commons.wikimedia.org/wiki/File:Вид_с_горы_Янгантау_-_panoramio_-_nekor.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "gostiny-dvor-ufa": {
+    "name": "Гостиный двор Уфы",
+    "region": "г. Уфа",
+    "category": "history",
+    "short_description": "Торговый комплекс с длинными арочными галереями в историческом центре.",
+    "description": "Обойдите здание по периметру, чтобы рассмотреть ритм арок со стороны Верхнеторговой площади. Отсюда удобно продолжить прогулку к театру оперы и балета.",
+    "point": [
+      54.724553,
+      55.943896
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Гостиный_двор_(Уфа)",
+    "photo": {
+      "url": "/places/commons/gostiny-dvor-ufa.jpg",
+      "author": "Sealle",
+      "source": "https://commons.wikimedia.org/wiki/File:Gostiny_dvor_02.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "gumerovskoe-uschele": {
+    "name": "Гумеровское ущелье",
+    "point": [
+      53.551122,
+      56.575515
+    ],
+    "source": "https://bashrdct.ru/o-nas/poznavatelnyj-turizm/katalog-marshrutov/marshruty-turistskie/49-gumerovskoe-ushchele.html",
+    "photo": {
+      "url": "/places/commons/gumerovskoe-uschele.jpg",
+      "author": "Tsibin Konstantin",
+      "source": "https://commons.wikimedia.org/wiki/File:Гумеровское_ущелье.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "idrisovskaya-peschera": {
+    "name": "Идрисовская пещера",
+    "point": [
+      55.0428,
+      58.1508
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Идрисовская_пещера",
+    "photo": {
+      "url": "/places/commons/idrisovskaya-peschera.jpg",
+      "author": "Sergey Averchenko",
+      "source": "https://commons.wikimedia.org/wiki/File:Дворец_(Идрисовская).jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "ira-church": {
+    "name": "Церковь в селе Ира",
+    "category": "history",
+    "region": "г. Кумертау",
+    "short_description": "Храм начала XX века в городском округе Кумертау.",
+    "description": "Церковь 1910–1914 годов находится в селе Ира за пределами городской застройки Кумертау. При планировании поездки ориентируйтесь на Церковную улицу в самом селе.",
+    "address": "Ира, ул. Церковная, 9",
+    "point": [
+      52.855262,
+      55.924546
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Кумертау",
+    "photo": {
+      "url": "/places/commons/ira-church.jpg",
+      "author": "Qweasdqwe",
+      "source": "https://commons.wikimedia.org/wiki/File:Monastery_in_the_village_of_Ira_Bashkortostan.jpg",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    }
+  },
+  "iremel": {
+    "name": "Гора Большой Иремель",
+    "region": "Белорецкий район",
+    "category": "nature",
+    "short_description": "Каменистая вершина Южного Урала над поясом горных лесов.",
+    "description": "На подходах к верхнему плато лес сменяется каменными россыпями. Координаты обозначают вершину. Перед походом уточните у природного парка режим посещения и состояние маршрутов.",
+    "point": [
+      54.5333,
+      58.8389
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Иремель",
+    "photo": {
+      "url": "/places/commons/iremel.jpg",
+      "author": "Acodered",
+      "source": "https://commons.wikimedia.org/wiki/File:Mount_Iremel.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "ishimbayskaya-kartinnaya-galereya": {
+    "name": "Ишимбайская картинная галерея",
+    "previous_region": "Ишимбайский район",
+    "region": "г. Ишимбай",
+    "point": [
+      53.44913,
+      56.03268
+    ],
+    "source": "https://ru-sights.ru/respublika-bashkortostan/ishimbayskiy-rayon/ishimbayskaya-kartinnaya-galereya/",
+    "photo": {
+      "url": "/places/commons/ishimbayskaya-kartinnaya-galereya.jpg",
+      "author": "Рустам AR Ахмедьянов",
+      "source": "https://commons.wikimedia.org/wiki/File:Ишимбайская_картинная_галерея.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "istochnik-krasnyy-klyuch": {
+    "name": "Источник Красный Ключ",
+    "point": [
+      55.3767,
+      56.6796
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Красный_Ключ_(родник)",
+    "photo": {
+      "url": "/places/commons/istochnik-krasnyy-klyuch.jpg",
+      "author": "Platoha",
+      "source": "https://commons.wikimedia.org/wiki/File:Озеро_Красный_Ключ.JPG",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    }
+  },
+  "istoricheskoe-zdanie-uchitelskoy-seminarii": {
+    "name": "Историческое здание учительской семинарии",
+    "previous_region": "Благовещенский район",
+    "region": "г. Благовещенск",
+    "point": [
+      55.030357,
+      55.971261
+    ],
+    "source": "https://www.openstreetmap.org/way/171300439",
+    "coordinate_note": "Здание на Советской улице, 11. Здесь находится педагогический колледж.",
+    "location_source": "https://tourismblag.ru/seminariya/"
+  },
+  "istoriko-kraevedcheskiy-muzey-v-chishmakh": {
+    "name": "Историко-краеведческий музей в Чишмах",
+    "point": [
+      54.589923,
+      55.380336
+    ],
+    "source": "https://chishmy-rb.ru/2020/01/18/историко-краеведческий-музей-в-чишма/"
+  },
+  "kamennaya-mechet-v-sele-barsuanbashevo": {
+    "name": "Каменная мечеть в селе Барсуанбашево",
+    "point": [
+      54.480706,
+      55.595871
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Мечеть_в_селе_Барсуанбашево.jpg",
+    "coordinate_note": "Приблизительный ориентир по геометке фотографии мечети.",
+    "photo": {
+      "url": "/places/commons/kamennaya-mechet-v-sele-barsuanbashevo.jpg",
+      "author": "Александр Суворов",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Мечеть_в_селе_Барсуанбашево.jpg"
+    }
+  },
+  "kandrykul": {
+    "name": "Озеро Кандрыкуль",
+    "region": "Туймазинский район",
+    "category": "nature",
+    "short_description": "Крупное озеро на Белебеевской возвышенности.",
+    "description": "У берегов Кандрыкуля чередуются лес и открытые участки. Попробуйте найти на панораме остров Утрау. Метка относится к озеру в целом, подъезды и стоянки уточняйте в природном парке.",
+    "point": [
+      54.5028,
+      54.0639
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Кандрыкуль",
+    "photo": {
+      "url": "/places/commons/kandrykul.jpg",
+      "author": "Рамазанов Тимур",
+      "source": "https://commons.wikimedia.org/wiki/File:OKandrykul.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "kara-yakupovskoe-gorodische": {
+    "name": "Кара-Якуповское городище",
+    "point": [
+      54.54799,
+      55.48148
+    ],
+    "source": "https://mapcarta.com/ru/N10676146244"
+  },
+  "khram-uspeniya-presvyatoy-bogoroditsy": {
+    "name": "Храм Успения Пресвятой Богородицы",
+    "point": [
+      54.592103,
+      55.365003
+    ],
+    "source": "https://www.openstreetmap.org/way/230872891",
+    "text_correction": {
+      "short_description": "Храм Успения Пресвятой Богородицы на берегу Карамалы в Чишмах.",
+      "description": "Храм Успения Пресвятой Богородицы на берегу Карамалы в Чишмах. От районного музея до храма можно дойти пешком. Для прогулки выбирайте светлое время суток. Если хотите попасть на службу, заранее уточните расписание прихода."
+    }
+  },
+  "kilimovo-palace": {
+    "name": "Килимовский дворец",
+    "category": "history",
+    "region": "Буздякский район",
+    "short_description": "Усадебный дом Тевкелевых в селе Килимово.",
+    "description": "Дворец построили в 1852 году. При взгляде с улицы особенно заметны симметрия фасада и ритм окон двухэтажного усадебного дома.",
+    "address": "с. Килимово",
+    "point": [
+      54.77211,
+      54.62269
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Буздякский_район",
+    "photo": {
+      "url": "/places/commons/kilimovo-palace.jpg",
+      "author": "Damir761976",
+      "source": "https://commons.wikimedia.org/wiki/File:Килимовский_дворец.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "konstantinovo-nikolskaya": {
+    "name": "Никольская церковь в Константиново",
+    "category": "history",
+    "region": "Мишкинский район",
+    "short_description": "Краснокирпичная церковь начала XX века.",
+    "description": "Постройку датируют 1910–1914 годами. При осмотре снаружи обратите внимание на кирпичную кладку и оформление оконных проёмов.",
+    "address": "Константиново",
+    "point": [
+      55.648624,
+      55.497024
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Мишкинский_район"
+  },
+  "kozhay-pines": {
+    "name": "Сосновый бор у Кожай-Максимово",
+    "category": "nature",
+    "region": "Ермекеевский район",
+    "short_description": "Лесной памятник природы Ермекеевского района.",
+    "description": "В перечне охраняемых объектов встречается название «Сосновый бор у деревни Кожай-Максимовка». На карте ориентируйтесь на село Кожай-Максимово. Метка относится к лесному массиву.",
+    "address": "Кожай-Максимово",
+    "point": [
+      54.0529,
+      53.7094
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Природные_памятники_России/Башкортостан"
+  },
+  "krasny-holm-pokrov": {
+    "name": "Покровская церковь в Красном Холме",
+    "category": "history",
+    "region": "Калтасинский район",
+    "short_description": "Храм 1822 года на Советской улице.",
+    "description": "Церковь относится к ранней застройке Красного Холма. На карте отмечено местоположение исторического здания. Возможность посещения внутри стоит уточнить на месте.",
+    "address": "Красный Холм, ул. Советская, 28Б",
+    "point": [
+      56.005988,
+      55.042231
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Калтасинский_район"
+  },
+  "krasny-yar-trinity": {
+    "name": "Троицкая церковь в Красном Яре",
+    "category": "history",
+    "region": "Уфимский район",
+    "short_description": "Сельский храм 1896 года на Советской улице.",
+    "description": "Церковь удобно включить в прогулку по старому Красному Яру. С улицы можно рассмотреть пропорции основного здания и колокольни.",
+    "address": "Красный Яр, ул. Советская, 80",
+    "point": [
+      54.892331,
+      55.914729
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Уфимский_район",
+    "photo": {
+      "url": "/places/commons/krasny-yar-trinity.jpg",
+      "author": "Архитектор-реставратор",
+      "source": "https://commons.wikimedia.org/wiki/File:Троицкая_церковь_Красный_Яр.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "krasnye-skaly": {
+    "name": "Красные Скалы",
+    "point": [
+      55.421792,
+      56.578302
+    ],
+    "source": "https://www.youtube.com/watch?v=dL67ub3b6bM",
+    "coordinate_note": "Видовая точка на берегу Павловского водохранилища."
+  },
+  "krater-sterlitamakskogo-meteorita": {
+    "name": "Кратер стерлитамакского метеорита",
+    "point": [
+      53.603419,
+      55.586738
+    ],
+    "source": "https://iuggu.ru/download/2021/2-62-2021/13.pdf#page=1",
+    "photo": {
+      "url": "/places/commons/krater-sterlitamakskogo-meteorita.jpg",
+      "author": "Vyacheslav Bukharov",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sterlitamak_Meteorite_(March_2024)_-_1.jpg",
+      "caption": "Фрагмент Стерлитамакского метеорита в музее Уфы"
+    }
+  },
+  "kumertau-ka26": {
+    "name": "Памятник вертолёту Ка-26 в Кумертау",
+    "category": "history",
+    "region": "г. Кумертау",
+    "short_description": "Памятник работникам авиационного предприятия.",
+    "description": "Памятник открыли 1 сентября 2004 года. С земли хорошо видно характерное устройство Ка-26 с двумя несущими винтами на одной оси.",
+    "point": [
+      52.756809,
+      55.796657
+    ],
+    "source": "https://www.komandirovka.ru/sights/kumertau/pamyatnik-vertolet-ka-26/",
+    "photo": {
+      "url": "/places/commons/kumertau-ka26.jpg",
+      "author": "Maximiljan",
+      "source": "https://commons.wikimedia.org/wiki/File:Helicopter_in_Kumertau.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "kupecheskoe-selo-bedeeva-polyana": {
+    "name": "Купеческое село Бедеева Поляна",
+    "point": [
+      55.325,
+      56.37944
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Бедеева_Поляна"
+  },
+  "kurachevo-predtecha": {
+    "name": "Иоанно-Предтеченская церковь в Курачево",
+    "category": "history",
+    "region": "Балтачевский район",
+    "short_description": "Памятник храмовой архитектуры 1830-х годов.",
+    "description": "Постройку датируют 1830–1839 годами. Храм на улице Ленина даёт представление о масштабе сельского строительства в первой половине XIX века.",
+    "address": "Курачево, ул. Ленина, 3",
+    "point": [
+      55.908341,
+      56.295028
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Балтачевский_район"
+  },
+  "kurgazak": {
+    "name": "Кургазак",
+    "point": [
+      55.2738,
+      58.1312
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Кургазак",
+    "photo": {
+      "url": "/places/commons/kurgazak.jpg",
+      "author": "Рөстәм Нурыев",
+      "source": "https://commons.wikimedia.org/wiki/File:Кургазак,_фото_4.JPG",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "kushtau": {
+    "name": "Шихан Куштау",
+    "region": "Ишимбайский район",
+    "category": "nature",
+    "short_description": "Узкий гребень между Торатау и Юрактау напоминает о рифах древнего моря.",
+    "description": "С разных сторон силуэт горы меняется. В сравнении с соседними шиханами хорошо заметно, насколько вытянута вершина Куштау. Для знакомства с рельефом достаточно обзора с равнины.",
+    "point": [
+      53.7,
+      56.0833
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Куштау",
+    "photo": {
+      "url": "/places/commons/kushtau.jpg",
+      "author": "WadPol",
+      "source": "https://commons.wikimedia.org/wiki/File:Шихан_Куштау.jpg",
+      "license": "Public domain",
+      "license_url": "https://commons.wikimedia.org/wiki/File:Шихан_Куштау.jpg#Licensing"
+    }
+  },
+  "lake-bannoe": {
+    "name": "Озеро Банное (Яктыкуль)",
+    "point": [
+      53.5967,
+      58.6298
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Банное_(озеро)",
+    "seed_point": [
+      53.59,
+      58.63
+    ],
+    "photo": {
+      "url": "/places/commons/lake-bannoe.jpg",
+      "author": "Strannik1225",
+      "source": "https://commons.wikimedia.org/wiki/File:Вид_на_озеро_со_стороны_санатория_\"Якты-Куль\".JPG",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "laklinskaya-peschera": {
+    "name": "Лаклинская пещера",
+    "point": [
+      55.1928,
+      58.5237
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Лаклинская_пещера",
+    "photo": {
+      "url": "/places/commons/laklinskaya-peschera.jpg",
+      "author": "Idnabiulyan",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Вход_в_Лаклинскую_пещеру.jpg"
+    }
+  },
+  "leuza-trinity": {
+    "name": "Троицкая церковь в Леузе",
+    "category": "history",
+    "region": "Кигинский район",
+    "short_description": "Памятник сельской архитектуры Кигинского района.",
+    "description": "Церковь Троицы строили в конце XIX века, с 1881 по 1895 год. Точка на карте поможет найти историческое здание в селе Леуза.",
+    "address": "с. Леуза",
+    "point": [
+      55.442555,
+      58.78526
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Кигинский_район"
+  },
+  "limonovskiy-greben": {
+    "name": "Лимоновский гребень",
+    "point": [
+      55.025629,
+      58.145425
+    ],
+    "source": "https://travelernotes.ru/places/ural/obj/juruzan/index.html",
+    "photo": {
+      "url": "/places/commons/limonovskiy-greben.jpg",
+      "author": "Sergey Averchenko",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Жеребчиков_утёс_и_Большой_Лимоновский_гребень.jpg",
+      "caption": "Юрюзань, Жеребчиков утёс и Большой Лимоновский гребень"
+    }
+  },
+  "lyalya-tyulpan": {
+    "name": "Мечеть Ляля-Тюльпан",
+    "region": "г. Уфа",
+    "category": "culture",
+    "short_description": "Два минарета в форме бутонов видны над деревьями на севере Уфы.",
+    "description": "Здание мечети-медресе находится рядом с парком Победы. Сравните очертания минаретов с раскрытым цветком в архитектуре главного корпуса. Это действующая мечеть, время посещения уточняйте заранее.",
+    "point": [
+      54.819722,
+      56.055833
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Ляля-Тюльпан",
+    "photo": {
+      "url": "/places/commons/lyalya-tyulpan.jpg",
+      "author": "Andytev",
+      "source": "https://commons.wikimedia.org/wiki/File:Mosque-Medrese_Lyalya-Tyulpan.jpg",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+    }
+  },
+  "magazin-dyakonova": {
+    "name": "Магазин Дъяконова",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.618761,
+      55.960839
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Стерлитамак",
+    "photo": {
+      "url": "/places/commons/magazin-dyakonova.jpg",
+      "author": "Tatyana morozova",
+      "source": "https://commons.wikimedia.org/wiki/File:Стерлитамак,_ул.Худайбердина,_17.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "mavzoley-khuseyn-beka": {
+    "name": "Мавзолей Хусейн-бека",
+    "point": [
+      54.581007,
+      55.416968
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Мавзолей_Хусейн-бека",
+    "photo": {
+      "url": "/places/commons/mavzoley-khuseyn-beka.jpg",
+      "author": "Kudrjashov Andrey",
+      "source": "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Huseynbek.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "mavzoley-tura-khana": {
+    "name": "Мавзолей Тура-хана",
+    "point": [
+      54.60489,
+      55.21849
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Мавзолей_Тура-хана",
+    "photo": {
+      "url": "/places/commons/mavzoley-tura-khana.jpg",
+      "author": "Kudrjashov Andrey",
+      "source": "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Turahan.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "mechet-khalid-bin-valid-sterlitamakskaya-sobornaya-mechet": {
+    "name": "Мечеть «Халид бин Валид» (Стерлитамакская соборная мечеть)",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.615833,
+      55.956667
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Стерлитамакская_соборная_мечеть",
+    "photo": {
+      "url": "/places/commons/mechet-khalid-bin-valid-sterlitamakskaya-sobornaya-mechet.jpg",
+      "author": "WadPol",
+      "source": "https://commons.wikimedia.org/wiki/File:Мечеть_Стерлитамак.jpg",
+      "license": "Public domain",
+      "license_url": "https://commons.wikimedia.org/wiki/File:Мечеть_Стерлитамак.jpg#Licensing"
+    }
+  },
+  "mechet-mukhammadsalim": {
+    "name": "Мечеть «Мухаммадсалим»",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.615045,
+      55.888346
+    ],
+    "source": "https://dataprime.shop/gis/respublika-bashkortostan/mecheti",
+    "coordinate_note": "Адрес мечети — ул. Караная Муратова, 13.",
+    "location_source": "https://muhammadsalim.ru/contacts/"
+  },
+  "mechet-shakiryan": {
+    "name": "Мечеть «Шакирьян»",
+    "point": [
+      55.389069,
+      56.649687
+    ],
+    "source": "https://mestam.info/ru/ufa/mesto/6400853-mechet-shakiryan-matrosova-55-1",
+    "coordinate_note": "Мечеть на улице Матросова, 55/1, в селе Красный Ключ.",
+    "location_source": "https://sinilga102.ru/dostoprimechatelnosti/mechet/"
+  },
+  "mechet-sufiya": {
+    "name": "Мечеть Суфия",
+    "point": [
+      53.442651,
+      55.938604
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Суфия_(мечеть)",
+    "photo": {
+      "url": "/places/commons/mechet-sufiya.jpg",
+      "author": "Tsibin Konstantin",
+      "source": "https://commons.wikimedia.org/wiki/File:Суфия2.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "meleuz-kazan": {
+    "name": "Богородице-Казанский храм в Мелеузе",
+    "category": "history",
+    "region": "г. Мелеуз",
+    "short_description": "Городская церковь на месте Троицко-Никольского храма.",
+    "description": "Современный храм построили в 1994 году. С этим местом связаны два периода истории Мелеуза, поэтому на старых снимках и картах можно встретить другое посвящение церкви.",
+    "point": [
+      52.953366,
+      55.926927
+    ],
+    "source": "https://www.komandirovka.ru/sights/meleuz/bogoroditse-kazanskiy-hram/",
+    "photo": {
+      "url": "/places/commons/meleuz-kazan.jpg",
+      "author": "Qweasdqwe",
+      "source": "https://commons.wikimedia.org/wiki/File:MeleuxHram2013.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "mezhgorye-centralnyi": {
+    "name": "Центр культуры и досуга «Центральный»",
+    "category": "culture",
+    "region": "г. Межгорье",
+    "short_description": "Концертная площадка Межгорья. Въезд в ЗАТО ограничен.",
+    "description": "В центре проходят спектакли, концерты и городские праздники. Афиша пригодится жителям Межгорья и гостям, у которых уже есть право въезда в город.",
+    "address": "Межгорье, ул. 40 лет Победы, 58",
+    "access_info": "Межгорье — ЗАТО. Въезд ограничен. Билет на мероприятие не даёт права въезда в город.",
+    "point": [
+      54.240952,
+      57.973882
+    ],
+    "source": "https://yandex.com/maps/37139/mezhgorye/house/ulitsa_40_let_pobedy_58/YU4YfwBjQU0FQFtufX51cXVmZg%3D%3D/",
+    "website_url": "https://ckid.club/page/osn-svedenia"
+  },
+  "monument-druzhby": {
+    "name": "Монумент Дружбы",
+    "region": "г. Уфа",
+    "category": "history",
+    "short_description": "Мемориал на высоком берегу Белой у южного въезда в Уфу.",
+    "description": "Две фигуры у основания обелиска олицетворяют Башкортостан и Россию. От монумента открывается вид на реку и мосты, а по лестнице можно спуститься в сторону набережной.",
+    "point": [
+      54.71167,
+      55.96333
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Монумент_Дружбы_(Уфа)",
+    "photo": {
+      "url": "/places/commons/monument-druzhby.jpg",
+      "author": "Vyacheslav Bukharov",
+      "source": "https://commons.wikimedia.org/wiki/File:Monument_of_Friendship_in_Ufa_(March_2025)_-0_3.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "mramornoe-ozero": {
+    "name": "Мраморное озеро",
+    "point": [
+      55.014809,
+      57.06732
+    ],
+    "source": "https://dots-map.com/lokatsii/chto-posmotret-v-iglinskom-rajone/"
+  },
+  "muradym": {
+    "name": "Мурадымовское ущелье",
+    "region": "Кугарчинский район",
+    "category": "nature",
+    "short_description": "Природный парк в долине Большого Ика на границе двух районов.",
+    "description": "За излучинами Большого Ика открываются скальные стены и входы в пещеры. Парк занимает части Кугарчинского и Зилаирского районов. Порядок посещения пещер уточняйте в администрации парка.",
+    "point": [
+      52.58,
+      56.88
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Мурадымовское_ущелье",
+    "photo": {
+      "url": "/places/commons/muradym.jpg",
+      "author": "Red75",
+      "source": "https://commons.wikimedia.org/wiki/File:Near_spring_in_gorge_Muradymsko.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "muzey-salavata-yulaeva": {
+    "name": "Музей Салавата Юлаева",
+    "point": [
+      55.1794,
+      58.1572
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Музей_Салавата_Юлаева",
+    "photo": {
+      "url": "/places/commons/muzey-salavata-yulaeva.jpg",
+      "author": "Visem",
+      "source": "https://commons.wikimedia.org/wiki/File:Salavat_Yulayev_museum_in_Maloyaz.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "naberezhnaya-reki-ashkadar-solyanaya-pristan": {
+    "name": "Набережная реки Ашкадар «Соляная пристань»",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.615726,
+      55.967186
+    ],
+    "source": "https://irgrb.ru/str_ashkadar"
+  },
+  "naberezhnaya-reki-sterli": {
+    "name": "Набережная реки Стерли",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.619012,
+      55.944419
+    ],
+    "source": "https://www.openstreetmap.org/way/778707692"
+  },
+  "nadezhdino-aksakov": {
+    "name": "Музей семьи Аксаковых в Надеждино",
+    "category": "culture",
+    "region": "Белебеевский район",
+    "short_description": "Литературное путешествие в родовую усадьбу Аксаковых.",
+    "description": "История усадьбы восходит к середине XVIII века. Здесь можно узнать о семье Сергея Аксакова и представить усадебный быт, знакомый читателям «Семейной хроники».",
+    "address": "с. Надеждино",
+    "point": [
+      54.035552,
+      54.159428
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Белебеевский_район",
+    "photo": {
+      "url": "/places/commons/nadezhdino-aksakov.jpg",
+      "author": "Azmanova Natalia",
+      "source": "https://commons.wikimedia.org/wiki/File:Башкортостан_Белебеевский_район_с.Надеждино_музей_семьи_Аксаковых_2.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "narystau": {
+    "name": "Гора Нарыстау",
+    "category": "nature",
+    "region": "Миякинский район",
+    "short_description": "Гора и памятные места в долине Дёмы.",
+    "description": "У подножия Нарыстау находится мечеть, а на горе — мемориал. Учитывайте, что сюда приезжают паломники. Метка обозначает гору.",
+    "address": "Нарыстау",
+    "point": [
+      53.805417,
+      55.034383
+    ],
+    "source": "https://uraloved.ru/naristau",
+    "photo": {
+      "url": "/places/commons/narystau.jpg",
+      "author": "Тутыйғош",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Мечеть_в_Нарыстау.jpg",
+      "caption": "Мечеть у подножия горы Нарыстау"
+    }
+  },
+  "national-museum-ufa": {
+    "name": "Национальный музей Республики Башкортостан",
+    "region": "г. Уфа",
+    "category": "culture",
+    "short_description": "В залах бывшего банка собраны коллекции о природе и истории республики.",
+    "description": "Начните с геологии и археологии, затем перейдите к этнографическим залам. На фасаде здания стоит рассмотреть детали старой банковской архитектуры Уфы.",
+    "point": [
+      54.72028,
+      55.94694
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Национальный_музей_Республики_Башкортостан",
+    "photo": {
+      "url": "/places/commons/national-museum-ufa.jpg",
+      "author": "Vyacheslav Bukharov",
+      "source": "https://commons.wikimedia.org/wiki/File:Bashkortostan_National_Museum_(March_2025)_-0_24.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "neftekamsk-peter-paul": {
+    "name": "Петропавловская церковь в Касёво",
+    "category": "history",
+    "region": "г. Нефтекамск",
+    "short_description": "Старинная церковь на Трактовой улице Нефтекамска.",
+    "description": "Церковь Петра и Павла построили в 1824–1825 годах, задолго до появления Нефтекамска. Храм напоминает о прошлом села Касёво, вошедшего в состав города.",
+    "address": "Нефтекамск, ул. Трактовая, 13а",
+    "point": [
+      56.092631,
+      54.276376
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Нефтекамск",
+    "photo": {
+      "url": "/places/commons/neftekamsk-peter-paul.jpg",
+      "author": "Сусанин",
+      "source": "https://commons.wikimedia.org/wiki/File:Петропавловская_церковь,_вид_сбоку.JPG",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "nesterov-museum": {
+    "name": "Художественный музей имени М. В. Нестерова",
+    "region": "г. Уфа",
+    "category": "culture",
+    "short_description": "Художественная коллекция в историческом особняке на улице Гоголя.",
+    "description": "В основе собрания — работы, переданные городу Михаилом Нестеровым. Здесь можно познакомиться с русской живописью и искусством Башкортостана. Состав временных выставок меняется.",
+    "point": [
+      54.72417,
+      55.93611
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Башкирский_государственный_художественный_музей_имени_М._В._Нестерова",
+    "photo": {
+      "url": "/places/commons/nesterov-museum.jpg",
+      "author": "Vyacheslav Bukharov",
+      "source": "https://commons.wikimedia.org/wiki/File:Nesterov's_art_museum_in_Ufa_(March_2025)_-0_1.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "nikolo-berezovka-church": {
+    "name": "Никольская церковь в Николо-Берёзовке",
+    "category": "history",
+    "region": "Краснокамский район",
+    "short_description": "Исторический храм в селе на берегу Камы.",
+    "description": "Церковь датируется 1816 годом. Осмотр здания на улице Ленина можно совместить с прогулкой по старой части Николо-Берёзовки и видом на Каму.",
+    "address": "Николо-Берёзовка, ул. Ленина, 23",
+    "point": [
+      56.1315,
+      54.148277
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Краснокамский_район",
+    "photo": {
+      "url": "/places/commons/nikolo-berezovka-church.jpg",
+      "author": "АлесандрГ",
+      "source": "https://commons.wikimedia.org/wiki/File:Церковь_Н-Б.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "novobelokatay-archangel": {
+    "name": "Михаило-Архангельская церковь в Новобелокатае",
+    "category": "history",
+    "region": "Белокатайский район",
+    "short_description": "Исторический храм на Советской улице.",
+    "description": "Строительство церкви пришлось на 1914–1918 годы. Для знакомства с историей Новобелокатая стоит рассмотреть храм в окружении соседних домов на Советской.",
+    "address": "Новобелокатай, ул. Советская, 122",
+    "point": [
+      55.708932,
+      58.959833
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Белокатайский_район",
+    "photo": {
+      "url": "/places/commons/novobelokatay-archangel.jpg",
+      "author": "Ural-66",
+      "source": "https://commons.wikimedia.org/wiki/File:Novobelokatay_003.jpeg",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    }
+  },
+  "novopetrovskoe-kazan": {
+    "name": "Церковь Казанской иконы Божией Матери в Новопетровском",
+    "category": "history",
+    "region": "Зианчуринский район",
+    "short_description": "Сельская церковь на улице Стеклянка.",
+    "description": "История строительства охватывает рубеж XIX и XX веков. В перечне памятников для этого здания указан период с 1894 по 1912 год.",
+    "address": "Новопетровское, ул. Стеклянка, 4",
+    "point": [
+      52.217057,
+      56.566174
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Зианчуринский_район"
+  },
+  "nugush": {
+    "name": "Нугушское водохранилище",
+    "region": "Мелеузовский район",
+    "category": "nature",
+    "short_description": "Водоём на реке Нугуш, окружённый лесистыми хребтами.",
+    "description": "На открытых участках видны длинные линии берегов, а в глубине заливов склоны подступают к воде. Для знакомства с водохранилищем выберите доступную береговую площадку. Метка обозначает акваторию.",
+    "point": [
+      53.0833,
+      56.4667
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Нугушское_водохранилище",
+    "photo": {
+      "url": "/places/commons/nugush.jpg",
+      "author": "Козлов Михаил",
+      "source": "https://commons.wikimedia.org/wiki/File:Озеро_Нугуш_Башкирия_02.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "okhlebininskaya-peschera": {
+    "name": "Охлебининская пещера",
+    "point": [
+      54.482558,
+      56.420275
+    ],
+    "source": "https://dots-map.com/lokatsii/chto-posmotret-v-iglinskom-rajone/",
+    "photo": {
+      "url": "/places/commons/okhlebininskaya-peschera.jpg",
+      "author": "Salminufa",
+      "source": "https://commons.wikimedia.org/wiki/File:Вход_в_оп.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "oktyabrsky-devon": {
+    "name": "Здание гостиницы «Девон»",
+    "category": "history",
+    "region": "г. Октябрьский",
+    "short_description": "Архитектурный памятник на проспекте Ленина в Октябрьском.",
+    "description": "Здание рубежа 1950-х и 1960-х годов связано с развитием нефтяного города. С проспекта удобно рассмотреть главный фасад гостиницы.",
+    "address": "Октябрьский, просп. Ленина, 8",
+    "point": [
+      54.481183,
+      53.466821
+    ],
+    "source": "https://www.komandirovka.ru/hotels/octyabrsky/devonhotel/"
+  },
+  "opera-ufa": {
+    "name": "Башкирский театр оперы и балета",
+    "region": "г. Уфа",
+    "category": "culture",
+    "short_description": "Театр занимает здание бывшего Аксаковского народного дома.",
+    "description": "С улицы Ленина хорошо виден главный фасад. Сравните его с боковым фасадом со стороны улицы Пушкина. Если планируете спектакль, отдельно проверьте афишу.",
+    "point": [
+      54.722361,
+      55.945
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Башкирский_государственный_театр_оперы_и_балета",
+    "photo": {
+      "url": "/places/commons/opera-ufa.jpg",
+      "author": "Margie17",
+      "source": "https://commons.wikimedia.org/wiki/File:Башкирский_театр_оперы_и_балета.JPG",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "ozero-rodnik-sarva": {
+    "name": "Озеро-родник Сарва",
+    "point": [
+      55.2375,
+      57.0658
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Сарва_(озеро)",
+    "photo": {
+      "url": "/places/commons/ozero-rodnik-sarva.jpg",
+      "author": "Emxim",
+      "source": "https://commons.wikimedia.org/wiki/File:Сарва_20150307_4.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "ozero-shamsutdin-shamshadin": {
+    "name": "Озеро Шамсутдин (Шамшадин)",
+    "point": [
+      55.424722,
+      55.466389
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Шамшадин_(озеро)",
+    "photo": {
+      "url": "/places/commons/ozero-shamsutdin-shamshadin.jpg",
+      "author": "Elvinka89",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Озеро_Шамсутдин,_Бирский_район.jpg"
+    }
+  },
+  "ozero-shingak-kul": {
+    "name": "Озеро Шингак-Куль",
+    "point": [
+      54.41,
+      55.233333
+    ],
+    "source": "https://waterresources.ru/ozera/shingakkul/"
+  },
+  "ozero-staritsa-abyzovo": {
+    "name": "Озеро-старица Абызово",
+    "point": [
+      54.9894,
+      56.0227
+    ],
+    "source": "https://mapcarta.com/ru/27448678",
+    "coordinate_note": "Метка обозначает акваторию озера."
+  },
+  "ozero-upkankul": {
+    "name": "Озеро Упканкуль",
+    "point": [
+      55.067778,
+      56.522778
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Упканкуль_(озеро,_Нуримановский_район)",
+    "photo": {
+      "url": "/places/commons/ozero-upkankul.jpg",
+      "author": "Игорь326",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Озеро_Упканкуль_с_высоты_80_м.jpg"
+    }
+  },
+  "pamyatnik-pervomu-uchitelyu": {
+    "name": "Памятник первому учителю",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.625804,
+      55.908053
+    ],
+    "source": "https://www.komandirovka.ru/sights/sterlitamak/pamyatnik-pervomu-uchitelyu/"
+  },
+  "park-imeni-nikolaya-kiseleva": {
+    "name": "Парк имени Николая Киселева",
+    "previous_region": "Благовещенский район",
+    "region": "г. Благовещенск"
+  },
+  "park-imeni-s-m-kirova": {
+    "name": "Парк имени С. М. Кирова",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.621579,
+      55.966174
+    ],
+    "source": "https://www.mypacer.com/parks/108276/park-im-kirova-sterlitamak"
+  },
+  "park-kultury-i-otdykha-sodovik": {
+    "name": "Парк культуры и отдыха «Содовик»",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.641726,
+      55.97087
+    ],
+    "source": "https://www.mypacer.com/parks/199910/sodovik-park-sterlitamak"
+  },
+  "park-pobedy": {
+    "name": "Парк Победы",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак"
+  },
+  "park-sokolok-i-vidovaya-ploschadka": {
+    "name": "Парк Соколок и видовая площадка",
+    "previous_region": "Бирский район",
+    "region": "г. Бирск",
+    "point": [
+      55.41158,
+      55.52211
+    ],
+    "source": "https://mapcarta.com/ru/W127531533"
+  },
+  "pavlovskoe-vodokhranilische-i-pavlovskaya-ges": {
+    "name": "Павловское водохранилище и Павловская ГЭС",
+    "point": [
+      55.40472,
+      56.55778
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Павловская_ГЭС",
+    "photo": {
+      "url": "/places/commons/pavlovskoe-vodokhranilische-i-pavlovskaya-ges.jpg",
+      "author": "☭Acodered",
+      "source": "https://commons.wikimedia.org/wiki/File:Pavlovskaya_Dam_Left.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "pivovarnya-shikhan": {
+    "name": "Пивоварня «Шихан»",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.613015,
+      55.91393
+    ],
+    "source": "https://sterlitamak.spravka-region.ru/tags/napitki/Sihan-proizvodstvenno-torgovaa-kompania-57",
+    "coordinate_note": "Метка завода на Новой улице, 39. Место сбора на экскурсию согласуйте с организатором.",
+    "photo": {
+      "url": "/places/commons/pivovarnya-shikhan.jpg",
+      "author": "WadPol",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Пивзавод_ШИХАН_Стерлитамак.JPG"
+    }
+  },
+  "podvesnoy-most-cherez-reku-dyoma": {
+    "name": "Подвесной мост через реку Дёма",
+    "point": [
+      54.598716,
+      55.611193
+    ],
+    "source": "https://www.openstreetmap.org/way/797346017",
+    "coordinate_note": "Подвесной мост через Дёму у Бочкарёвки. Перед поездкой уточните состояние перехода.",
+    "location_source": "https://terravia.ru/v-bashkortostane-podvesnoy-most-khranit-legendu-2026-10-15"
+  },
+  "rifovyy-massiv-zmeinye-gory": {
+    "name": "Рифовый массив «Змеиные горы»",
+    "point": [
+      54.931234,
+      57.121389
+    ],
+    "source": "https://dots-map.com/lokatsii/chto-posmotret-v-iglinskom-rajone/"
+  },
+  "rodnik-kipun": {
+    "name": "Родник Кипун",
+    "point": [
+      55.175666,
+      57.025521
+    ],
+    "source": "https://www.openstreetmap.org/node/6469706539"
+  },
+  "russkiy-dramaticheskiy-teatr": {
+    "name": "Русский драматический театр",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.6197,
+      55.9635
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Стерлитамакский_русский_драматический_театр",
+    "photo": {
+      "url": "/places/commons/russkiy-dramaticheskiy-teatr.jpg",
+      "author": "ZUFAr",
+      "source": "https://commons.wikimedia.org/wiki/File:Русский_драмтеатр_в_Стерлитамаке.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "salavat-garden-ufa": {
+    "name": "Сад Салавата Юлаева",
+    "region": "г. Уфа",
+    "category": "nature",
+    "short_description": "Тенистые аллеи и беседки на склоне над Белой.",
+    "description": "В саду дорожки проходят по разным сторонам оврага. С верхних площадок видны излучина реки и заречные луга. По пути обратите внимание на подвесной мост.",
+    "point": [
+      54.71333,
+      55.95111
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Сад_Салавата_Юлаева",
+    "photo": {
+      "url": "/places/commons/salavat-garden-ufa.jpg",
+      "author": "Vyacheslav Bukharov",
+      "source": "https://commons.wikimedia.org/wiki/File:Salavat_Yulayev_Garden_in_Ufa_(March_2025)_-0.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "salavat-neftekhimik": {
+    "name": "Дворец культуры «Нефтехимик»",
+    "category": "culture",
+    "region": "г. Салават",
+    "short_description": "Дворец культуры 1962 года в Салавате.",
+    "description": "Здание на Первомайской улице имеет статус памятника архитектуры регионального значения. Осмотр главного фасада можно совместить с посещением концерта.",
+    "address": "Салават, ул. Первомайская, 2а",
+    "point": [
+      53.361806,
+      55.927316
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Салават",
+    "photo": {
+      "url": "/places/commons/salavat-neftekhimik.jpg",
+      "author": "Qweasdqwe",
+      "source": "https://commons.wikimedia.org/wiki/File:DK_Neftehimik_salavat.JPG",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    }
+  },
+  "salavat-yulaev-nechaeva": {
+    "name": "Памятник Салавату Юлаеву работы Тамары Нечаевой",
+    "category": "history",
+    "region": "г. Салават",
+    "short_description": "Скульптура 1955 года в городе Салавате.",
+    "description": "Памятник работы башкирского скульптора Тамары Нечаевой находится на бульваре, который тоже носит имя Салавата Юлаева. Отсюда удобно начать прогулку по бульвару.",
+    "address": "Салават, бульвар Салавата Юлаева",
+    "point": [
+      53.340739,
+      55.93052
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Салават",
+    "photo": {
+      "url": "/places/commons/salavat-yulaev-nechaeva.jpg",
+      "author": "Kuchkarov ildus",
+      "source": "https://commons.wikimedia.org/wiki/File:Памятник_Салавату_Юлаеву_(авт._Нечаева)_2_вариант.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "selo-klyashevo-i-gora-devichya-kyzlar-tau-selo-klyashevo": {
+    "name": "Село Кляшево и гора Девичья (Кызлар-Тау) Село Кляшево",
+    "point": [
+      54.556389,
+      55.654444
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Кляшево_(Чишминский_район)",
+    "coordinate_note": "Метка показывает село Кляшево. Для горы Кызлар-Тау нужен отдельный ориентир.",
+    "photo": {
+      "url": "/places/commons/selo-klyashevo-i-gora-devichya-kyzlar-tau-selo-klyashevo.jpg",
+      "author": "Ansar Mursyukaev",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Мечеть_Села_Кляшево.jpg",
+      "caption": "Мечеть в селе Кляшево"
+    }
+  },
+  "sharan-reservoir": {
+    "name": "Шаранское водохранилище",
+    "category": "nature",
+    "region": "Шаранский район",
+    "short_description": "Водохранилище на реке Сюнь.",
+    "description": "С берега можно проследить, как речная долина расширяется и переходит в водоём. Метка стоит на акватории. Выход к воде нужно выбирать отдельно.",
+    "point": [
+      54.7856,
+      54.0196
+    ],
+    "source": "https://mapcarta.com/ru/W151921792",
+    "photo": {
+      "url": "/places/commons/sharan-reservoir.jpg",
+      "author": "Источник — sharan.bashkortostan.ru, фотограф не указан",
+      "source": "https://commons.wikimedia.org/wiki/File:Reservoir_in_Sharansky_District_(Bashkortostan).jpg",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0"
+    }
+  },
+  "shkola-starovercheskaya": {
+    "name": "Школа староверческая",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.629842,
+      55.969848
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Стерлитамак",
+    "photo": {
+      "url": "/places/commons/shkola-starovercheskaya.jpg",
+      "author": "Str102",
+      "source": "https://commons.wikimedia.org/wiki/File:Школа_староверческая.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "shulgan-tash": {
+    "name": "Пещера Шульган-Таш",
+    "point": [
+      53.0444,
+      57.0639
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Капова_пещера",
+    "seed_point": [
+      53.04,
+      57.06
+    ],
+    "photo": {
+      "url": "/places/commons/shulgan-tash.jpg",
+      "author": "Элиза Азатовна Мусина",
+      "source": "https://commons.wikimedia.org/wiki/File:Выход_из_Каповой.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "sibay-philharmonic": {
+    "name": "Здание Сибайской филармонии",
+    "category": "culture",
+    "region": "г. Сибай",
+    "short_description": "Концертная площадка в здании 1957 года.",
+    "description": "Главный фасад филармонии выходит на улицу Горького. Визит сюда можно приурочить к концерту, чтобы познакомиться с музыкальными традициями Зауралья.",
+    "address": "Сибай, ул. Горького, 27",
+    "point": [
+      52.714559,
+      58.658048
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Сибай",
+    "photo": {
+      "url": "/places/commons/sibay-philharmonic.jpg",
+      "author": "Эл22",
+      "source": "https://commons.wikimedia.org/wiki/File:Фронтальный_вид_филармонии.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "skala-kalim-uskan": {
+    "name": "Скала Калим-Ускан",
+    "point": [
+      53.601,
+      56.647
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Калим-Ускан",
+    "photo": {
+      "url": "/places/commons/skala-kalim-uskan.jpg",
+      "author": "Tsibin Konstantin",
+      "source": "https://commons.wikimedia.org/wiki/File:Калим-Ускан.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "skala-salavata": {
+    "name": "Скала Салавата",
+    "point": [
+      55.149634,
+      58.193133
+    ],
+    "source": "https://yalarba.ru/objects/skala-salavata"
+  },
+  "skaly-malyy-i-bolshoy-kolpaki": {
+    "name": "Скалы Малый и Большой Колпаки",
+    "point": [
+      54.521191,
+      56.346866
+    ],
+    "source": "https://dots-map.com/lokatsii/chto-posmotret-v-iglinskom-rajone/"
+  },
+  "skaly-ukly-kaya": {
+    "name": "Скалы Уклы-Кая",
+    "previous_region": "Архангельский район",
+    "region": "Гафурийский район",
+    "point": [
+      54.151672,
+      56.781818
+    ],
+    "source": "https://guidepointer.ru/item/skala-ukly-kaya/",
+    "photo": {
+      "url": "/places/commons/skaly-ukly-kaya.jpg",
+      "author": "Maximovich Nikolay",
+      "source": "https://commons.wikimedia.org/wiki/File:Rock_Uklykaya,_Tash-Asty.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "skulptura-vechnaya-lyubov": {
+    "name": "Скульптура «Вечная любовь»",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.635967,
+      55.938092
+    ],
+    "source": "https://www.openstreetmap.org/way/52717849",
+    "coordinate_note": "Ориентир — главный корпус университета на проспекте Ленина, 49. Скульптура находится перед зданием."
+  },
+  "skver-imeni-marshala-g-k-zhukova": {
+    "name": "Сквер имени маршала Г. К. Жукова",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.627282,
+      55.922354
+    ],
+    "source": "https://www.komandirovka.ru/sights/sterlitamak/alleya-slavyi/"
+  },
+  "skver-salavata-yulaeva-istoricheskaya-ploschad": {
+    "name": "Сквер Салавата Юлаева (Историческая площадь)",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак"
+  },
+  "sobor-ikony-kazanskoy-bozhey-materi": {
+    "name": "Собор иконы Казанской божьей матери",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "photo": {
+      "url": "/places/commons/sobor-ikony-kazanskoy-bozhey-materi.jpg",
+      "author": "Автор неизвестен",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Собор_Казанской_Божьей_Матери(1837г._Заложен_-1938г._Разрушен).jpg",
+      "caption": "Архивное фото прежнего Казанского собора до его сноса"
+    },
+    "point": [
+      53.63438,
+      55.894267
+    ],
+    "source": "https://www.openstreetmap.org/way/692698584",
+    "coordinate_note": "Ориентир на территории храмового комплекса — храм Иоанна Предтечи на ул. Строителей, 73. На архивном снимке показан прежний собор в другой части города.",
+    "location_source": "https://u7a.ru/articles/society/15242"
+  },
+  "staraya-mechet": {
+    "name": "Старая мечеть",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.618981,
+      55.952503
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Старая_мечеть_(Стерлитамак)",
+    "photo": {
+      "url": "/places/commons/staraya-mechet.jpg",
+      "author": "JuliaAstafieva",
+      "source": "https://commons.wikimedia.org/wiki/File:Старая_мечеть_в_Стерлитмаке.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "starinnyy-zheleznodorozhnyy-vokzal-stantsii-chishmy": {
+    "name": "Старинный железнодорожный вокзал станции Чишмы",
+    "point": [
+      54.58586,
+      55.39126
+    ],
+    "source": "https://mapcarta.com/13481698",
+    "coordinate_note": "Отмечена станция Чишмы-1.",
+    "photo": {
+      "url": "/places/commons/starinnyy-zheleznodorozhnyy-vokzal-stantsii-chishmy.jpg",
+      "author": "MikSed",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Станция_Чимшы_(вид_из_поезда)ii.jpg",
+      "caption": "Вокзал со стороны железной дороги"
+    }
+  },
+  "sterlitamakskaya-kartinnaya-galereya": {
+    "name": "Стерлитамакская картинная галерея",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.619332,
+      55.907182
+    ],
+    "source": "https://www.komandirovka.ru/sights/sterlitamak/sterlitamakskaya-kartinnaya-galereya/"
+  },
+  "sterlitamakskiy-istoriko-kraevedcheskiy-muzey": {
+    "name": "Стерлитамакский историко-краеведческий музей",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.617158,
+      55.964555
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Стерлитамак",
+    "photo": {
+      "url": "/places/commons/sterlitamakskiy-istoriko-kraevedcheskiy-muzey.jpg",
+      "author": "AnDari",
+      "source": "https://commons.wikimedia.org/wiki/File:Здание_городского_общественного_банка_(1).jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "sterlitamakskoe-teatralno-kontsertnoe-obedinenie": {
+    "name": "Стерлитамакское театрально-концертное объединение",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.6374,
+      55.9348
+    ],
+    "source": "https://ufa.bebeshka.info/sterlitamak/sterlitamakskoe-gosudarstvennoe-teatralno-kontsertnoe-obedinenie-716513/",
+    "photo": {
+      "url": "/places/commons/sterlitamakskoe-teatralno-kontsertnoe-obedinenie.jpg",
+      "author": "София Касьянова",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Башкирский_драматический_театр.jpg",
+      "caption": "Башкирский драматический театр в Стерлитамаке"
+    }
+  },
+  "sterlitamakskoe-trolleybusnoe-upravlenie": {
+    "name": "«Стерлитамакское троллейбусное управление»",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.643593,
+      55.97501
+    ],
+    "source": "https://www.openstreetmap.org/way/125599748",
+    "coordinate_note": "Ориентир — троллейбусное депо № 1. Уточните место встречи и возможность посещения музея у организаторов.",
+    "photo": {
+      "url": "/places/commons/sterlitamakskoe-trolleybusnoe-upravlenie.jpg",
+      "author": "Chaotic Good",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Trolza-5264.01_Stolitsa_(Sterlitamak).JPG",
+      "caption": "Стерлитамакский троллейбус на конечной «Колхозный рынок»"
+    }
+  },
+  "susaktau": {
+    "name": "Гора Сусактау",
+    "category": "nature",
+    "region": "Альшеевский район",
+    "short_description": "Округлая вершина над долиной Дёмы.",
+    "description": "Сусактау легко узнать по плавному силуэту и открытым склонам. С высоты хорошо видны изгибы Дёмы и поля вдоль реки. Метка указывает на гору.",
+    "point": [
+      53.98694,
+      55.04861
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Сусактау",
+    "photo": {
+      "url": "/places/commons/susaktau.jpg",
+      "author": "Myscode",
+      "source": "https://commons.wikimedia.org/wiki/File:Сусак-тау.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "svyato-nikolskiy-kafedralnyy-sobor": {
+    "name": "Свято-никольский кафедральный собор",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.607443,
+      55.929621
+    ],
+    "source": "https://urbanplaces.su/ru_respublika-bashkortostan/sterlitamak-gorodskoj-okrug-sterlitamak/card-1679564-svyato-nikolskij-kafedralnyij-sobor"
+  },
+  "talkas": {
+    "name": "Озеро Талкас",
+    "region": "Баймакский район",
+    "category": "nature",
+    "short_description": "Вытянутое озеро у восточных склонов Урала в Башкирском Зауралье.",
+    "description": "Котловина Талкаса лежит между горными грядами. С берега удобно рассмотреть переход от лесистых склонов к открытой степи. Метка указывает на акваторию.",
+    "point": [
+      52.8369,
+      58.2539
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Талкас",
+    "photo": {
+      "url": "/places/commons/talkas.jpg",
+      "author": "Владислав Фальшивомонетчик",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Lake_Talkas.jpg"
+    }
+  },
+  "taraberdino-church": {
+    "name": "Пророко-Ильинская церковь в Тарабердино",
+    "category": "history",
+    "region": "Кушнаренковский район",
+    "short_description": "Сельский храм, известный также как церковь Марии Магдалины.",
+    "description": "В описаниях и подписях к фотографиям встречаются оба названия. Храм в Тарабердино строили в 1914–1918 годах.",
+    "address": "Тарабердино",
+    "point": [
+      55.08047,
+      55.395944
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Кушнаренковский_район",
+    "photo": {
+      "url": "/places/commons/taraberdino-church.jpg",
+      "author": "PashaPodolsky",
+      "source": "https://commons.wikimedia.org/wiki/File:Magdalina-church-taraberdino-bashkiria-1.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "tatianinskaya-tserkov": {
+    "name": "Татианинская церковь",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.618894,
+      55.968249
+    ],
+    "source": "https://www.komandirovka.ru/sights/sterlitamak/tserkov-svyatoy-muchenitsyi-tatianyi/"
+  },
+  "tatyshly-library": {
+    "name": "Татышлинская центральная библиотека",
+    "category": "culture",
+    "region": "Татышлинский район",
+    "short_description": "Краеведческие материалы и выставки в Верхних Татышлах.",
+    "description": "В этом здании библиотека работает с 1998 года. Сюда можно заглянуть за книгами об истории района или приурочить визит к выставке и «Библионочи».",
+    "address": "Верхние Татышлы, ул. Ленина, 69",
+    "point": [
+      56.293452,
+      55.854684
+    ],
+    "source": "https://edu2you.ru/place/104795",
+    "website_url": "https://www.culture.ru/institutes/25024/tatyshlinskaya-mezhposelencheskaya-centralnaya-biblioteka"
+  },
+  "temyasovo-muzafar": {
+    "name": "Дом Музафар-бая в Темясово",
+    "category": "history",
+    "region": "Баймакский район",
+    "short_description": "Дом 1858 года, связанный с историей образования в Зауралье.",
+    "description": "В доме Музафар-бая размещалась первая русско-башкирская школа села. Здание можно найти в начале улицы Мифтахетдина Акмуллы.",
+    "address": "Темясово, ул. М. Акмуллы, 1",
+    "point": [
+      52.992703,
+      58.103973
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Сибай",
+    "photo": {
+      "url": "/places/commons/temyasovo-muzafar.jpg",
+      "author": "Geoalex",
+      "source": "https://commons.wikimedia.org/wiki/File:Дом_Музафар-бая,_где_размещалась_первая_русско-башкирская_школа.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "termy-v-gromade": {
+    "name": "«Термы в Громаде»",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.594395,
+      55.932624
+    ],
+    "source": "https://xn--n1abp.xn--24-6kci4amthgkj1f.xn--80asehdb/стерлитамак/организация_термы-в-громаде-акватермальный-комплекс"
+  },
+  "toratau": {
+    "name": "Шихан Торатау",
+    "point": [
+      53.5544,
+      56.0989
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Торатау",
+    "seed_point": [
+      53.55,
+      56.08
+    ],
+    "photo": {
+      "url": "/places/commons/toratau.jpg",
+      "author": "Tsibin Konstantin",
+      "source": "https://commons.wikimedia.org/wiki/File:Shihan_Toratau.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "torgovye-ryady-i-zhiloy-dom-bayazitovykh": {
+    "name": "Торговые ряды и жилой дом Баязитовых",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "photo": {
+      "url": "/places/commons/torgovye-ryady-i-zhiloy-dom-bayazitovykh.jpg",
+      "author": "Druchina.Polina",
+      "source": "https://commons.wikimedia.org/wiki/File:Улица_Худайбердина_,_20-а.JPG",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "point": [
+      53.618985,
+      55.962922
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Стерлитамак",
+    "coordinate_note": "На карте отмечены торговые ряды на Комсомольской улице."
+  },
+  "trinity-birsk": {
+    "name": "Свято-Троицкий собор в Бирске",
+    "category": "history",
+    "region": "г. Бирск",
+    "point": [
+      55.417129,
+      55.529874
+    ],
+    "source": "https://sobory.ru/article/?object=05438",
+    "short_description": "Кафедральный собор XIX века в центре Бирска на Октябрьской площади.",
+    "description": "Отойдите к краю площади, чтобы увидеть колокольню и купола в окружении невысокой городской застройки. Отсюда удобно продолжить прогулку к историческому музею или к берегу Белой.",
+    "photo": {
+      "url": "/places/commons/trinity-birsk.jpg",
+      "author": "Официальный портал Главы Республики Башкортостан",
+      "source": "https://commons.wikimedia.org/wiki/File:Свято-Троицкий_кафедральный_собор,_Бирск_01.jpg",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0"
+    }
+  },
+  "troitskiy-church": {
+    "name": "Церковь в посёлке Троицком",
+    "category": "history",
+    "region": "Благоварский район",
+    "short_description": "Памятник архитектуры Благоварского района 1910 года.",
+    "description": "Здание на Центральной улице входит в перечень памятников регионального значения. Для осмотра снаружи ориентируйтесь на старую часть посёлка.",
+    "address": "Троицкий, ул. Центральная, 51",
+    "point": [
+      54.793426,
+      54.777226
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Благоварский_район"
+  },
+  "tuimazy-theatre": {
+    "name": "Туймазинский государственный татарский драматический театр",
+    "category": "culture",
+    "region": "г. Туймазы",
+    "short_description": "Татарская драматическая сцена в Туймазах.",
+    "description": "В репертуаре театра можно найти постановки татарских драматургов. Перед покупкой билета уточните язык выбранного спектакля и наличие перевода.",
+    "point": [
+      54.5997,
+      53.6943
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Туймазинский_государственный_татарский_драматический_театр",
+    "photo": {
+      "url": "/places/commons/tuimazy-theatre.jpg",
+      "author": "Елена Салимова",
+      "source": "https://commons.wikimedia.org/wiki/File:Туймазинский_государственный_татарский_драматический_театр.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "turistsko-informatsionnyy-tsentr": {
+    "name": "Туристско-информационный центр",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.6185,
+      55.9637
+    ],
+    "source": "https://ufa.bebeshka.info/sterlitamak/salavat-85338/",
+    "coordinate_note": "Ориентир — кинотеатр «Салават», ул. Комсомольская, 80. Центр находится в сквере за кинотеатром.",
+    "location_source": "https://bashgid.com/visitstr"
+  },
+  "turoperator-bashgid": {
+    "name": "Туроператор «Башгид»",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.611688,
+      55.952958
+    ],
+    "source": "https://www.openstreetmap.org/way/106768269",
+    "coordinate_note": "Здание на ул. Мира, 1Б. Перед визитом уточните вход и номер офиса."
+  },
+  "uchaly-museum": {
+    "name": "Учалинский историко-краеведческий музей",
+    "category": "culture",
+    "region": "г. Учалы",
+    "short_description": "Знакомство с природой и историей Учалинского Зауралья.",
+    "description": "В музее можно узнать, как связаны геология района и жизнь города. После экскурсии удобно продолжить знакомство с окрестностями поездкой к озеру Ургун.",
+    "point": [
+      54.316414,
+      59.381926
+    ],
+    "source": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/istoriko-kraevedcheskij-muzej-v-uchalah/"
+  },
+  "uchilische-realnoe": {
+    "name": "Училище реальное",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.623162,
+      55.967171
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Стерлитамак",
+    "photo": {
+      "url": "/places/commons/uchilische-realnoe.jpg",
+      "author": "Tatyana morozova",
+      "source": "https://commons.wikimedia.org/wiki/File:Стерлитамак,_Комсомольская,_67.JPG",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "upkankul-askino": {
+    "name": "Озеро и болото у села Упканкуль",
+    "category": "nature",
+    "region": "Аскинский район",
+    "short_description": "Охраняемый водно-болотный комплекс Аскинского района.",
+    "description": "Здесь в границы памятника природы входят и открытая вода, и заболоченные участки вокруг неё. Наблюдать за растительностью лучше с сухой части берега.",
+    "address": "с. Упканкуль",
+    "point": [
+      55.9292,
+      56.5013
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Природные_памятники_России/Башкортостан",
+    "photo": {
+      "url": "/places/commons/upkankul-askino.jpg",
+      "author": "Quietblackbird",
+      "source": "https://commons.wikimedia.org/wiki/File:Вечер_на_берегу_озера_Упканкуль.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "urgun": {
+    "name": "Озеро Ургун и Ургунский бор",
+    "category": "nature",
+    "region": "Учалинский район",
+    "short_description": "Озеро среди сосновых лесов Учалинского района.",
+    "description": "С берега хорошо видна граница соснового бора и открытой воды. Метка указывает на акваторию озера. Для выхода к воде выбирайте доступные участки берега.",
+    "point": [
+      54.3976,
+      59.4084
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Ургун_(озеро)",
+    "photo": {
+      "url": "/places/commons/urgun.jpg",
+      "author": "Aisha Usmanova",
+      "source": "https://commons.wikimedia.org/wiki/File:Озеро_Ургун_зимой.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "urochische-kyzyltash": {
+    "name": "Урочище Кызылташ",
+    "point": [
+      53.622222,
+      56.651839
+    ],
+    "source": "https://geopark-toratau.ru/o-geoparke/geologija/urochishhe-kyzyltash/"
+  },
+  "usadba-kuptsa-kuznetsova": {
+    "name": "Усадьба купца Кузнецова",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.616096,
+      55.963402
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Стерлитамак",
+    "photo": {
+      "url": "/places/commons/usadba-kuptsa-kuznetsova.jpg",
+      "author": "AnDari",
+      "source": "https://commons.wikimedia.org/wiki/File:Усадьба_купца_Кузнецова.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "uspenskiy-svyato-georgievskiy-monastyr-svyatye-kustiki": {
+    "name": "Успенский Свято-Георгиевский монастырь («Святые Кустики»)",
+    "point": [
+      55.407089,
+      56.36154
+    ],
+    "source": "https://www.openstreetmap.org/node/3953714706",
+    "photo": {
+      "url": "/places/commons/uspenskiy-svyato-georgievskiy-monastyr-svyatye-kustiki.jpg",
+      "author": "Иоанн Инок",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Монастырь_\"Святые_Кустики\".jpg",
+      "caption": "Успенский собор монастыря"
+    }
+  },
+  "uste-reki-yaman-elga-i-chandarskie-peschery": {
+    "name": "Устье реки Яман-Елга и Чандарские пещеры",
+    "point": [
+      55.4227,
+      56.609
+    ],
+    "source": "https://www.herbariumle.ru/?id=865&t=toponyms",
+    "coordinate_note": "Ориентир у устья Яман-Елги. Входы в пещеры этой меткой не обозначены.",
+    "photo": {
+      "url": "/places/commons/uste-reki-yaman-elga-i-chandarskie-peschery.jpg",
+      "author": "Игорь326",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Устье_Яман-Елги.jpg",
+      "caption": "Устье Яман-Елги"
+    }
+  },
+  "venetsiya-pines": {
+    "name": "Сосновый бор у деревни Венеция",
+    "category": "nature",
+    "region": "Дюртюлинский район",
+    "short_description": "Охраняемый сосновый лес в Дюртюлинском районе.",
+    "description": "Бор у Венеции имеет статус регионального памятника природы. Для прогулки выбирайте существующие тропы, чтобы сохранить лесную подстилку и подрост.",
+    "address": "д. Венеция",
+    "point": [
+      55.6032,
+      54.8108
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Природные_памятники_России/Башкортостан",
+    "photo": {
+      "url": "/places/commons/venetsiya-pines.jpg",
+      "author": "Travel baykal",
+      "source": "https://commons.wikimedia.org/wiki/File:Сосновый_бор,_д.Венеция.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "victory-park-ufa": {
+    "name": "Парк Победы в Уфе",
+    "region": "г. Уфа",
+    "category": "history",
+    "short_description": "Мемориальный парк с аллеями и обзорными площадками в Черниковке.",
+    "description": "Вдоль аллей расположены памятники и образцы военной техники. Прогулку можно завершить у берега Белой или продолжить у соседней мечети Ляля-Тюльпан.",
+    "point": [
+      54.82278,
+      56.05722
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Парк_Победы_(Уфа)",
+    "photo": {
+      "url": "/places/commons/victory-park-ufa.jpg",
+      "author": "Vyacheslav Bukharov",
+      "source": "https://commons.wikimedia.org/wiki/File:Victory_Park_in_Ufa_(March_2025)_-0.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "vodopad-kuk-karauk": {
+    "name": "Водопад Кук-Караук",
+    "point": [
+      53.60118,
+      56.684724
+    ],
+    "source": "https://tamtak.ru/places/posmotretiprogulyatsya/vodopady/132.html",
+    "photo": {
+      "url": "/places/commons/vodopad-kuk-karauk.jpg",
+      "author": "Acodered",
+      "source": "https://commons.wikimedia.org/wiki/File:Kuk-Karauk_waterfall.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "vodyanaya-melnitsa-bratev-bushmarinykh": {
+    "name": "Водяная мельница братьев Бушмариных",
+    "point": [
+      54.419919,
+      55.285075
+    ],
+    "source": "https://www.idilesom.com/bashkir/places/6880",
+    "coordinate_note": "Отмечен конец опубликованного маршрута к мельнице."
+  },
+  "yanaul-iversky": {
+    "name": "Иверско-Илиинский храм в Янауле",
+    "category": "history",
+    "region": "г. Янаул",
+    "short_description": "Городской храм рядом с железнодорожной станцией.",
+    "description": "Храм находится в нескольких минутах ходьбы от вокзала. Эти две точки можно объединить в короткую прогулку по привокзальной части города.",
+    "point": [
+      56.27088,
+      54.929105
+    ],
+    "source": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/dostoprimechatelnosti-yanaula-iversko-iliinskij-hram/"
+  },
+  "yanaul-station": {
+    "name": "Железнодорожный вокзал Янаула",
+    "category": "history",
+    "region": "г. Янаул",
+    "short_description": "Станция, с которой связано развитие города.",
+    "description": "Железную дорогу здесь прокладывали в 1909–1914 годах. Прогулку по Янаулу удобно начать с вокзала, а затем пройти к расположенному поблизости Иверско-Илиинскому храму.",
+    "point": [
+      56.272105,
+      54.929159
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Янаул_(станция)",
+    "photo": {
+      "url": "/places/commons/yanaul-station.jpg",
+      "author": "CeeGee",
+      "source": "https://commons.wikimedia.org/wiki/File:YanaulRailwayStation_(4).jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "yulandinskiy-vodopad": {
+    "name": "Юландинский водопад",
+    "point": [
+      55.274447,
+      55.532827
+    ],
+    "source": "https://ermakvagus.com/Europe/Russia/birsk-rus.html"
+  },
+  "yumaguzino": {
+    "name": "Юмагузинское водохранилище",
+    "region": "Кугарчинский район",
+    "category": "nature",
+    "short_description": "Длинное водохранилище в долине Белой среди крутых скальных берегов.",
+    "description": "Береговая линия повторяет изгибы речной долины. В узких местах скальные стены образуют живописный коридор. Доступ к гидротехническим сооружениям ограничен, заранее выберите доступную точку обзора.",
+    "point": [
+      53.003,
+      56.575
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Юмагузинское_водохранилище",
+    "photo": {
+      "url": "/places/commons/yumaguzino.jpg",
+      "author": "Pesotsky",
+      "source": "https://commons.wikimedia.org/wiki/File:Yumaguzino_Reservoir.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  "yuraktau": {
+    "name": "Шихан Юрактау",
+    "point": [
+      53.741801,
+      56.097621
+    ],
+    "source": "https://ru.wikipedia.org/wiki/Юрактау",
+    "seed_point": [
+      53.63,
+      56.09
+    ],
+    "photo": {
+      "url": "/places/commons/yuraktau.jpg",
+      "author": "Игорь326",
+      "source": "https://commons.wikimedia.org/wiki/File:Гора_Юрак-Тау_с_высоты_85м.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "zabroshennaya-yaman-elginskaya-uzkokoleynaya-zheleznaya-doroga": {
+    "name": "Заброшенная Яман-Елгинская узкоколейная железная дорога",
+    "point": [
+      55.43,
+      56.613056
+    ],
+    "source": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/provalnaya-yama-i-reka-yaman-elga-i-samaya-bolshaya-peshhera-v-mire-kotoruyu-nikto-poka-ne-videl-foto-opisanie-kak-dobratsya/",
+    "coordinate_note": "Начало описанного пути к бывшей насыпи в районе села Устье Яман-Елги.",
+    "photo": {
+      "url": "/places/commons/zabroshennaya-yaman-elginskaya-uzkokoleynaya-zheleznaya-doroga.jpg",
+      "author": "Pesotsky",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ex-Narrow_gauge_railway.jpg",
+      "caption": "Полотно разобранной узкоколейки"
+    }
+  },
+  "zdanie-byvshey-zemskoy-upravy": {
+    "name": "Здание бывшей Земской управы",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.617437,
+      55.964145
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Стерлитамак",
+    "photo": {
+      "url": "/places/commons/zdanie-byvshey-zemskoy-upravy.jpg",
+      "author": "AnDari",
+      "source": "https://commons.wikimedia.org/wiki/File:Здание_земской_управы_(1).jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "zdanie-kazyonnogo-vodochnogo-zavoda": {
+    "name": "Здание казённого водочного завода",
+    "previous_region": "Стерлитамакский район",
+    "region": "г. Стерлитамак",
+    "point": [
+      53.607762,
+      55.950049
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Стерлитамак",
+    "photo": {
+      "url": "/places/commons/zdanie-kazyonnogo-vodochnogo-zavoda.jpg",
+      "author": "AnDari",
+      "source": "https://commons.wikimedia.org/wiki/File:Казённый_водочный_завод_(1).jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "zilair-smelter": {
+    "name": "Руины Преображенского медеплавильного завода",
+    "category": "history",
+    "region": "Зилаирский район",
+    "short_description": "Следы металлургического прошлого Зилаира.",
+    "description": "История завода началась в 1748 году. На окраине села сохранились фрагменты промышленных построек. Осматривайте их с расстояния, не заходя внутрь руин.",
+    "address": "с. Зилаир",
+    "point": [
+      52.229639,
+      57.425194
+    ],
+    "source": "https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Башкортостан/Зилаирский_район",
+    "photo": {
+      "url": "/places/commons/zilair-smelter.jpg",
+      "author": "Pesotsky",
+      "source": "https://commons.wikimedia.org/wiki/File:Руины_завода_-_panoramio.jpg",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  }
+}

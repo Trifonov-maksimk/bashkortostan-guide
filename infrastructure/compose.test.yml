@@ -1,0 +1,62 @@
+# No published ports, external network, host database or persistent data.
+x-db: &db
+  image: postgres:17-alpine
+  environment:
+    POSTGRES_PASSWORD: ${TEST_PASSWORD:?Generate a temporary password}
+  tmpfs:
+    - /var/lib/postgresql/data
+  healthcheck:
+    test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+    interval: 2s
+    timeout: 3s
+    retries: 20
+
+services:
+  users-db: *db
+  places-db: *db
+  mail:
+    image: ghcr.io/axllent/mailpit:v1.34.1
+  users:
+    build:
+      context: ..
+      dockerfile: backend/user-service/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${TEST_PASSWORD}@users-db/postgres
+      SECRET_KEY: ${TEST_KEY:?Generate a temporary key}
+      SMTP_HOST: mail
+      SMTP_PORT: 1025
+      SMTP_FROM_EMAIL: no-reply@example.org
+      SMTP_STARTTLS: "false"
+      ALLOW_ADMIN_SETUP: "true"
+    command: ["sh", "-ec", "alembic upgrade head && alembic check && exec uvicorn app.main:app --host 0.0.0.0"]
+    depends_on:
+      users-db: {condition: service_healthy}
+      mail: {condition: service_started}
+  places:
+    build:
+      context: ..
+      dockerfile: backend/tourism-service/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${TEST_PASSWORD}@places-db/postgres
+      USER_SERVICE_URL: http://users:8000
+    depends_on:
+      places-db: {condition: service_healthy}
+    command: ["sh", "-ec", "alembic upgrade head && alembic check && python seed.py && python -m scripts.import_document_places --import-json data/document_places.json && python -m scripts.load_catalog --apply && python -m scripts.load_catalog --apply && exec uvicorn app.main:app --host 0.0.0.0"]
+  assistant:
+    build:
+      context: ..
+      dockerfile: backend/ai-service/Dockerfile
+    environment:
+      TOURISM_SERVICE_URL: http://places:8000
+      OLLAMA_BASE_URL: http://127.0.0.1:11434
+  check:
+    build:
+      context: ..
+      dockerfile: backend/tourism-service/Dockerfile
+    depends_on: [users, places, assistant]
+    volumes:
+      - ./test_flow.py:/app/test_flow.py:ro
+    command: ["python", "-B", "test_flow.py"]
+networks:
+  default:
+    internal: true

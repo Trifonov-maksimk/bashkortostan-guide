@@ -21,6 +21,7 @@ import { SuggestPlacePage } from './SuggestPlacePage'
 import { AuthPage } from './AuthPage'
 import { AccountPage } from './AccountPage'
 import {
+  fetchAllPlaces,
   fetchAttractions,
   fetchCategories,
   fetchRegions,
@@ -33,9 +34,17 @@ import {
   type TouristRoute,
   type Region,
 } from './tourismApi'
+import { RegionMap } from './RegionMap'
 import './App.css'
+import './explore.css'
+import { ThemeToggle } from './ThemeToggle'
+import { AssistantChat } from './AssistantChat'
 
 const TourismMap = lazy(() => import('./TourismMap').then((module) => ({ default: module.TourismMap })))
+
+// Cursor repulsion: adjust these distances (in CSS pixels) to tune the effect.
+const FIREFLY_ESCAPE_RADIUS = 250
+const FIREFLY_ESCAPE_DISTANCE = 130
 
 type AuthUser = {
   id: number
@@ -69,20 +78,48 @@ function HeroAtmosphere() {
   const pointerRef = useRef<{ x: number; y: number } | null>(null)
   const frameRef = useRef<number | null>(null)
   const [sunActivated, setSunActivated] = useState(false)
+  const [nightMode, setNightMode] = useState(() => document.documentElement.dataset.time === 'night')
 
   useEffect(() => {
+    const themeObserver = new MutationObserver(() => {
+      setNightMode(document.documentElement.dataset.time === 'night')
+    })
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-time'] })
     const scene = sceneRef.current
     const hero = scene?.closest<HTMLElement>('.hero')
-    if (!scene || !hero) return
+    if (!scene || !hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => themeObserver.disconnect()
 
-    const handlePointerMove = (event: globalThis.PointerEvent) => {
-      if (event.pointerType === 'touch') return
-      pointerRef.current = { x: event.clientX, y: event.clientY }
+    const resetPointerEffects = () => {
+      pointerRef.current = null
+      if (frameRef.current != null) {
+        window.cancelAnimationFrame(frameRef.current)
+        frameRef.current = null
+      }
+      hero.style.setProperty('--sun-proximity', '0')
+      scene.style.setProperty('--sun-proximity', '0')
+      scene.querySelectorAll<HTMLElement>('.hero-firefly').forEach((firefly) => {
+        firefly.style.setProperty('--escape-x', '0px')
+        firefly.style.setProperty('--escape-y', '0px')
+        firefly.classList.remove('is-escaping')
+      })
+    }
+
+    const updatePointerEffects = (clientX: number, clientY: number) => {
+      const heroBounds = hero.getBoundingClientRect()
+      if (
+        clientX < heroBounds.left || clientX > heroBounds.right
+        || clientY < heroBounds.top || clientY > heroBounds.bottom
+      ) {
+        resetPointerEffects()
+        setSunActivated(false)
+        return
+      }
+      pointerRef.current = { x: clientX, y: clientY }
       if (frameRef.current != null) return
       frameRef.current = window.requestAnimationFrame(() => {
         frameRef.current = null
         const pointer = pointerRef.current
-        const sun = scene.querySelector('.hero-sun')
+        const sun = hero.querySelector('.hero-sun')
         if (!pointer || !sun) return
         const sunBounds = sun.getBoundingClientRect()
         const centerX = sunBounds.left + sunBounds.width / 2
@@ -90,25 +127,37 @@ function HeroAtmosphere() {
         const distance = Math.hypot(pointer.x - centerX, pointer.y - centerY)
         const proximity = Math.pow(Math.max(0, 1 - distance / 360), 1.65)
         scene.style.setProperty('--sun-proximity', proximity.toFixed(3))
+        hero.style.setProperty('--sun-proximity', proximity.toFixed(3))
+        const sceneBounds = scene.getBoundingClientRect()
+        scene.querySelectorAll<HTMLElement>('.hero-firefly').forEach((firefly) => {
+          // offsetLeft/Top are the firefly's orbit origin and ignore its CSS flight animation.
+          const originX = sceneBounds.left + firefly.offsetLeft + firefly.offsetWidth / 2
+          const originY = sceneBounds.top + firefly.offsetTop + firefly.offsetHeight / 2
+          const deltaX = originX - pointer.x
+          const deltaY = originY - pointer.y
+          const fireflyDistance = Math.hypot(deltaX, deltaY)
+          const strength = Math.max(0, 1 - fireflyDistance / FIREFLY_ESCAPE_RADIUS)
+          const escapeDistance = Math.pow(strength, 0.55) * FIREFLY_ESCAPE_DISTANCE
+          const directionX = fireflyDistance ? deltaX / fireflyDistance : 0
+          const directionY = fireflyDistance ? deltaY / fireflyDistance : -1
+          firefly.style.setProperty('--escape-x', `${(directionX * escapeDistance).toFixed(1)}px`)
+          firefly.style.setProperty('--escape-y', `${(directionY * escapeDistance).toFixed(1)}px`)
+          firefly.classList.toggle('is-escaping', strength > 0.025)
+        })
       })
     }
 
-    const handlePointerLeave = (event: globalThis.PointerEvent) => {
-      pointerRef.current = null
-      if (frameRef.current != null) {
-        window.cancelAnimationFrame(frameRef.current)
-        frameRef.current = null
-      }
-      scene.style.setProperty('--sun-proximity', '0')
-      if (event.pointerType !== 'touch') setSunActivated(false)
+    const handlePointerMove = (event: globalThis.PointerEvent) => {
+      if (event.pointerType !== 'touch') updatePointerEffects(event.clientX, event.clientY)
     }
 
-    hero.addEventListener('pointermove', handlePointerMove)
-    hero.addEventListener('pointerleave', handlePointerLeave)
+    window.addEventListener('pointermove', handlePointerMove, { passive: true })
+    window.addEventListener('blur', resetPointerEffects)
     return () => {
-      hero.removeEventListener('pointermove', handlePointerMove)
-      hero.removeEventListener('pointerleave', handlePointerLeave)
+      window.removeEventListener('pointermove', handlePointerMove)
+      window.removeEventListener('blur', resetPointerEffects)
       if (frameRef.current != null) window.cancelAnimationFrame(frameRef.current)
+      themeObserver.disconnect()
     }
   }, [])
 
@@ -116,6 +165,8 @@ function HeroAtmosphere() {
     <>
       <div ref={sceneRef} className="hero-background" data-sun-activated={sunActivated || undefined}>
       <span className="hero-atmosphere-glow" />
+      <span aria-hidden="true" className="hero-mist" /><span aria-hidden="true" className="hero-flare" />
+      <span className="hero-stars" aria-hidden="true" />
       <span className="hero-cloud hero-cloud-one" />
       <span className="hero-cloud hero-cloud-two" />
       <span className="hero-cloud hero-cloud-three" />
@@ -128,20 +179,29 @@ function HeroAtmosphere() {
       <HeroButterfly className="hero-butterfly-one" wingTone="#8b614b" />
       <HeroButterfly className="hero-butterfly-two" wingTone="#9a7956" />
       <HeroButterfly className="hero-butterfly-three" wingTone="#786b51" />
+      <span className="hero-firefly hero-firefly-one" aria-hidden="true" />
+      <span className="hero-firefly hero-firefly-two" aria-hidden="true" />
+      <span className="hero-firefly hero-firefly-three" aria-hidden="true" />
+      <span className="hero-firefly hero-firefly-four" aria-hidden="true" />
+      <span className="hero-firefly hero-firefly-five" aria-hidden="true" />
+      <span className="hero-firefly hero-firefly-six" aria-hidden="true" />
+      <span className="hero-firefly hero-firefly-seven" aria-hidden="true" />
+      <span className="hero-firefly hero-firefly-eight" aria-hidden="true" />
+      <span className="hero-firefly hero-firefly-nine" aria-hidden="true" />
+      <span className="hero-firefly hero-firefly-ten" aria-hidden="true" />
+      <span className="hero-firefly hero-firefly-eleven" aria-hidden="true" />
+      <span className="hero-firefly hero-firefly-twelve" aria-hidden="true" />
       </div>
       <button
         className="hero-sun"
         type="button"
-        aria-label="Оживить солнечную сцену"
+        aria-label={nightMode ? 'Оживить лунную сцену' : 'Оживить солнечную сцену'}
         aria-pressed={sunActivated}
-        onClick={(event) => {
-          if (event.detail === 0 || window.matchMedia('(hover: none)').matches) {
-            setSunActivated((active) => !active)
-          }
-        }}
+        onClick={() => setSunActivated(active => !active)}
       >
         <span className="hero-sun-pulse" />
         <span className="hero-sun-rays" />
+        <span className="hero-moon" aria-hidden="true" />
       </button>
     </>
   )
@@ -185,10 +245,15 @@ function App() {
     }
     return <AttractionPage slug={slug} />
   }
+  if (window.location.pathname === '/credits') return <CreditsPage />
+  const regionMatch = window.location.pathname.match(/^\/regions\/(\d+)\/?$/)
+  if (regionMatch) return <RegionPage id={Number(regionMatch[1])} />
+  if (window.location.pathname !== '/') return <main className="section"><h1>Страница не найдена</h1><a href="/">На главную</a></main>
   return <HomePage />
 }
 
 const CATALOG_PAGE_SIZE = 12
+const ROUTE_PAGE_SIZE = 9
 
 function routeNoun(count: number) {
   const lastTwo = count % 100
@@ -208,13 +273,67 @@ function stopNoun(count: number) {
   return 'остановок'
 }
 
-function routeMetricLabel(count: number) {
-  const noun = routeNoun(count)
-  if (noun === 'маршрут') return 'уникальный маршрут'
-  return noun === 'маршрута' ? 'уникальных маршрута' : 'уникальных маршрутов'
+function CreditsPage() {
+  const [items, setItems] = useState<Attraction[]>()
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchAllPlaces(controller.signal)
+      .then(places => setItems(places.filter(p => p.photo_credit)))
+      .catch(() => { if (!controller.signal.aborted) setFailed(true) })
+    return () => controller.abort()
+  }, [])
+  return <main className="section region-page">
+    <a className="inline-link" href="/#places">← К каталогу</a>
+    <h1>Фотографии каталога</h1>
+    <p>Авторы и лицензии снимков с Wikimedia Commons. Ссылки ведут на страницы оригиналов. В карточках использованы уменьшенные копии.</p>
+    {failed ? <p role="alert">Не удалось загрузить список.</p> : !items ? <p>Загружаем список…</p>
+      : items.map(({ id, name, photo_credit: credit }) => credit && <article key={id} className="credit-row">
+        <img loading="lazy" src={credit.url} alt="" width={90} height={64} />
+        <div><a href={credit.source} target="_blank" rel="noreferrer">{name} ↗</a>
+          {credit.caption && <small className="source-line">{credit.caption}</small>}
+          <small className="source-line">{credit.author} · <a href={credit.license_url} target="_blank" rel="noreferrer">{credit.license}</a></small>
+        </div>
+      </article>)}
+  </main>
+}
+
+function RegionPage({ id }: { id: number }) {
+  const [region, setRegion] = useState<Region | null>()
+  const [related, setRelated] = useState<Region[]>([])
+  const [places, setPlaces] = useState<Attraction[]>([])
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    Promise.all([fetchRegions(controller.signal), fetchAllPlaces(controller.signal)])
+      .then(([regions, items]) => {
+        const current = regions.find(item => item.id === id)
+        setRegion(current ?? null)
+        setRelated(regions.filter(r => r.parent_id === id || r.id === current?.parent_id))
+        setPlaces(items.filter(item => item.region_id === id || item.region.parent_id === id))
+      })
+      .catch(() => { if (!controller.signal.aborted) setFailed(true) })
+    return () => controller.abort()
+  }, [id])
+  return <main className="section region-page">
+    <a className="inline-link" href="/?map=regions#district-map">← К карте районов</a>
+    {failed ? <p role="alert">Не удалось загрузить территорию.</p> : region ? <>
+      <h1>{region.name}</h1><p>{region.description}</p>
+      {related.map(r => <p key={r.id}><a className="inline-link" href={`/regions/${r.id}`}>{r.name} ↗</a></p>)}
+      {places.length > 0 ? <a className="inline-link" href={`/?region=${id}#places`}>Фильтровать каталог</a>
+        : <p>Здесь пока нет опубликованных мест. <a className="inline-link" href={`/suggest-place?region=${id}`}>Предложить место ↗</a></p>}
+      {places.map(place => <a key={place.id} className="region-map-attraction" href={`/places/${encodeURIComponent(place.slug)}`}>{place.name}<ArrowUpRight size={18} /></a>)}
+    </> : <p>{region === null ? 'Территория не найдена' : 'Загружаем территорию…'}</p>}
+  </main>
 }
 
 function HomePage() {
+  const [districtMode, setDistrictMode] = useState(() => new URLSearchParams(location.search).get('map') === 'regions')
+  const [feature, setFeature] = useState('')
+  const [mapStatus, setMapStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [season, setSeason] = useState('')
+  const [sort, setSort] = useState('photos')
+  const [district, setDistrict] = useState(() => new URLSearchParams(location.search).get('region') ?? '')
   const [attractions, setAttractions] = useState<Attraction[]>([])
   const [mapAttractions, setMapAttractions] = useState<Attraction[]>([])
   const [categories, setCategories] = useState<Category[]>([])
@@ -223,6 +342,12 @@ function HomePage() {
   const [routesLoading, setRoutesLoading] = useState(true)
   const [routesError, setRoutesError] = useState(false)
   const [routesRetry, setRoutesRetry] = useState(0)
+  const [routeRegion, setRouteRegion] = useState('')
+  const [visibleRoutes, setVisibleRoutes] = useState(ROUTE_PAGE_SIZE)
+  const routeRegions = regions.filter(r => routes.some(route => route.stops.some(({ attraction: a }) =>
+    r.id === a.region_id || r.id === a.region.parent_id)))
+  const filteredRoutes = routes.filter(route => !routeRegion || route.stops.some(({ attraction: a }) =>
+    Number(routeRegion) === a.region_id || Number(routeRegion) === a.region.parent_id))
   const [expandedRouteId, setExpandedRouteId] = useState<number | null>(null)
   const [selectedRegionId, setSelectedRegionId] = useState('all')
   const [search, setSearch] = useState('')
@@ -234,7 +359,6 @@ function HomePage() {
   const [catalogRetry, setCatalogRetry] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [aiOpen, setAiOpen] = useState(false)
-  const [assistantTheme, setAssistantTheme] = useState<'nature' | 'water' | 'culture' | null>(null)
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null)
   const catalogQueryRef = useRef('')
   const [authNotice, setAuthNotice] = useState(() => {
@@ -260,11 +384,24 @@ function HomePage() {
 
   useEffect(() => {
     if (!aiOpen) return
+    const previous = document.activeElement
+    const modal = document.querySelector<HTMLElement>('.ai-modal')
+    modal?.querySelector('input')?.focus()
     const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Tab' && modal) {
+        const targets = modal.querySelectorAll<HTMLElement>('button:enabled, input, summary, details[open] a, .assistant-catalog-link')
+        const first = targets[0]
+        const last = targets[targets.length - 1]
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
+        if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
+      }
       if (event.key === 'Escape') setAiOpen(false)
     }
     window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape)
+      if (previous instanceof HTMLElement) previous.focus()
+    }
   }, [aiOpen])
 
   const logout = async () => {
@@ -299,9 +436,9 @@ function HomePage() {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetchAttractions({ limit: 100, signal: controller.signal })
-      .then(setMapAttractions)
-      .catch(() => setMapAttractions([]))
+    fetchAllPlaces(controller.signal)
+      .then(items => { setMapAttractions(items); setMapStatus('ready') })
+      .catch(() => { if (!controller.signal.aborted) setMapStatus('error') })
     return () => controller.abort()
   }, [])
 
@@ -319,7 +456,7 @@ function HomePage() {
   }, [routesRetry])
 
   useEffect(() => {
-    const queryKey = (activeCategoryId ?? 'all') + '|' + search.trim()
+    const queryKey = JSON.stringify([activeCategoryId, search.trim(), season, sort, district])
     catalogQueryRef.current = queryKey
     const controller = new AbortController()
     const timer = window.setTimeout(() => {
@@ -328,6 +465,7 @@ function HomePage() {
       fetchAttractions({
         query: search,
         categoryId: activeCategoryId,
+        regionId: district ? Number(district) : null, season, sort,
         limit: CATALOG_PAGE_SIZE,
         offset: 0,
         signal: controller.signal,
@@ -352,15 +490,16 @@ function HomePage() {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [search, activeCategoryId, catalogRetry])
+  }, [search, activeCategoryId, catalogRetry, district, season, sort])
 
   const loadMoreAttractions = async () => {
-    const queryKey = (activeCategoryId ?? 'all') + '|' + search.trim()
+    const queryKey = JSON.stringify([activeCategoryId, search.trim(), season, sort, district])
     setCatalogLoadingMore(true)
     try {
       const nextPage = await fetchAttractions({
         query: search,
         categoryId: activeCategoryId,
+        regionId: district ? Number(district) : null, season, sort,
         limit: CATALOG_PAGE_SIZE,
         offset: attractions.length,
       })
@@ -374,22 +513,10 @@ function HomePage() {
     }
   }
 
-  const assistantKeywords: Record<NonNullable<typeof assistantTheme>, string[]> = {
-    nature: ['гора', 'горы', 'хребет', 'скала', 'шихан', 'пещера', 'водопад', 'заповед', 'природ'],
-    water: ['озеро', 'река', 'водопад', 'водохранилище', 'источник', 'вода'],
-    culture: ['музей', 'истор', 'археол', 'храм', 'монастыр', 'памятник', 'крепост', 'культура'],
-  }
-  const assistantMatches = assistantTheme
-    ? mapAttractions.filter((place) => {
-      const text = `${place.name} ${place.short_description} ${place.description ?? ''} ${place.category.name} ${place.region.name}`.toLocaleLowerCase('ru')
-      return assistantKeywords[assistantTheme].some((keyword) => text.includes(keyword))
-    }).slice(0, 3)
-    : []
-
   return (
     <main>
       <header className="header">
-        <a href="#" className="logo">
+        <a href="#" className="logo" aria-label="Башкортостан — на главную">
           <span className="logo-icon">
             <Mountain size={25} />
           </span>
@@ -407,27 +534,28 @@ function HomePage() {
         </nav>
 
         <div className="header-account">
+          <ThemeToggle />
           {currentUser ? (
             <>
               <span className="header-user-name">
                 {currentUser.display_name || currentUser.username}
               </span>
-              <a className="header-auth header-account-link" href="/account"><LogIn size={16} /><span>Личный кабинет</span></a>
+              <a aria-label="Личный кабинет" className="header-auth header-account-link" href="/account"><LogIn size={16} /><span>Личный кабинет</span></a>
               {currentUser.is_admin && <a className="admin-header-link" href="/admin">Админ-панель</a>}
-              <button className="header-auth header-auth-secondary" onClick={logout}>
+              <button aria-label="Выйти" className="header-auth header-auth-secondary" onClick={logout}>
                 <LogOut size={16} />
                 <span>Выйти</span>
               </button>
             </>
           ) : (
-            <a className="header-auth" href="/login">
+            <a aria-label="Войти" className="header-auth" href="/login">
               <LogIn size={16} />
               <span>Личный кабинет</span>
             </a>
           )}
         </div>
 
-        <button className="header-ai" onClick={() => setAiOpen(true)}>
+        <button aria-label="Подбор мест" className="header-ai" onClick={() => setAiOpen(true)}>
           <Sparkles size={16} />
             Подбор мест
         </button>
@@ -435,7 +563,7 @@ function HomePage() {
         <button
           className="mobile-menu"
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Открыть меню"
+          aria-expanded={menuOpen} aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
         >
           {menuOpen ? <X /> : <Menu />}
         </button>
@@ -490,16 +618,16 @@ function HomePage() {
 
           <div className="hero-stats">
             <div>
-              <strong>54</strong>
-              <span>туристических места</span>
+              <strong>{mapStatus === 'ready' ? mapAttractions.length : '—'}</strong>
+              <span>мест в каталоге</span>
             </div>
             <div>
               <strong>{routesLoading ? '—' : routes.length}</strong>
-              <span>{routesLoading ? 'маршрутов' : routeMetricLabel(routes.length)}</span>
+              <span>{routesLoading ? 'маршрутов' : routeNoun(routes.length)}</span>
             </div>
             <div>
-              <strong>7</strong>
-              <span>природных территорий</span>
+              <strong>{regions.length || '—'}</strong>
+              <span>районов и городов</span>
             </div>
           </div>
         </div>
@@ -537,7 +665,13 @@ function HomePage() {
         </div>
       </section>
 
-      <Suspense fallback={<section className="tourism-map-section tourism-map-loading" id="district-map">Загружаем интерактивную карту…</section>}>
+      <div id="district-map" className="map-modes" role="group" aria-label="Отображение карты">
+        <button aria-pressed={!districtMode} onClick={() => setDistrictMode(false)}>Места с координатами</button>
+        <button aria-pressed={districtMode} onClick={() => setDistrictMode(true)}>Районы и города</button>
+      </div>
+      {mapStatus === 'error' && <p className="section" role="alert">Не удалось загрузить места на карте. <a href="/">Обновить страницу</a></p>}
+      {districtMode ? <RegionMap regions={regions} attractions={mapAttractions} selectedKey={feature} onSelectFeature={setFeature} /> :
+      <Suspense fallback={<section className="tourism-map-section tourism-map-loading">Загружаем интерактивную карту…</section>}>
         <TourismMap
           attractions={mapAttractions}
           categories={categories}
@@ -545,7 +679,7 @@ function HomePage() {
           regionId={selectedRegionId}
           onRegionChange={setSelectedRegionId}
         />
-      </Suspense>
+      </Suspense>}
 
       <section className="places section" id="places">
         <div className="section-label">03 — ВЫБЕРИ СВОЁ НАПРАВЛЕНИЕ</div>
@@ -568,10 +702,21 @@ function HomePage() {
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Найти место, район или достопримечательность..."
+            aria-label="Поиск в каталоге" maxLength={200} placeholder="Найти место, район или достопримечательность..."
           />
         </div>
 
+        <div className="catalog-options">
+          <label>Территория<select value={district} onChange={e => setDistrict(e.target.value)}>
+            <option value="">Вся республика</option>{regions.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select></label>
+          <label>Лучшее время<select value={season} onChange={e => setSeason(e.target.value)}>
+            <option value="">Все сезоны</option>{[...new Set(mapAttractions.map(a => a.best_season).filter(Boolean))].map(s => <option key={s}>{s}</option>)}
+          </select></label>
+          <label>Порядок<select value={sort} onChange={e => setSort(e.target.value)}>
+            <option value="photos">Сначала с фото</option><option value="name">По алфавиту</option><option value="newest">Сначала новые</option><option value="duration">Сначала короткие визиты</option>
+          </select></label>
+        </div>
         <div className="category-list">
           <button
             className={activeCategoryId === null ? 'category active' : 'category'}
@@ -595,12 +740,10 @@ function HomePage() {
             const image = getAttractionImage(place)
             const placeUrl = '/places/' + encodeURIComponent(place.slug)
             return (
-            <article className="place-card" key={place.id}>
-              <div className="place-image">
+            <article className={image ? 'place-card' : 'place-card text-place'} key={place.id}>
+              {image ? <div className="place-image">
                 <a className="place-image-link" href={placeUrl} aria-label={place.name}>
-                  {image
-                    ? <img src={image} alt={place.name} loading="lazy" />
-                    : <span className="place-image-placeholder"><Mountain size={34} /></span>}
+                  <img src={image} alt={place.name} loading="lazy" referrerPolicy="no-referrer" />
                 </a>
                 <span className="place-number">
                   {(index + 1).toString().padStart(2, '0')}
@@ -612,7 +755,9 @@ function HomePage() {
                 >
                   <ArrowUpRight size={21} />
                 </a>
-              </div>
+              </div> : <div className="place-kicker">
+                <span>{String(index + 1).padStart(2, '0')} / {place.category.name}</span><ArrowUpRight size={22} />
+              </div>}
 
               <div className="place-info">
                 <span className="place-region">
@@ -648,7 +793,7 @@ function HomePage() {
 
         {hasMoreAttractions && !catalogError && (
           <div className="catalog-more">
-            <button className="button-primary" onClick={loadMoreAttractions} disabled={catalogLoadingMore}>
+            <button className="button-primary" onClick={loadMoreAttractions} disabled={catalogLoadingMore || catalogLoading}>
               {catalogLoadingMore ? 'Загружаем…' : 'Показать ещё места'}
               {!catalogLoadingMore && <ArrowDown size={17} />}
             </button>
@@ -680,10 +825,20 @@ function HomePage() {
             <div>
               <span className="section-label">ПОДБОРКИ ДЛЯ ПУТЕШЕСТВИЯ</span>
               <h2>Маршруты <em>по Башкортостану</em></h2>
-              <p>План поездки с остановками, временем в пути и заметками о местах.</p>
+              <p>Время ориентировочное, от первой остановки до последней. Перед выездом проверьте доступность дорог и режим посещения.</p>
             </div>
-            {!routesLoading && !routesError && <span className="places-count">{routes.length} {routeNoun(routes.length)}</span>}
+            {!routesLoading && !routesError && <span className="places-count">{filteredRoutes.length} {routeNoun(filteredRoutes.length)}</span>}
           </div>
+          {routeRegions.length > 0 && <label className="territory-picker route-picker">Где побывать
+            <select value={routeRegion} onChange={e => {
+              setRouteRegion(e.target.value)
+              setVisibleRoutes(ROUTE_PAGE_SIZE)
+              setExpandedRouteId(null)
+            }}>
+              <option value="">Вся республика</option>
+              {routeRegions.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+            </select>
+          </label>}
           {routesLoading ? (
             <div className="routes-state" role="status">Загружаем маршруты…</div>
           ) : routesError ? (
@@ -699,9 +854,9 @@ function HomePage() {
             <div className="routes-state">Маршруты скоро появятся. Пока можно выбрать места в каталоге.</div>
           ) : (
             <div className="route-cards">
-              {routes.map((route) => {
+              {filteredRoutes.slice(0, visibleRoutes).map((route) => {
                 const expanded = expandedRouteId === route.id
-                const image = route.stops.length ? getAttractionImage(route.stops[0].attraction) : null
+                const image = route.stops.map(stop => getAttractionImage(stop.attraction)).find(Boolean)
                 return (
                   <article className={expanded ? 'route-card is-expanded' : 'route-card'} key={route.id}>
                     {image
@@ -710,7 +865,7 @@ function HomePage() {
                     <div className="route-card-content">
                       <div className="route-card-meta">
                         <span><Footprints size={14} /> {route.difficulty}</span>
-                        {route.duration_hours != null && <span><Clock3 size={14} /> {route.duration_hours} ч</span>}
+                        {route.duration_hours != null && <span><Clock3 size={14} /> ≈ {route.duration_hours.toLocaleString('ru-RU')} ч</span>}
                         <span><MapPin size={14} /> {route.stops.length} {stopNoun(route.stops.length)}</span>
                       </div>
                       <h3>{route.name}</h3>
@@ -721,6 +876,9 @@ function HomePage() {
                           {route.stops.map((stop) => (
                             <li key={stop.id}>
                               <a href={`/places/${encodeURIComponent(stop.attraction.slug)}`}>{stop.attraction.name}</a>
+                              {stop.attraction.latitude != null && stop.attraction.longitude != null && (
+                                <a className="stop-map-link" href={`/?lat=${stop.attraction.latitude}&lon=${stop.attraction.longitude}#district-map`} aria-label={`На карте · ${stop.attraction.name}`}><MapPin size={14} /> На карте</a>
+                              )}
                               {stop.notes && <p>{stop.notes}</p>}
                               {stop.travel_minutes_from_previous != null && <small>В пути: {stop.travel_minutes_from_previous} мин.</small>}
                             </li>
@@ -743,6 +901,14 @@ function HomePage() {
               })}
             </div>
           )}
+          {!routesLoading && !routesError && visibleRoutes < filteredRoutes.length && (
+            <div className="catalog-more">
+              <button className="button-primary" type="button"
+                onClick={() => setVisibleRoutes(count => count + ROUTE_PAGE_SIZE)}>
+                Показать ещё маршруты <ArrowDown size={17} />
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -759,12 +925,11 @@ function HomePage() {
               <em>Спросите у БашГида.</em>
             </h2>
             <p>
-              Умный помощник подберёт интересные места и поможет
-              составить маршрут с учётом ваших предпочтений.
+              Подберите места по интересам или узнайте, что есть рядом. Если локальная модель отключена, работает поиск по каталогу.
             </p>
           </div>
           <button className="button-primary" onClick={() => setAiOpen(true)}>
-            Спросить ИИ <ArrowUpRight size={18} />
+            Спросить БашГида <ArrowUpRight size={18} />
           </button>
         </div>
       </section>
@@ -777,7 +942,7 @@ function HomePage() {
             <small>ТЕРРИТОРИЯ ОТКРЫТИЙ</small>
           </span>
         </a>
-        <span>Путешествуй. Исследуй. Вдохновляйся.</span>
+        <a className="inline-link" href="/credits">Фотографии и лицензии ↗</a>
         <span>© 2026 Башкортостан</span>
       </footer>
 
@@ -788,32 +953,12 @@ function HomePage() {
               <X />
             </button>
             <div className="assistant-icon"><Sparkles size={25} /></div>
-            <span className="section-label">ПОДБОР ПО ИНТЕРЕСАМ</span>
             <h2 id="assistant-title">Привет! Я БашГид.</h2>
             <p>
               Расскажите, что вам интересно, и я найду подходящие места в каталоге Башкортостана.
             </p>
-            <div className="ai-suggestions">
-              <button className={assistantTheme === 'nature' ? 'is-selected' : ''} aria-pressed={assistantTheme === 'nature'} onClick={() => setAssistantTheme('nature')}>Природа и горы</button>
-              <button className={assistantTheme === 'water' ? 'is-selected' : ''} aria-pressed={assistantTheme === 'water'} onClick={() => setAssistantTheme('water')}>Вода и озёра</button>
-              <button className={assistantTheme === 'culture' ? 'is-selected' : ''} aria-pressed={assistantTheme === 'culture'} onClick={() => setAssistantTheme('culture')}>История и культура</button>
-            </div>
-            {assistantTheme && <div className="assistant-results" aria-live="polite">
-              {assistantMatches.length ? assistantMatches.map((place) => (
-                <a className="assistant-result" href={`/places/${place.slug}`} key={place.id} onClick={() => setAiOpen(false)}>
-                  <span><strong>{place.name}</strong><small>{place.region.name} · {place.category.name}</small></span>
-                  <ArrowUpRight size={16} />
-                </a>
-              )) : <p className="assistant-empty">Загружаем каталог или пока не нашли совпадений. Попробуйте другую тему.</p>}
-            </div>}
-            <button className="button-primary" onClick={() => {
-              setAiOpen(false)
-              if (assistantTheme) setSearch(assistantTheme === 'nature' ? 'гора' : assistantTheme === 'water' ? 'озеро' : 'история')
-              if (assistantTheme) setActiveCategoryId(null)
-              document.getElementById('places')?.scrollIntoView({ behavior: 'smooth' })
-            }}>
-              {assistantTheme ? 'Искать в каталоге' : 'Перейти к местам'} <ArrowRight size={17} />
-            </button>
+            <AssistantChat />
+            <a className="assistant-catalog-link" href="#places" onClick={() => setAiOpen(false)}>Перейти к каталогу</a>
           </div>
         </div>
       )}

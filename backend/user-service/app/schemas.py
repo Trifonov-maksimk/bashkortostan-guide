@@ -38,6 +38,11 @@ class UserRegister(BaseModel):
         return password
 
 
+class ProfileUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    display_name: str = Field(min_length=1, max_length=150)
+
+
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
