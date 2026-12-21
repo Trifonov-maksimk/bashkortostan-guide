@@ -107,6 +107,9 @@ services:
       DATABASE_URL: postgresql://${TOURISM_DB_USER}:${TOURISM_DB_PASSWORD}@tourism-db:5432/${TOURISM_DB_NAME}
       FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
       USER_SERVICE_URL: http://user-service:8000
+      PLACE_MEDIA_DIR: /data/places
+    volumes:
+      - tourism_photos:/data/places
     ports:
       - "127.0.0.1:8002:8000"
     depends_on:
@@ -141,6 +144,7 @@ services:
         condition: service_started
 
 volumes:
+  tourism_photos:
   user_db_data:
   tourism_db_data:
   ai_db_data:

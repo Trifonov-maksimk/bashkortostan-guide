@@ -1,9 +1,14 @@
+import io
 import os
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 import unittest
 
 os.environ.setdefault("DATABASE_URL", "sqlite://")
 
 from fastapi.testclient import TestClient
+from PIL import Image
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
@@ -14,6 +19,80 @@ from app.models import Attraction, Category, Region, TouristRoute, RouteStop
 
 
 class AdminAttractionEditTests(unittest.TestCase):
+    def test_local_photo_roundtrip(self):
+        with tempfile.TemporaryDirectory() as folder, patch("app.media.MEDIA_DIR", Path(folder)):
+            urls = []
+            for fmt in ("JPEG", "PNG", "WEBP"):
+                data = io.BytesIO()
+                photo = Image.new("RGB", (3072, 1536), ("green", "blue", "red")[len(urls)])
+                exif = Image.Exif()
+                exif[274] = 6
+                exif[270] = "private metadata"
+                photo.save(data, fmt, exif=exif)
+                files = {"content": data.getvalue(), "headers": {"content-type": f"image/{fmt.lower()}"}}
+                result = self.client.post("/admin/photos", **files)
+                self.assertEqual(result.status_code, 201, result.text)
+                url = result.json()["url"]
+                self.assertEqual(self.client.post("/admin/photos", **files).json()["url"], url)
+                urls.append(url)
+                response = self.client.get(url)
+                self.assertEqual(response.headers["content-type"], "image/webp")
+                with Image.open(io.BytesIO(response.content)) as saved:
+                    self.assertEqual(saved.size, (1024, 2048))
+                    self.assertEqual(saved.format, "WEBP")
+                    self.assertFalse(saved.getexif())
+            self.assertEqual(len(list(Path(folder).iterdir())), 3)
+            body = self.payload(slug="photo-demo", image_url=urls[0], photos=urls[1:])
+            created = self.client.post("/admin/attractions", json=body)
+            self.assertEqual(created.status_code, 201, created.text)
+            detail = self.client.get("/attractions/by-slug/photo-demo").json()
+            self.assertEqual(detail["image_url"], urls[0])
+            self.assertEqual(detail["photos"], urls[1:])
+            self.assertIsNone(detail["photo_credit"])
+
+    def test_photo_upload_rejects_bad_inputs_and_denies_non_admins(self):
+        with tempfile.TemporaryDirectory() as folder, patch("app.media.MEDIA_DIR", Path(folder)):
+            url = "/admin/photos"
+            headers = {"content-type": "image/jpeg"}
+            self.assertEqual(self.client.post(url, content=b"", headers=headers).status_code, 422)
+            self.assertEqual(self.client.post(url, content=b"bad", headers=headers).status_code, 422)
+            self.assertEqual(self.client.post(url, content=b"bad").status_code, 415)
+            other = headers | {"origin": "https://example.org"}
+            self.assertEqual(self.client.post(url, content=b"bad", headers=other).status_code, 403)
+            with patch("app.media.MAX_BYTES", 3):
+                self.assertEqual(self.client.post(url, content=b"abcd", headers=headers).status_code, 413)
+                chunks = iter([b"ab", b"cd"])
+                self.assertEqual(self.client.post(url, content=chunks, headers=headers).status_code, 413)
+            self.assertEqual(self.client.get("/media/places/other.webp").status_code, 404)
+            missing = "/media/places/" + "a" * 64 + ".webp"
+            self.assertEqual(self.client.get(missing).status_code, 404)
+            for changes in ({"image_url": missing}, {"photos": [missing]}):
+                response = self.client.post("/admin/attractions", json=self.payload(**changes))
+                self.assertEqual(response.status_code, 422)
+            app.dependency_overrides[get_authenticated_user] = lambda: {"id": 8, "is_admin": False}
+            self.assertEqual(self.client.post(url, content=b"bad", headers=headers).status_code, 403)
+            del app.dependency_overrides[get_authenticated_user]
+            self.assertEqual(self.client.post(url, content=b"bad", headers=headers).status_code, 401)
+            self.assertFalse(list(Path(folder).iterdir()))
+
+    def test_photo_content_and_resolution_are_checked_before_publication(self):
+        with tempfile.TemporaryDirectory() as folder, patch("app.media.MEDIA_DIR", Path(folder)):
+            url = "/admin/photos"
+            headers = {"content-type": "image/png"}
+            first = Image.new("RGB", (16, 12), "red")
+            buffer = io.BytesIO()
+            first.save(buffer, format="PNG")
+            mismatch = self.client.post(url, content=buffer.getvalue(), headers={"content-type": "image/jpeg"})
+            self.assertEqual(mismatch.status_code, 422)
+            with patch("app.media.MAX_PIXELS", 100):
+                oversized = self.client.post(url, content=buffer.getvalue(), headers=headers)
+                self.assertEqual(oversized.status_code, 413)
+            frames = io.BytesIO()
+            first.save(frames, format="PNG", save_all=True, append_images=[Image.new("RGB", first.size, "blue")])
+            animated = self.client.post(url, content=frames.getvalue(), headers=headers)
+            self.assertEqual(animated.status_code, 422)
+            self.assertFalse(list(Path(folder).iterdir()))
+
     def setUp(self):
         self.engine = create_engine(
             "sqlite://",

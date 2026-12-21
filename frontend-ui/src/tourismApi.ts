@@ -63,6 +63,7 @@ export type Attraction = {
 }
 
 export type PublicReview = {
+  photos?: string[]
   id: number
   content: string
   rating: number | null
@@ -158,6 +159,18 @@ async function sendJson<T>(path: string, method: 'POST' | 'PATCH', body: unknown
 
 export async function createAdminAttraction(payload: AttractionInput): Promise<Attraction> {
   return sendJson<Attraction>('/admin/attractions', 'POST', payload)
+}
+
+export async function uploadPlacePhoto(file: File): Promise<string> {
+  const response = await fetch(TOURISM_API + '/admin/photos', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': file.type },
+    body: file,
+  })
+  if (!response.ok) throw new Error(await errorMessage(response))
+  const { url } = await response.json() as { url: string }
+  return url
 }
 
 export async function updateAdminAttraction(id: number, payload: AttractionInput): Promise<Attraction> {
@@ -287,16 +300,22 @@ export async function changePassword(payload: {
   return response.json() as Promise<{ message: string }>
 }
 
-export async function submitComment(
-  attractionId: number,
-  content: string,
-  rating: number,
+export async function saveReview(
+  attractionId: number, previous: CommunitySubmission | null, content: string, rating: number,
+  photos: (File | string)[],
 ): Promise<CommunitySubmission> {
-  return sendJson<CommunitySubmission>('/submissions/comments', 'POST', {
-    attraction_id: attractionId,
-    content,
-    rating,
-  })
+  const path = '/submissions/comments' + (previous ? '/' + previous.id : '')
+  const method = previous ? 'PATCH' : 'POST'
+  const fields = previous ? { content, rating } : { attraction_id: attractionId, content, rating }
+  if (!photos.length && !previous?.photos?.length) return sendJson<CommunitySubmission>(path, method, fields)
+
+  const body = new FormData()
+  for (const [key, value] of Object.entries(fields)) body.append(key, String(value))
+  for (const photo of photos) body.append(typeof photo === 'string' ? 'keep' : 'files', photo)
+  const response = await fetch(TOURISM_API + path + '/with-photos', { method, credentials: 'include', body })
+  if (response.status === 401) throw new Error('Требуется войти в аккаунт')
+  if (!response.ok) throw new Error(await errorMessage(response))
+  return readJson<CommunitySubmission>(response)
 }
 
 export async function fetchAttractionReviews(attractionId: number, signal?: AbortSignal, offset = 0): Promise<AttractionReviewSummary> {
@@ -308,10 +327,6 @@ export async function fetchMyAttractionReview(attractionId: number): Promise<Com
   const response = await fetch(`${TOURISM_API}/submissions/comments/mine/${attractionId}`, { credentials: 'include' })
   if (response.status === 401) return null
   return readJson<CommunitySubmission | null>(response)
-}
-
-export async function updateMyReview(id: number, content: string, rating: number): Promise<CommunitySubmission> {
-  return sendJson<CommunitySubmission>(`/submissions/comments/${id}`, 'PATCH', { content, rating })
 }
 
 export async function deleteMyReview(id: number): Promise<void> {
@@ -400,7 +415,11 @@ export function getName(value: { name: string } | string | null | undefined): st
 }
 
 export function getAttractionImage(attraction: Pick<Attraction, 'image_url'>) {
-  return attraction.image_url || null
+  return attraction.image_url ? resolvePhotoUrl(attraction.image_url) : null
+}
+
+export function resolvePhotoUrl(url: string) {
+  return (url.startsWith('/media/places/') || url.startsWith('/media/reviews/')) ? TOURISM_API.replace(/\/$/, '') + url : url
 }
 
 export async function fetchAllPlaces(signal: AbortSignal) {

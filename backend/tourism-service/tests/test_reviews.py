@@ -1,5 +1,9 @@
+import io
 import os
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 os.environ.setdefault("DATABASE_URL", "sqlite://")
 
@@ -7,6 +11,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from app.database import Base, get_db
 from app.main import app, get_authenticated_user
@@ -45,6 +50,32 @@ class AttractionReviewTests(unittest.TestCase):
         app.dependency_overrides.clear()
         self.db.close()
         self.engine.dispose()
+
+    def test_photo_ownership_limits_and_removal(self):
+        path = "/submissions/comments/with-photos"
+        data = {"attraction_id": self.attraction.id, "content": "Снимок из поездки", "rating": 4}
+        buf = io.BytesIO()
+        Image.new("RGB", (20, 30), "green").save(buf, "PNG")
+        file = ("files", ("photo.png", buf.getvalue(), "image/png"))
+        with tempfile.TemporaryDirectory() as tmp, patch("app.media.MEDIA_DIR", Path(tmp)):
+            self.assertEqual(self.client.post(path, data=data, files=[file] * 5).status_code, 400)
+            created = self.client.post(path, data=data, files=[file, file])
+            self.assertEqual(created.status_code, 201)
+            url, = created.json()["photos"]
+            review_id = created.json()["id"]
+            self.assertEqual(self.client.get(url).status_code, 401)
+            with patch("app.main.get_authenticated_user", return_value={"id": 23, "is_admin": False}):
+                self.assertEqual(self.client.get(url).status_code, 404)
+            with patch("app.main.get_authenticated_user", return_value={"id": self.user_id, "is_admin": False}):
+                image = self.client.get(url)
+                self.assertEqual(image.headers["cache-control"], "private, no-store")
+                self.assertEqual(Image.open(io.BytesIO(image.content)).format, "WEBP")
+            self.assertEqual(self.client.get("/media/places/" + url.split("/")[-1]).status_code, 404)
+            edit = f"/submissions/comments/{review_id}/with-photos"
+            fields = {"content": "Новая фотография", "rating": 5}
+            self.assertEqual(self.client.patch(edit, data=fields | {"keep": url}).json()["photos"], [url])
+            self.assertEqual(self.client.patch(edit, data=fields).json()["photos"], [])
+            self.assertFalse(list(Path(tmp).rglob("*.webp")))
 
     def test_review_validation_and_remoderation(self):
         place = self.attraction.id

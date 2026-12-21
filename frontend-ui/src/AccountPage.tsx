@@ -1,3 +1,4 @@
+import { ReviewPhotos } from './PhotoEditor'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, CheckCircle2, Clock3, LogOut, MapPin, MessageCircle, ShieldCheck, Star, Trash2 } from 'lucide-react'
 import { deleteMyReview, fetchMySubmissions, type CommunitySubmission, USER_API } from './tourismApi'
@@ -154,6 +155,7 @@ function AccountPage() {
                     <h3>{item.name || item.attraction?.name || 'Комментарий к месту'}</h3>
                     {item.rating != null && <div className="account-review-rating"><Star size={14} fill="currentColor" /> Ваша оценка: {item.rating} из 5</div>}
                     <p>{item.content}</p>
+                    {item.kind === 'comment' && <ReviewPhotos photos={item.photos} />}
                     <div className="account-submission-bottom">
                       <time>{new Date(item.created_at).toLocaleDateString('ru-RU')}</time>
                       <span className={`submission-status status-${item.status}`}>

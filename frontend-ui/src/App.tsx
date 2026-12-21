@@ -36,6 +36,8 @@ import {
 } from './tourismApi'
 import { RegionMap } from './RegionMap'
 import './App.css'
+import { Lightning, WeatherBadge, WeatherLayer } from './WeatherScene'
+import { useWeather } from './weather'
 import './explore.css'
 import { ThemeToggle } from './ThemeToggle'
 import { AssistantChat } from './AssistantChat'
@@ -360,6 +362,7 @@ function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [aiOpen, setAiOpen] = useState(false)
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null)
+  const weather = useWeather(currentUser?.is_admin ? currentUser.id : undefined)
   const catalogQueryRef = useRef('')
   const [authNotice, setAuthNotice] = useState(() => {
     const authResult = new URLSearchParams(window.location.search).get('auth')
@@ -578,8 +581,9 @@ function HomePage() {
         </div>
       )}
 
-      <section className="hero">
+      <section className="hero" data-weather={weather.mode} data-winter={weather.winter || undefined}>
         <HeroAtmosphere />
+        {weather.mode === 'storm' && <Lightning />}
         <img
           className="hero-toratau"
           src="/toratau-hero.png"
@@ -587,6 +591,8 @@ function HomePage() {
           fetchPriority="high"
         />
 
+        <WeatherLayer mode={weather.mode} />
+        <WeatherBadge {...weather} />
         <div className="hero-content">
           <div className="eyebrow">
             <span className="eyebrow-line" />

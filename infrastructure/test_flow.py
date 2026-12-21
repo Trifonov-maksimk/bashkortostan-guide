@@ -1,9 +1,11 @@
 """Run exclusively in compose.test.yml with isolated Mailpit and disposable databases."""
+import io
 import re
 import secrets
 import time
 
 import httpx
+from PIL import Image
 
 USERS = "http://users:8000"
 PLACES = "http://places:8000"
@@ -91,16 +93,52 @@ def check():
     assert guest.patch(moderation, json={"status": "approved"}).status_code == 403
     saved = admin.patch(moderation, json={"status": "approved"}).raise_for_status().json()["attraction"]
     assert saved["photos"] == payload["photos"]
+    photo = io.BytesIO()
+    Image.new("RGB", (120, 80), "green").save(photo, format="PNG")
+    upload = {"content": photo.getvalue(), "headers": {"Content-Type": "image/png", "Origin": "http://localhost:5173"}}
+    assert guest.post(PLACES + "/admin/photos", **upload).status_code == 403
+    url = admin.post(PLACES + "/admin/photos", **upload).raise_for_status().json()["url"]
+    assert url.startswith("/media/places/")
+    image = httpx.get(PLACES + url).raise_for_status()
+    assert image.headers["content-type"] == "image/webp"
+    assert Image.open(io.BytesIO(image.content)).size == (120, 80)
+    fields = {key: saved[key] for key in ("name", "slug", "short_description", "region_id", "category_id")}
+    fields.update(image_url=url, photos=[*saved["photos"], url])
+    admin.patch(f"{PLACES}/admin/attractions/{saved['id']}", json=fields).raise_for_status()
+    published = guest.get(f"{PLACES}/attractions/{saved['id']}").raise_for_status().json()
+    assert published["image_url"] == url and published["photos"] == fields["photos"]
+    assert published["photo_credit"] is None
     reviews = f"{PLACES}/attractions/{saved['id']}/reviews"
     review = {"attraction_id": saved["id"], "content": "Отличное место", "rating": 5}
     comments = PLACES + "/submissions/comments"
-    entry = guest.post(comments, json=review).raise_for_status().json()
+    form = comments + "/with-photos"
+    files = {"files": ("trip.png", photo.getvalue(), "image/png")}
+    assert httpx.post(form, data=review, files=files).status_code == 401
+    assert guest.post(form, data=review, files=files, headers={"Origin": "https://example.org"}).status_code == 403
+    assert guest.post(form, data=review, files={"files": ("bad.png", b"wrong", "image/png")}).status_code == 422
+    entry = guest.post(form, data=review, files=files).raise_for_status().json()
+    image = PLACES + entry["photos"][0]
+    assert httpx.get(image).status_code == 401
+    assert guest.get(image).status_code == 200 and admin.get(image).status_code == 200
     assert guest.post(comments, json=review).status_code == 409
     assert guest.get(reviews).json()["total"] == 0
     admin.patch(f"{PLACES}/admin/submissions/{entry['id']}", json={"status": "approved"}).raise_for_status()
     assert guest.get(reviews).json()["average_rating"] == 5
+    assert httpx.get(reviews).json()["reviews"][0]["photos"] == entry["photos"]
+    assert httpx.get(image).headers["content-type"] == "image/webp"
+    edit = f"{comments}/{entry['id']}"
+    changes = {"content": "Отличный вид", "rating": 4}
+    assert guest.patch(edit, json=changes).raise_for_status().json()["photos"] == entry["photos"]
+    assert httpx.get(image).status_code == 401
+    assert guest.patch(edit + "/with-photos", data={**changes, "keep": url}).status_code == 422
+    assert guest.patch(edit + "/with-photos", data=changes).raise_for_status().json()["photos"] == []
+    assert guest.get(image).status_code == 404
+    guest.patch(edit + "/with-photos", data=changes, files=files).raise_for_status()
+    admin.patch(f"{PLACES}/admin/submissions/{entry['id']}", json={"status": "rejected"}).raise_for_status()
+    assert httpx.get(image).status_code == 401
     assert admin.delete(f"{comments}/{entry['id']}").status_code == 404
     guest.delete(f"{comments}/{entry['id']}").raise_for_status()
+    assert guest.get(image).status_code == 404
     assert guest.get(reviews).json()["total"] == 0
     admin.delete(f"{PLACES}/admin/attractions/{saved['id']}").raise_for_status()
     assert guest.get(f"{PLACES}/attractions/{saved['id']}").status_code == 404

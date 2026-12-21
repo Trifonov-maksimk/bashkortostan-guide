@@ -249,15 +249,12 @@ button {
 .hero-sun {
   position: absolute;
   z-index: 1;
-  top: 0;
-  left: 0;
+  top: 22%;
+  left: 75%;
   right: auto;
   width: clamp(100px, 14vw, 190px);
   aspect-ratio: 1;
-  offset-path: ellipse(15% 32% at 75% 54%);
-  offset-anchor: center;
-  offset-rotate: 0deg;
-  offset-distance: 75%;
+  translate: -50% -50%;
   display: block;
   padding: 0;
   border: 0;
@@ -265,7 +262,7 @@ button {
   background: radial-gradient(circle at 35% 32%, #fffce9 0, #fff3c9 17%, #f6dfa4 44%, #e8c98f 76%, #dfbd7f 100%);
   opacity: .84;
   box-shadow: 0 0 0 1px #fff8dc7a, 0 0 34px 8px rgb(245 220 161 / calc(.19 + var(--sun-proximity, 0) * .25)), 0 0 105px 30px rgb(245 220 161 / calc(.09 + var(--sun-proximity, 0) * .2));
-  transition: offset-distance 1.15s cubic-bezier(.2,.75,.2,1), scale .85s cubic-bezier(.2,.75,.2,1), filter .85s ease, box-shadow .85s ease, opacity .85s ease;
+  transform-origin: center;
   cursor: pointer;
   appearance: none;
   -webkit-tap-highlight-color: transparent;
@@ -402,7 +399,7 @@ button {
 .hero-sun:hover,
 .hero-sun:focus-visible,
 .hero-sun[aria-pressed="true"] {
-  scale: 1.065;
+  transform: scale(1.065);
   filter: brightness(1.08) saturate(1.04);
   opacity: .96;
   box-shadow: 0 0 0 1px #fff8dcad, 0 0 48px 12px rgb(245 220 161 / .58), 0 0 142px 42px rgb(245 220 161 / .34);
@@ -1980,6 +1977,63 @@ h1 em, h2 em {
 .admin-form input:focus, .admin-form select:focus, .admin-form textarea:focus { border-color: #9eae9d; box-shadow: 0 0 0 3px #8795781a; }
 .admin-form input::placeholder, .admin-form textarea::placeholder { color: #a6ada4; }
 .admin-form-wide { grid-column: 1 / -1; }
+.photo-editor {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid #899c8059;
+  border-radius: 12px;
+  color: #364f3b;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.photo-editor-top { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; align-items: baseline; }
+.photo-editor-top strong { font-size: 15px; }
+.photo-editor span { font-size: 11px; line-height: 1.5; opacity: .82; }
+.photo-editor-grid { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 2fr); gap: 20px; }
+.photo-editor-grid > div { display: grid; align-content: start; gap: 10px; min-width: 0; }
+.photo-pick {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px;
+  background: #82997612;
+  border: 1px dashed #829976;
+  border-radius: 9px;
+  font: inherit;
+  color: inherit;
+  font-weight: 600;
+}
+.photo-pick:hover:not(:disabled) { background: #82997626; }
+.photo-pick:disabled { opacity: .5; }
+.photo-editor summary { cursor: pointer; font-weight: 600; }
+.photo-editor details label { margin-top: 12px; }
+.photo-previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+.photo-preview { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 9px; background: #82997626; }
+.photo-previews .photo-preview { aspect-ratio: 4 / 3; }
+.photo-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-preview button {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: white;
+  background: #14251edb;
+  border: 1px solid #ffffff80;
+  border-radius: 50%;
+}
+.photo-preview button:focus-visible { outline: 2px solid white; }
+html[data-theme='dark'] .photo-editor { color: #d7e4d9; }
+@media (max-width: 660px) {
+  .photo-editor-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .admin-form-actions { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 3px; }
 .admin-success { display: inline-flex; align-items: center; gap: 7px; color: #3d704e; font-size: 12px; }
 .admin-error { color: #a54536; font-size: 12px; }
@@ -2716,7 +2770,7 @@ body,
 .hero-hill { transition: background var(--hero-landscape-transition-duration) ease, filter var(--hero-landscape-transition-duration) ease; }
 .hero-toratau { transition: filter var(--hero-landscape-transition-duration) ease; }
 .hero::after { transition: background var(--hero-landscape-transition-duration) ease; }
-.hero-sun { transition: background 1s ease, top .85s cubic-bezier(.2,.75,.2,1), left .85s cubic-bezier(.2,.75,.2,1), right .85s cubic-bezier(.2,.75,.2,1), scale .85s cubic-bezier(.2,.75,.2,1), filter .85s ease, box-shadow .85s ease, opacity .85s ease; }
+.hero-sun { transition: background 1s ease, top .85s cubic-bezier(.2,.75,.2,1), left .85s cubic-bezier(.2,.75,.2,1), right .85s cubic-bezier(.2,.75,.2,1), transform .85s cubic-bezier(.2,.75,.2,1), filter .85s ease, box-shadow .85s ease, opacity .85s ease; }
 .hero-moon { transition: opacity var(--hero-moon-transition-duration) ease, scale var(--hero-moon-transition-duration) cubic-bezier(.2,.75,.2,1); }
 .hero-firefly { transition: opacity var(--firefly-theme-transition-duration) ease, visibility 0s linear var(--firefly-theme-transition-duration), translate var(--firefly-return-transition-duration) cubic-bezier(.2,.75,.2,1), filter .3s ease; }
 html[data-theme='dark'] .hero-firefly { transition-delay: 0s; }
@@ -2756,9 +2810,9 @@ html[data-theme='dark'] .hero-firefly { transition-delay: 0s; }
   .place-page-nav a { font-size: 9px; }
 }
 
-/* The sun and moon share a curved orbit behind Toratau. */
-html[data-time='day'] .hero-sun { offset-distance: 75%; }
-html[data-time='night'] .hero-sun { offset-distance: 65%; }
+@media (width > 700px) {
+  html[data-time='night'] .hero-sun { left: 65.6%; top: 29%; }
+}
 .hero-toratau { pointer-events: none; }
 
 @media (max-width: 700px) {

@@ -34,6 +34,7 @@ dist/
 .vscode/
 
 # Local databases and logs
+backend/tourism-service/uploads/
 *.db
 *.sqlite
 *.sqlite3

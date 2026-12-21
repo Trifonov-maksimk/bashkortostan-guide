@@ -23,6 +23,9 @@ import {
   USER_API,
 } from './tourismApi'
 import { ThemeToggle } from './ThemeToggle'
+import { PhotoEditor, ReviewPhotos } from './PhotoEditor'
+import { WeatherControls } from './WeatherScene'
+import { emptyPhotos, savePhotos } from './photoDraft'
 
 const CoordinatePickerMap = lazy(() => import('./CoordinatePickerMap').then((module) => ({ default: module.CoordinatePickerMap })))
 
@@ -45,7 +48,8 @@ const emptyForm = {
   address: '',
   latitude: '',
   longitude: '',
-  image_url: '', photos: '', facts: '',
+  ...emptyPhotos,
+  facts: '',
   opening_hours: '',
   ticket_price: '',
   duration_minutes: '',
@@ -86,6 +90,7 @@ function AdminPage() {
   const [catalogSearch, setCatalogSearch] = useState(initialQuery.get('place') ?? '')
   const [catalogMessage, setCatalogMessage] = useState('')
   const [formBusy, setFormBusy] = useState(false)
+  const [uploadStatus, setUploadStatus] = useState('')
   const [formMessage, setFormMessage] = useState('')
   const [formError, setFormError] = useState('')
   const [moderatingId, setModeratingId] = useState<number | null>(null)
@@ -206,6 +211,7 @@ function AdminPage() {
 
   const submitAttraction = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (formBusy) return
     setFormBusy(true)
     setFormError('')
     setFormMessage('')
@@ -222,8 +228,7 @@ function AdminPage() {
         address: form.address.trim() || null,
         latitude: numeric(form.latitude),
         longitude: numeric(form.longitude),
-        image_url: form.image_url.trim() || null,
-        photos: form.photos.split('\n').map(value => value.trim()).filter(Boolean),
+        ...await savePhotos(form, setUploadStatus),
         facts: form.facts.split('\n').map(value => value.trim()).filter(Boolean),
         opening_hours: form.opening_hours.trim() || null,
         ticket_price: form.ticket_price.trim() || null,
@@ -254,6 +259,7 @@ function AdminPage() {
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'Не удалось добавить место.')
     } finally {
+      setUploadStatus('')
       setFormBusy(false)
     }
   }
@@ -270,6 +276,7 @@ function AdminPage() {
       address: attraction.address ?? '',
       latitude: attraction.latitude == null ? '' : String(attraction.latitude),
       longitude: attraction.longitude == null ? '' : String(attraction.longitude),
+      ...emptyPhotos,
       image_url: attraction.image_url ?? '',
       photos: attraction.photos?.join('\n') ?? '',
       facts: attraction.facts?.join('\n') ?? '',
@@ -419,7 +426,8 @@ function AdminPage() {
           </div>
         ) : (
           <>
-            <div className="admin-tabs" role="tablist" aria-label="Разделы панели администратора">
+            <WeatherControls adminId={user.id} />
+            <div className="admin-tabs" role="tablist" aria-label="Разделы панели администратора" inert={formBusy}>
               <button className={tab === 'create' ? 'active' : ''} onClick={() => { setEditingAttractionId(null); setForm(emptyForm); setFormMessage(''); setFormError(''); setTab('create') }} role="tab" aria-selected={tab === 'create'}><Plus size={16} /> Новое место</button>
               <button className={tab === 'catalog' ? 'active' : ''} onClick={openCatalog} role="tab" aria-selected={tab === 'catalog'}>Каталог мест</button>
               <button className={tab === 'comments' ? 'active' : ''} onClick={() => openQueue('comments')} role="tab" aria-selected={tab === 'comments'}>Комментарии <span>очередь</span></button>
@@ -434,7 +442,8 @@ function AdminPage() {
                   <div><span>{editingAttractionId == null ? 'КАТАЛОГ' : 'РЕДАКТОР КАРТОЧКИ'}</span><h2>{editingAttractionId == null ? 'Добавить туристическое место' : 'Редактировать место'}</h2></div>
                   <p>{editingAttractionId == null ? 'Новое место сразу появится на сайте и интерактивной карте.' : 'Обновите данные карточки. Изменения появятся на сайте и карте после сохранения.'}</p>
                 </div>
-                <form className="admin-form" onSubmit={submitAttraction}>
+                {formBusy && <div role="status" className="admin-notice">{uploadStatus || 'Сохраняем карточку…'}</div>}
+                <form className="admin-form" onSubmit={submitAttraction} inert={formBusy}>
                   <label>Название места<input required minLength={2} maxLength={200} value={form.name} onChange={(event) => updateForm('name', event.target.value)} placeholder="Например, Шихан Торатау" /></label>
                   <label>Адрес страницы <small>необязательно, создадим из названия</small><input maxLength={220} value={form.slug} onChange={(event) => updateForm('slug', event.target.value)} placeholder="toratau" /></label>
                   <label className="admin-form-wide">Краткое описание<input required minLength={5} maxLength={500} value={form.short_description} onChange={(event) => updateForm('short_description', event.target.value)} placeholder="Короткий текст для карточки в каталоге" /></label>
@@ -459,9 +468,12 @@ function AdminPage() {
                   <label>Широта<input type="number" min="-90" max="90" step="any" value={form.latitude} onChange={(event) => updateForm('latitude', event.target.value)} placeholder="53.5500" /></label>
                   <label>Долгота<input type="number" min="-180" max="180" step="any" value={form.longitude} onChange={(event) => updateForm('longitude', event.target.value)} placeholder="56.0800" /></label>
                   <label className="admin-form-wide">Адрес<input maxLength={300} value={form.address} onChange={(event) => updateForm('address', event.target.value)} placeholder="Адрес или ориентир" /></label>
-                  <label className="admin-form-wide">Галерея · до 8 HTTPS-ссылок по одной в строке<textarea value={form.photos} onChange={e => updateForm('photos', e.target.value)} /></label>
+                  <PhotoEditor key={editingAttractionId ?? 'new'} draft={form} change={patch => {
+                    setForm(current => ({ ...current, ...patch }))
+                    setFormError('')
+                    setFormMessage('')
+                  }} />
                   <label className="admin-form-wide">Интересные факты · до 10 строк по 500 символов<textarea value={form.facts} onChange={e => updateForm('facts', e.target.value)} /></label>
-                  <label className="admin-form-wide">Фотография · URL или путь каталога<input type="text" maxLength={500} value={form.image_url} onChange={(event) => updateForm('image_url', event.target.value)} placeholder="https://…" /></label>
                   <label>Режим работы<input maxLength={200} value={form.opening_hours} onChange={(event) => updateForm('opening_hours', event.target.value)} placeholder="Круглосуточно" /></label>
                   <label>Стоимость билета<input maxLength={100} value={form.ticket_price} onChange={(event) => updateForm('ticket_price', event.target.value)} placeholder="Бесплатно" /></label>
                   <label>Время на посещение, минут<input type="number" min="1" value={form.duration_minutes} onChange={(event) => updateForm('duration_minutes', event.target.value)} placeholder="180" /></label>
@@ -476,7 +488,7 @@ function AdminPage() {
                     <div aria-live="polite">{formMessage && <span className="admin-success"><Check size={16} />{formMessage}</span>}{formError && <span className="admin-error">{formError}</span>}</div>
                     <div className="admin-form-action-buttons">
                       {editingAttractionId != null && <button className="admin-cancel-edit" type="button" onClick={() => { setEditingAttractionId(null); setForm(emptyForm); setFormMessage(''); setFormError(''); setTab('catalog') }}>Отмена</button>}
-                      <button className="admin-submit" type="submit" disabled={formBusy || !categories.length || !regions.length}>{formBusy ? 'Сохраняем…' : editingAttractionId == null ? 'Добавить место' : 'Сохранить изменения'}<ArrowLeft className="admin-submit-arrow" size={16} /></button>
+                      <button className="admin-submit" type="submit" disabled={formBusy || !categories.length || !regions.length}>{formBusy ? uploadStatus || 'Сохраняем…' : editingAttractionId == null ? 'Добавить место' : 'Сохранить изменения'}<ArrowLeft className="admin-submit-arrow" size={16} /></button>
                     </div>
                   </div>
                 </form>
@@ -525,7 +537,7 @@ function AdminPage() {
                         <div className="admin-user-profile-heading"><div><span>ПРОФИЛЬ УЧАСТНИКА</span><strong>{selectedProfile.display_name || selectedProfile.username}</strong></div><span>Регистрация: {new Date(selectedProfile.created_at).toLocaleDateString('ru-RU')}</span></div>
                         <dl className="admin-user-profile-facts"><div><dt>Логин</dt><dd>{selectedProfile.username}</dd></div><div><dt>Email</dt><dd>{selectedProfile.email || 'Не указан'}</dd></div><div><dt>Почта</dt><dd>{selectedProfile.email_verified ? 'Подтверждена' : 'Не подтверждена'}</dd></div><div><dt>Роль</dt><dd>{selectedProfile.is_admin ? 'Администратор' : 'Участник'}</dd></div></dl>
                         <div className="admin-user-comments-heading"><strong>Комментарии участника</strong><span>{selectedComments.length}</span></div>
-                        {selectedComments.length ? <div className="admin-user-comments">{selectedComments.map((comment) => <article className="admin-user-comment" key={comment.id}><div><strong>{comment.attraction?.name || `Место #${comment.attraction_id ?? '—'}`}</strong><span>{new Date(comment.created_at).toLocaleDateString('ru-RU')} · {comment.status === 'approved' ? 'Опубликован' : comment.status === 'rejected' ? 'Отклонён' : 'На проверке'}</span></div>{comment.rating != null && <small className="admin-review-rating">Оценка: {comment.rating} из 5</small>}<p>{comment.content}</p>{comment.admin_note && <small>Комментарий модератора: {comment.admin_note}</small>}</article>)}</div> : <p className="admin-user-no-comments">Участник пока не оставлял комментариев.</p>}
+                        {selectedComments.length ? <div className="admin-user-comments">{selectedComments.map((comment) => <article className="admin-user-comment" key={comment.id}><div><strong>{comment.attraction?.name || `Место #${comment.attraction_id ?? '—'}`}</strong><span>{new Date(comment.created_at).toLocaleDateString('ru-RU')} · {comment.status === 'approved' ? 'Опубликован' : comment.status === 'rejected' ? 'Отклонён' : 'На проверке'}</span></div>{comment.rating != null && <small className="admin-review-rating">Оценка: {comment.rating} из 5</small>}<p>{comment.content}</p><ReviewPhotos photos={comment.photos} />{comment.admin_note && <small>Комментарий модератора: {comment.admin_note}</small>}</article>)}</div> : <p className="admin-user-no-comments">Участник пока не оставлял комментариев.</p>}
                       </>}
                     </div>}
                   </article>)}
@@ -562,7 +574,7 @@ function AdminPage() {
                         {submission.rating != null && <span className="submission-review-rating">Оценка: {submission.rating} из 5</span>}
                         <strong>{{pending: 'На проверке', approved: 'Опубликовано', rejected: 'Отклонено'}[submission.status]}</strong>
                         {submission.extra_info && <p>{submission.extra_info}</p>}
-                        {submission.photos?.map((photo, i) => <a className="inline-link" key={i} href={photo} target="_blank" rel="noreferrer">Фото {i + 1} ↗</a>)}
+                        {submission.kind === 'comment' ? <ReviewPhotos photos={submission.photos} /> : submission.photos?.map((photo, i) => <a className="inline-link" key={i} href={photo} target="_blank" rel="noreferrer">Фото {i + 1} ↗</a>)}
                         {submission.admin_note && <p>{submission.admin_note}</p>}
                         <p className="submission-content">{submission.content}</p>
                         {submission.latitude != null && submission.longitude != null && <a className="submission-coordinates" href={`/?lat=${submission.latitude}&lon=${submission.longitude}#district-map`}><MapPin size={15} />{submission.latitude.toFixed(4)}, {submission.longitude.toFixed(4)}</a>}

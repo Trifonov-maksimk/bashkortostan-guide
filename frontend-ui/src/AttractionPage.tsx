@@ -1,7 +1,10 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
+import { ReviewPhotoPicker, ReviewPhotos } from './PhotoEditor'
 import {
   ArrowLeft,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Clock3,
   Compass,
   MapPin,
@@ -16,8 +19,8 @@ import {
   fetchAttractionReviews,
   fetchMyAttractionReview,
   getAttractionImage,
-  submitComment,
-  updateMyReview,
+  resolvePhotoUrl,
+  saveReview,
   type Attraction,
   type AttractionReviewSummary,
   type CommunitySubmission,
@@ -41,6 +44,8 @@ export function AttractionPage({ slug }: { slug: string }) {
   const [error, setError] = useState<'not-found' | 'request-failed' | null>(null)
   const [similar, setSimilar] = useState<Attraction[]>([])
   const [selectedImage, setSelectedImage] = useState('')
+  const touchStart = useRef<{ x: number, y: number } | null>(null)
+  const [photos, setPhotos] = useState<(File | string)[]>([])
   const [moreBusy, setMoreBusy] = useState(false)
   const [moreError, setMoreError] = useState(false)
   const [comment, setComment] = useState('')
@@ -117,6 +122,7 @@ export function AttractionPage({ slug }: { slug: string }) {
       .then((review) => {
         if (!active || !review) return
         setMyReview(review)
+        setPhotos(review.photos ?? [])
         setComment(review.content)
         setRating(review.rating ?? 5)
       })
@@ -167,8 +173,12 @@ export function AttractionPage({ slug }: { slug: string }) {
     )
   }
 
-  const image = selectedImage || getAttractionImage(attraction)
-  const gallery = [...new Set([getAttractionImage(attraction), ...(attraction.photos ?? [])].filter((url): url is string => Boolean(url)))]
+  const gallery = [...new Set([getAttractionImage(attraction), ...(attraction.photos ?? []).map(resolvePhotoUrl)].filter((url): url is string => Boolean(url)))]
+  const index = Math.max(0, gallery.indexOf(selectedImage))
+  const image = gallery[index]
+  const move = (step: number) => {
+    if (gallery.length > 1) setSelectedImage(gallery[(index + step + gallery.length) % gallery.length])
+  }
   const loadReviews = async () => {
     if (!reviewSummary) return
     setMoreBusy(true)
@@ -190,6 +200,7 @@ export function AttractionPage({ slug }: { slug: string }) {
     try {
       await deleteMyReview(myReview.id)
       setMyReview(null)
+      setPhotos([])
       setComment('')
       setRating(5)
       setCommentMessage('Отзыв удалён.')
@@ -205,10 +216,9 @@ export function AttractionPage({ slug }: { slug: string }) {
     setCommentMessage('')
     setCommentError('')
     try {
-      const savedReview = myReview
-        ? await updateMyReview(myReview.id, comment.trim(), rating)
-        : await submitComment(attraction.id, comment.trim(), rating)
+      const savedReview = await saveReview(attraction.id, myReview, comment.trim(), rating, photos)
       setMyReview(savedReview)
+      setPhotos(savedReview.photos ?? [])
       setComment(savedReview.content)
       setRating(savedReview.rating ?? 5)
       setCommentMessage(myReview ? 'Изменения отправлены на повторную проверку.' : 'Спасибо! Отзыв отправлен на проверку.')
@@ -244,14 +254,34 @@ export function AttractionPage({ slug }: { slug: string }) {
         <span>{attraction.name}</span>
       </nav>
 
-      <section className="place-detail-hero">
-        <div className="place-detail-image">
+      <section className="place-detail-hero" onKeyDown={event => {
+        if (gallery.length > 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+          event.preventDefault()
+          move(event.key === 'ArrowLeft' ? -1 : 1)
+        }
+      }}>
+        <div className="place-detail-image" role="group" aria-label="Фотографии места"
+          onTouchStart={({ touches }) => {
+            touchStart.current = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null
+          }}
+          onTouchEnd={({ changedTouches }) => {
+            if (!touchStart.current) return
+            const dx = changedTouches[0].clientX - touchStart.current.x
+            const dy = changedTouches[0].clientY - touchStart.current.y
+            touchStart.current = null
+            if (Math.abs(dx) > Math.max(45, Math.abs(dy))) move(dx < 0 ? 1 : -1)
+          }}>
           {image
             ? <img src={image} referrerPolicy="no-referrer" alt={attraction.name} fetchPriority="high" />
             : <div className="place-detail-image-placeholder">
                 <Mountain size={54} />
                 <span>Фотография скоро появится</span>
               </div>}
+          {gallery.length > 1 && <>
+            <button className="gallery-arrow prev" aria-label="Предыдущее фото" onClick={() => move(-1)}><ChevronLeft /></button>
+            <button className="gallery-arrow next" aria-label="Следующее фото" onClick={() => move(1)}><ChevronRight /></button>
+            <span className="gallery-count" aria-live="polite">{index + 1} / {gallery.length}</span>
+          </>}
           <span className="place-detail-image-caption">
             <MapPin size={15} /> {attraction.region.name}
           </span>
@@ -380,6 +410,7 @@ export function AttractionPage({ slug }: { slug: string }) {
                 </div>
                 {review.rating != null && <div className="place-review-stars" aria-label={`Оценка ${review.rating} из 5`}>{Array.from({ length: 5 }, (_, index) => <Star key={index} size={14} fill={index < (review.rating ?? 0) ? 'currentColor' : 'none'} />)}</div>}
                 <p>{review.content}</p>
+                <ReviewPhotos photos={review.photos} />
               </article>
             ))}
           </div>
@@ -416,6 +447,7 @@ export function AttractionPage({ slug }: { slug: string }) {
             onChange={(event) => setComment(event.target.value)}
             placeholder="Поделитесь полезным советом или впечатлением…"
           />
+          <ReviewPhotoPicker photos={photos} change={setPhotos} busy={commentBusy} />
           <div className="community-form-footer">
             <div aria-live="polite">
               {commentMessage && <span className="community-success">{commentMessage}</span>}

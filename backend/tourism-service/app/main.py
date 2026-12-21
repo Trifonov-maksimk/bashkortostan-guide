@@ -11,8 +11,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import case, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
+from starlette.concurrency import run_in_threadpool
 
 from app.database import get_db
+from app import media, review_photos, weather
 from app.models import Attraction, Category, CommunitySubmission, RouteStop, Region, TouristRoute
 from app.schemas import (
     LEGACY_PHOTOS,
@@ -39,6 +41,8 @@ app = FastAPI(
     ),
     version="1.0.0",
 )
+
+app.include_router(weather.router)
 
 FRONTEND_ORIGINS = [
     origin.strip()
@@ -106,6 +110,27 @@ async def require_admin(user: dict = Depends(get_authenticated_user)) -> dict:
             detail="Доступ только для администратора",
         )
     return user
+
+
+@app.post("/admin/photos", status_code=201, tags=["Администрирование"], openapi_extra={
+    "requestBody": {"required": True, "content": {
+        mime: {"schema": {"type": "string", "format": "binary"}} for mime in media.FORMATS
+    }},
+})
+async def upload_photo(request: Request, admin: dict = Depends(require_admin)):
+    check_origin(request)
+    content, image_format = await media.read_photo(request)
+    url = await run_in_threadpool(media.store_photo, content, image_format)
+    return {"url": url}
+
+
+def check_origin(request: Request):
+    origin = request.headers.get("origin")
+    if origin and origin not in FRONTEND_ORIGINS:
+        raise HTTPException(403, "Недопустимый источник запроса")
+
+
+app.add_api_route(media.PREFIX + "{filename}", media.serve_photo, methods=["GET", "HEAD"], tags=["Фотографии"])
 
 
 def make_slug(value: str) -> str:
@@ -362,6 +387,7 @@ def get_attraction_reviews(
         reviews=[
             PublicReviewResponse(
                 id=review.id,
+                photos=review.photos or [],
                 content=review.content,
                 rating=review.rating,
                 created_at=review.created_at,
@@ -497,6 +523,22 @@ def submit_comment(
     db: Session = Depends(get_db),
     user: dict = Depends(get_authenticated_user),
 ):
+    return create_review(payload, db, user)
+
+
+@app.post("/submissions/comments/with-photos", response_model=SubmissionResponse, status_code=201)
+async def submit_comment_with_photos(
+    request: Request, db: Session = Depends(get_db), user: dict = Depends(get_authenticated_user),
+):
+    check_origin(request)
+    async with review_photos.read_form(request, CommentSubmissionCreate) as (payload, attachments):
+        return await run_in_threadpool(create_review, payload, db, user, attachments)
+
+
+def create_review(
+    payload: CommentSubmissionCreate, db: Session, user: dict,
+    attachments: review_photos.Attachments | None = None,
+):
     attraction = db.scalar(
         select(Attraction).where(
             Attraction.id == payload.attraction_id,
@@ -525,6 +567,9 @@ def submit_comment(
     )
     db.add(submission)
     try:
+        if attachments:
+            db.flush()
+            attachments.save(submission)
         db.commit()
     except IntegrityError as exc:
         db.rollback()
@@ -565,8 +610,24 @@ def update_my_review(
     db: Session = Depends(get_db),
     user: dict = Depends(get_authenticated_user),
 ):
+    return edit_review(submission_id, payload, db, user)
+
+
+@app.patch("/submissions/comments/{submission_id}/with-photos", response_model=SubmissionResponse)
+async def update_comment_with_photos(
+    submission_id: int, request: Request, db: Session = Depends(get_db), user: dict = Depends(get_authenticated_user),
+):
+    check_origin(request)
+    async with review_photos.read_form(request, CommentSubmissionUpdate) as (payload, attachments):
+        return await run_in_threadpool(edit_review, submission_id, payload, db, user, attachments)
+
+
+def edit_review(
+    submission_id: int, payload: CommentSubmissionUpdate, db: Session, user: dict,
+    attachments: review_photos.Attachments | None = None,
+):
     submission = db.scalar(
-        select(CommunitySubmission).where(
+        select(CommunitySubmission).with_for_update().where(
             CommunitySubmission.id == submission_id,
             CommunitySubmission.kind == "comment",
             CommunitySubmission.user_id == user["id"],
@@ -575,6 +636,10 @@ def update_my_review(
     if submission is None:
         raise HTTPException(status_code=404, detail="Отзыв не найден")
 
+    previous = set(submission.photos or [])
+    if attachments:
+        attachments.save(submission)
+    removed = previous.difference(submission.photos or [])
     submission.content = payload.content.strip()
     submission.rating = payload.rating
     submission.status = "pending"
@@ -582,6 +647,7 @@ def update_my_review(
     submission.moderated_by_user_id = None
     submission.moderated_at = None
     db.commit()
+    review_photos.remove_unused(submission_id, removed)
     db.refresh(submission)
     return submission
 
@@ -597,7 +663,7 @@ def delete_my_review(
     user: dict = Depends(get_authenticated_user),
 ):
     submission = db.scalar(
-        select(CommunitySubmission).where(
+        select(CommunitySubmission).with_for_update().where(
             CommunitySubmission.id == submission_id,
             CommunitySubmission.kind == "comment",
             CommunitySubmission.user_id == user["id"],
@@ -605,9 +671,21 @@ def delete_my_review(
     )
     if submission is None:
         raise HTTPException(status_code=404, detail="Отзыв не найден")
+    removed = set(submission.photos or [])
     db.delete(submission)
     db.commit()
+    review_photos.remove_unused(submission_id, removed)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.get("/media/reviews/{submission_id}/{filename}", tags=["Фотографии"])
+async def review_image(submission_id: int, filename: str, request: Request, db: Session = Depends(get_db)):
+    review = await run_in_threadpool(db.get, CommunitySubmission, submission_id)
+    if review and review.status != "approved":
+        user = await get_authenticated_user(request)
+        if review.user_id != user["id"] and not user["is_admin"]:
+            raise HTTPException(404, "Фотография не найдена")
+    return review_photos.serve(review, filename)
 
 
 @app.post(

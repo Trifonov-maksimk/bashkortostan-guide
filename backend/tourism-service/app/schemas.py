@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, HttpUrl, TypeAdapter, field_validator, model_validator
 
+from app.media import is_upload
+
 
 http_url = TypeAdapter(HttpUrl)
 
@@ -141,14 +143,23 @@ class RouteResponse(BaseModel):
     stops: list[RouteStopResponse] = Field(default_factory=list)
 
 
+def admin_photo(value: str) -> str:
+    return value if is_upload(value) else photo_url(value)
+
+
+AdminPhoto = Annotated[str, Field(max_length=500), AfterValidator(admin_photo)]
+
+
 class AttractionCreate(WriteModel):
-    photos: list[Photo] | None = Field(None, max_length=8)
+    photos: list[AdminPhoto] | None = Field(None, max_length=8)
     facts: list[Fact] | None = Field(None, max_length=10)
 
     @field_validator("image_url", "website_url")
     @classmethod
     def check_link(cls, value, info):
-        if value and not (info.field_name == "image_url" and (value in PHOTO_BY_URL or value in LEGACY_PHOTOS.values())):
+        if value and not (info.field_name == "image_url" and (
+            value in PHOTO_BY_URL or value in LEGACY_PHOTOS.values() or is_upload(value)
+        )):
             http_url.validate_python(value)
         return value
 
@@ -229,6 +240,7 @@ class SubmissionResponse(BaseModel):
 
 class PublicReviewResponse(BaseModel):
     id: int
+    photos: list[str] = Field(default_factory=list)
     content: str
     rating: int | None = None
     created_at: datetime
