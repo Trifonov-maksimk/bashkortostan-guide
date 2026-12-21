@@ -281,7 +281,7 @@ function CreditsPage() {
   useEffect(() => {
     const controller = new AbortController()
     fetchAllPlaces(controller.signal)
-      .then(places => setItems(places.filter(p => p.photo_credit)))
+      .then(setItems)
       .catch(() => { if (!controller.signal.aborted) setFailed(true) })
     return () => controller.abort()
   }, [])
@@ -290,13 +290,14 @@ function CreditsPage() {
     <h1>Фотографии каталога</h1>
     <p>Авторы и лицензии снимков с Wikimedia Commons. Ссылки ведут на страницы оригиналов. В карточках использованы уменьшенные копии.</p>
     {failed ? <p role="alert">Не удалось загрузить список.</p> : !items ? <p>Загружаем список…</p>
-      : items.map(({ id, name, photo_credit: credit }) => credit && <article key={id} className="credit-row">
+      : items.flatMap(({ id, name, photo_credit, gallery_credits }) =>
+        [photo_credit, ...(gallery_credits ?? [])].map(credit => credit && <article key={id + credit.url} className="credit-row">
         <img loading="lazy" src={credit.url} alt="" width={90} height={64} />
         <div><a href={credit.source} target="_blank" rel="noreferrer">{name} ↗</a>
           {credit.caption && <small className="source-line">{credit.caption}</small>}
           <small className="source-line">{credit.author} · <a href={credit.license_url} target="_blank" rel="noreferrer">{credit.license}</a></small>
         </div>
-      </article>)}
+      </article>))}
   </main>
 }
 

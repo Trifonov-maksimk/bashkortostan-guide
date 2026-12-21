@@ -37,7 +37,7 @@ def extend_birsk(db, plan, cathedral):
     return True
 
 
-def load(db):
+def load(db, *, extend_gallery=None):
     result = Counter()
     regions = {r.name: r for r in db.scalars(select(Region))}
     categories = {c.slug: c for c in db.scalars(select(Category))}
@@ -74,6 +74,20 @@ def load(db):
         if "photo" in entry and not place.image_url and not place.photos:
             place.image_url = entry["photo"]["url"]
             result["covers"] += 1
+        # A list, even an empty one, may be a deliberate edit in the admin panel.
+        if entry.get("gallery") and place.image_url == entry["photo"]["url"]:
+            if place.photos is None or slug == extend_gallery:
+                urls = list(place.photos or [])
+                for photo in entry["gallery"]:
+                    if len(urls) >= 8:
+                        break
+                    if photo["url"] not in urls and photo["url"] != place.image_url:
+                        urls.append(photo["url"])
+                added = len(urls) - len(place.photos or [])
+                if added:
+                    place.photos = urls
+                    result["galleries"] += 1
+                    result["gallery_photos"] += added
         # Update only fields that still exactly match the original document.
         if "text_correction" in entry:
             original = DOCUMENT[place.name]
@@ -119,9 +133,10 @@ def load(db):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--extend-gallery", metavar="SLUG", help="Append to this existing gallery, preserving its photos")
     args = parser.parse_args()
     with SessionLocal() as session:
-        counts = load(session)
+        counts = load(session, extend_gallery=args.extend_gallery)
         if args.apply:
             session.commit()
         print("Applied" if args.apply else "Preview", counts)

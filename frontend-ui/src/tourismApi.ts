@@ -22,6 +22,15 @@ export type Region = {
   description?: string | null
 }
 
+export type PhotoCredit = {
+  caption?: string | null
+  url: string
+  author: string
+  license: string
+  source: string
+  license_url: string
+}
+
 export type Attraction = {
   id: number
   name: string
@@ -40,14 +49,8 @@ export type Attraction = {
   coordinate_source?: string | null
   coordinate_note?: string | null
   location_source?: string | null
-  photo_credit?: {
-    caption?: string | null
-    url: string
-    author: string
-    license: string
-    source: string
-    license_url: string
-  } | null
+  photo_credit?: PhotoCredit | null
+  gallery_credits?: PhotoCredit[]
   opening_hours?: string | null
   ticket_price?: string | null
   phone?: string | null

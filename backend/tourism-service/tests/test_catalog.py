@@ -8,13 +8,15 @@ from sqlalchemy.orm import Session
 
 from app.database import Base
 from app.models import Attraction, Category, Region, TouristRoute
-from app.schemas import AttractionResponse, CATALOG, PHOTO_BY_URL
+from app.schemas import AttractionCreate, AttractionResponse, CATALOG, PHOTO_BY_URL
 from scripts.load_catalog import DOCUMENT, ROUTES, load
 
 
 class CatalogTests(unittest.TestCase):
     def test_points_photos_and_routes(self):
-        self.assertGreaterEqual(len(PHOTO_BY_URL), 109)
+        self.assertGreaterEqual(sum("photo" in item for item in CATALOG.values()), 119)
+        self.assertGreaterEqual(sum(bool(item.get("gallery")) for item in CATALOG.values()), 88)
+        urls = set()
         self.assertGreaterEqual(sum("point" in item for item in CATALOG.values()), 173)
         for slug, item in CATALOG.items():
             if "category" in item:
@@ -24,12 +26,22 @@ class CatalogTests(unittest.TestCase):
                 lat, lon = item["point"]
                 self.assertTrue(51.5 <= lat <= 56.6 and 53 <= lon <= 59.8, slug)
                 self.assertTrue(item["source"].startswith("https://"))
+            gallery = item.get("gallery", [])
+            self.assertLessEqual(len(gallery), 8)
+            if gallery:
+                self.assertIn("photo", item)
+                for frame in gallery:
+                    self.assertTrue(frame["url"].startswith(f"/places/commons/gallery/{slug}-"))
+                    self.assertTrue(frame["caption"])
             if "photo" in item:
-                photo = item["photo"]
-                self.assertEqual(photo["url"], f"/places/commons/{slug}.jpg")
+                self.assertEqual(item["photo"]["url"], f"/places/commons/{slug}.jpg")
+            for photo in ([item["photo"]] if "photo" in item else []) + gallery:
+                self.assertNotIn(photo["url"], urls)
+                urls.add(photo["url"])
                 self.assertTrue(photo["author"] and photo["license"])
                 self.assertTrue(photo["source"].startswith("https://commons.wikimedia.org/wiki/File:"))
                 self.assertTrue(photo["license_url"].startswith("https://"))
+        self.assertEqual(urls, set(PHOTO_BY_URL))
         self.assertEqual(len(ROUTES), len({r["slug"] for r in ROUTES}))
         for route in ROUTES:
             self.assertGreaterEqual(len(route["stops"]), 2)
@@ -67,7 +79,8 @@ class CatalogTests(unittest.TestCase):
             self.assertFalse(custom.coordinate_source or custom.coordinate_note or custom.location_source)
             museum.latitude = CATALOG[museum.slug]["point"][0]
             self.assertEqual(counts["routes"], len(ROUTES))
-            self.assertEqual(counts["covers"], len(PHOTO_BY_URL))
+            self.assertEqual(counts["covers"] + counts["gallery_photos"], len(PHOTO_BY_URL))
+            self.assertEqual(counts["galleries"], sum(bool(item.get("gallery")) for item in CATALOG.values()))
             center = db.scalar(select(Attraction).filter_by(slug="mezhgorye-centralnyi"))
             self.assertIn("ЗАТО", center.access_info)
             self.assertIn("40 лет Победы", center.address)
@@ -90,6 +103,24 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(waterfall.region.name, "Баймакский район")
             data = AttractionResponse.model_validate(waterfall)
             self.assertTrue(data.photo_credit and data.coordinate_source)
+            gallery = [frame["url"] for frame in CATALOG[waterfall.slug]["gallery"]]
+            self.assertEqual([credit.url for credit in data.gallery_credits], gallery)
+            self.assertEqual(AttractionCreate.model_validate(data.model_dump()).photos, gallery)
+            waterfall.photos = []
+            self.assertEqual(load(db), {})
+            self.assertEqual(waterfall.photos, [])
+            custom_url = "https://example.org/own.jpg"
+            waterfall.photos = [custom_url, gallery[0]]
+            self.assertEqual(load(db), {})
+            self.assertEqual(load(db, extend_gallery=waterfall.slug), {"galleries": 1, "gallery_photos": 1})
+            self.assertEqual(waterfall.photos, [custom_url, *gallery])
+            self.assertEqual(load(db, extend_gallery=waterfall.slug), {})
+            self.assertEqual(AttractionResponse.model_validate(waterfall).gallery_credits, data.gallery_credits)
+            waterfall.photos = [f"https://example.org/{i}.jpg" for i in range(7)]
+            load(db, extend_gallery=waterfall.slug)
+            self.assertEqual(len(waterfall.photos), 8)
+            self.assertEqual(waterfall.photos[-1], gallery[0])
+            waterfall.photos = None
             waterfall.image_url = "https://example.org/photo.jpg"
             waterfall.latitude = 52.8
             waterfall.region_id = regions["г. Уфа"].id
@@ -100,4 +131,5 @@ class CatalogTests(unittest.TestCase):
             edited = AttractionResponse.model_validate(waterfall)
             self.assertIsNone(edited.coordinate_source)
             self.assertIsNone(edited.photo_credit)
+            self.assertIsNone(waterfall.photos)
             self.assertEqual(len(db.scalars(select(TouristRoute)).all()), len(ROUTES))

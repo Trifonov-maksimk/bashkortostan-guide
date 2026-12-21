@@ -47,6 +47,7 @@ def check():
         assert {p["id"] for p in places(f"&region_id={rid}")} == expected, region["name"]
 
     covers = set()
+    galleries = gallery_photos = 0
     verified = total_points = 0
     for item in catalog:
         slug = item["slug"]
@@ -55,14 +56,29 @@ def check():
         if item["coordinate_source"]:
             assert 51.5 <= item["latitude"] <= 56.6 and 53 <= item["longitude"] <= 59.8, slug
             verified += 1
-        credit = item["photo_credit"]
-        if credit:
+        cover = item["photo_credit"]
+        if cover:
+            assert cover["url"] == item["image_url"], slug
+            covers.add(cover["url"])
+        elif item["image_url"]:
+            assert not item["image_url"].startswith("/places/commons/"), slug
+        photos = list(dict.fromkeys(item["photos"] or []))
+        frames = item["gallery_credits"]
+        expected = [url for url in photos if url != item["image_url"] and url.startswith("/places/commons/")]
+        assert [frame["url"] for frame in frames] == expected, slug
+        galleries += len(set(photos + [item["image_url"]]) - {None}) > 1
+        gallery_photos += len(frames)
+        for credit in ([cover] if cover else []) + frames:
             path = credit["url"]
-            assert path.startswith("/places/commons/") and path == item["image_url"], slug
+            assert path.startswith("/places/commons/"), slug
+            assert credit["source"].startswith("https://commons.wikimedia.org/wiki/File:"), path
+            assert credit["author"] and credit["license"] and credit["license_url"].startswith("https://"), path
             content = read(path)
-            assert content.startswith(b"\xff\xd8") and content.endswith(b"\xff\xd9"), path
+            if path.endswith(".webp"):
+                assert content.startswith(b"RIFF") and content[8:12] == b"WEBP", path
+            else:
+                assert content.startswith(b"\xff\xd8") and content.rstrip(b"\r\n").endswith(b"\xff\xd9"), path
             assert content == (ROOT / "frontend-ui/public" / path[1:]).read_bytes()
-            covers.add(path)
     routes = api("/routes")
     stops = 0
     for route in routes:
@@ -74,6 +90,7 @@ def check():
             stops += 1
     print(f"{len(regions)} territories, {len(direct)} with sourced places, {len(keys)} SVG features")
     print(f"{len(catalog)} places, {len(covers)} local covers, {verified}/{total_points} sourced points")
+    print(f"{galleries} galleries, {gallery_photos} credited gallery photos")
     print(f"{len(routes)} routes, {stops} stops")
 
 

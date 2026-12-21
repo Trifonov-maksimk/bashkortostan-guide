@@ -12,7 +12,17 @@
       "source": "https://commons.wikimedia.org/wiki/File:Waterfall_-_Abzan_-.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/abzanovskiy-vodopad-01.jpg",
+        "author": "Aidar254",
+        "source": "https://commons.wikimedia.org/wiki/File:Абҙан_шарлауығы.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Летний вид с противоположного берега"
+      }
+    ]
   },
   "agidel-fountain": {
     "name": "Световой фонтан в Агидели",
@@ -63,7 +73,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:1870_йылғы_мәсет.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/akhunovo-mosque-01.jpg",
+        "author": "Марина Валиуллина",
+        "source": "https://commons.wikimedia.org/wiki/File:155-летняя_мечеть_села_Ахуново_(Учалинский_р-н_Башкортостан).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Мечеть Ахуново со стороны улицы"
+      },
+      {
+        "url": "/places/commons/gallery/akhunovo-mosque-02.jpg",
+        "author": "Марина Валиуллина",
+        "source": "https://commons.wikimedia.org/wiki/File:Мечеть_села_Ахунова_155_лет_(в_2025_году).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Минарет над крышей мечети"
+      }
+    ]
   },
   "akyar-reservoir": {
     "name": "Акъярское водохранилище",
@@ -105,7 +133,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Стерлитамак,_ул._Карла_Маркса,_104._Аптека_Лебедькова.jpg",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/apteka-lebedkova-01.jpg",
+        "author": "Милена Доброва",
+        "source": "https://commons.wikimedia.org/wiki/File:Аптека_Лебедьков_улица_Карла_Маркса.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Угловой фасад аптеки"
+      },
+      {
+        "url": "/places/commons/gallery/apteka-lebedkova-02.jpg",
+        "author": "Druchina.Polina",
+        "source": "https://commons.wikimedia.org/wiki/File:Улица_Карла_Маркса_,_дом_104.JPG",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Аптека со стороны улицы"
+      }
+    ]
   },
   "askinskaya-ledyanaya-peschera": {
     "name": "Аскинская ледяная пещера",
@@ -122,7 +168,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Ледяная_Аскынская_пещера.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/askinskaya-ledyanaya-peschera-01.jpg",
+        "author": "Elnur Neciyev",
+        "source": "https://commons.wikimedia.org/wiki/File:Аскинская_ледяная_пещера_-_7.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Ледяной свод"
+      },
+      {
+        "url": "/places/commons/gallery/askinskaya-ledyanaya-peschera-02.jpg",
+        "author": "Elnur Neciyev",
+        "source": "https://commons.wikimedia.org/wiki/File:Аскинская_ледяная_пещера_-_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Ледяные образования в пещере"
+      },
+      {
+        "url": "/places/commons/gallery/askinskaya-ledyanaya-peschera-03.jpg",
+        "author": "Marina Volna",
+        "source": "https://commons.wikimedia.org/wiki/File:Аскинская_ледяная_пещера_3.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Вход в пещеру зимой"
+      }
+    ]
   },
   "aslykul": {
     "name": "Озеро Аслыкуль",
@@ -141,7 +213,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Вид_на_озеро_Аслы-Куль_с_горы.JPG",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/aslykul-01.jpg",
+        "author": "CaballeKR",
+        "source": "https://commons.wikimedia.org/wiki/File:Вид_на_озеро_сверху.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Аслыкуль с высокого берега"
+      },
+      {
+        "url": "/places/commons/gallery/aslykul-02.jpg",
+        "author": "Беляева Ольга",
+        "source": "https://commons.wikimedia.org/wiki/File:Аслы-Куль.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Цветы на склоне у озера"
+      },
+      {
+        "url": "/places/commons/gallery/aslykul-03.jpg",
+        "author": "Oreganom",
+        "source": "https://commons.wikimedia.org/wiki/File:CTVLUfp1MU8.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Прибрежная полоса"
+      }
+    ]
   },
   "audiogid-sterlitamak-kupecheskiy": {
     "name": "Аудиогид «Стерлитамак купеческий»",
@@ -153,7 +251,25 @@
     ],
     "source": "https://www.openstreetmap.org/node/3415461137",
     "coordinate_note": "Старт аудиогида на Исторической площади. Ориентир — памятник Салавату Юлаеву.",
-    "location_source": "https://ufa.aif.ru/culture/poyavilsya-besplatnyy-turisticheskiy-putevoditel-po-sterlitamaku"
+    "location_source": "https://ufa.aif.ru/culture/poyavilsya-besplatnyy-turisticheskiy-putevoditel-po-sterlitamaku",
+    "photo": {
+      "url": "/places/commons/audiogid-sterlitamak-kupecheskiy.jpg",
+      "author": "ZUFAr",
+      "source": "https://commons.wikimedia.org/wiki/File:Сквер_в_Стерлитамаке3.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "caption": "Исторический центр Стерлитамака у начала прогулки"
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/audiogid-sterlitamak-kupecheskiy-01.jpg",
+        "author": "ZUFAr",
+        "source": "https://commons.wikimedia.org/wiki/File:Кинотеатр_Салават_в_Стерлитамаке.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Кинотеатр «Салават» у Исторической площади"
+      }
+    ]
   },
   "bakaly-trinity": {
     "name": "Троицкая церковь в Бакалах",
@@ -173,7 +289,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Свято-Троицкий_Храм,с.Бакалы_2020г.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/bakaly-trinity-01.jpg",
+        "author": "Yanabnana",
+        "source": "https://commons.wikimedia.org/wiki/File:Свято-Троицкий_Храм,с.Бакалы_2020г_№3.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Алтарная часть храма"
+      },
+      {
+        "url": "/places/commons/gallery/bakaly-trinity-02.jpg",
+        "author": "Yanabnana",
+        "source": "https://commons.wikimedia.org/wiki/File:Свято-Троицкий_Храм,с.Бакалы_2020г_№5.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Вход в Троицкую церковь"
+      }
+    ]
   },
   "bashkiria-national-park": {
     "name": "Национальный парк Башкирия",
@@ -192,7 +326,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Каменный_страж_Куперли.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/bashkiria-national-park-01.jpg",
+        "author": "SoloveiYegor",
+        "source": "https://commons.wikimedia.org/wiki/File:The_Valley_of_the_Belaya_River.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Долина реки Белой"
+      },
+      {
+        "url": "/places/commons/gallery/bashkiria-national-park-02.jpg",
+        "author": "SoloveiYegor",
+        "source": "https://commons.wikimedia.org/wiki/File:The_cliffs_in_Bashkiriya_National_Park.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Скалы национального парка"
+      },
+      {
+        "url": "/places/commons/gallery/bashkiria-national-park-03.jpg",
+        "author": "Владислав Черномырдин",
+        "source": "https://commons.wikimedia.org/wiki/File:Зимний_пейзаж_в_районе_Нугушского_водохранилища.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Зима в окрестностях Нугуша"
+      }
+    ]
   },
   "bayki-archangel": {
     "name": "Михаило-Архангельская церковь в Байках",
@@ -257,7 +417,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Водонапорная_башня_г._Белорецк.jpg",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/beloretsk-water-tower-01.jpg",
+        "author": "IlshatS Сәйетгәлин Илшат Салауат улы/Ilshat Saitgalin/Саитгалин Ильшат Салаватович",
+        "source": "https://commons.wikimedia.org/wiki/File:BeloretWaterTower.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Башня на городской площади"
+      },
+      {
+        "url": "/places/commons/gallery/beloretsk-water-tower-02.jpg",
+        "author": "РашитХ",
+        "source": "https://commons.wikimedia.org/wiki/File:Башня_водонапорная_город_Белорецк_12.01.10.JPG",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Башня зимой"
+      },
+      {
+        "url": "/places/commons/gallery/beloretsk-water-tower-03.jpg",
+        "author": "РашитХ",
+        "source": "https://commons.wikimedia.org/wiki/File:Башня_водонапорная_город_Белорецк_24.09.14г.JPG",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Осенний вид с улицы"
+      }
+    ]
   },
   "berezovka-nativity": {
     "name": "Церковь Рождества Христова в Берёзовке",
@@ -332,7 +518,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Baz_sky.jpg",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/blagoveschenskiy-armaturnyy-zavod-baz-01.jpg",
+        "author": "Alex Step",
+        "source": "https://commons.wikimedia.org/wiki/File:Благовещенский_Арматурный_Завод_02.JPG",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Завод и памятник у входа"
+      },
+      {
+        "url": "/places/commons/gallery/blagoveschenskiy-armaturnyy-zavod-baz-02.jpg",
+        "author": "Alex Step",
+        "source": "https://commons.wikimedia.org/wiki/File:Благовещенский_Арматурный_Завод_01.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Вид на завод со стороны пруда"
+      }
+    ]
   },
   "blagoveschenskiy-istoriko-kraevedcheskiy-muzey": {
     "name": "Благовещенский историко-краеведческий музей",
@@ -367,7 +571,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Голубое_озеро_(Глубина)_(2)_-_panoramio.jpg",
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/blue-spring-01.jpg",
+        "author": "Aidar254",
+        "source": "https://commons.wikimedia.org/wiki/File:Голубое_озеро_Кармаскалинский_район_Башкортостан.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "У воды Голубого озера"
+      },
+      {
+        "url": "/places/commons/gallery/blue-spring-02.jpg",
+        "author": "Aidar254",
+        "source": "https://commons.wikimedia.org/wiki/File:Голубое_озеро_в_Башкирии.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Склон у озера"
+      }
+    ]
   },
   "bolshaya-tastuba": {
     "name": "Гора Большая Тастуба",
@@ -386,7 +608,17 @@
       "source": "https://commons.wikimedia.org/wiki/File:Тастуба_(Лысая_гора).jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/bolshaya-tastuba-01.jpg",
+        "author": "Дмитрий Павлович Рябухин",
+        "source": "https://commons.wikimedia.org/wiki/File:Гора_Большая_Тастуба.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Склоны Большой Тастубы"
+      }
+    ]
   },
   "bolsheustikinskoe-ilya": {
     "name": "Ильинская церковь в Большеустьикинском",
@@ -519,7 +751,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Pokrovsky_monastery_in_Dedovo_2012_2.jpg",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/dedovo-monastery-01.jpg",
+        "author": "Qweasdqwe",
+        "source": "https://commons.wikimedia.org/wiki/File:Pokrovsko_Ennatski_monastery_in_Dedovo_1.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Роспись сводов"
+      },
+      {
+        "url": "/places/commons/gallery/dedovo-monastery-02.jpg",
+        "author": "Qweasdqwe",
+        "source": "https://commons.wikimedia.org/wiki/File:Pokrovsky_monastery_in_Dedovo_2012_18.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Внутри монастырского храма"
+      }
+    ]
   },
   "detskiy-dendrologicheskiy-park-berendey-birsk-ul-karla-marksa-1b": {
     "name": "Детский дендрологический парк «Берендей» (Бирск, ул. Карла Маркса 1Б)",
@@ -546,7 +796,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Дом_Патрикеева_(4).jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/dokhodnyy-dom-patrikeeva-01.jpg",
+        "author": "JuliaAstafieva",
+        "source": "https://commons.wikimedia.org/wiki/File:Дом_Патрикеева_на_реконструкции.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Угловой фасад дома Патрикеева"
+      },
+      {
+        "url": "/places/commons/gallery/dokhodnyy-dom-patrikeeva-02.jpg",
+        "author": "Druchina.Polina",
+        "source": "https://commons.wikimedia.org/wiki/File:Улица_Комсомольская_,43.JPG",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Детали фасада"
+      }
+    ]
   },
   "dom-kuptsa-simonova": {
     "name": "Дом купца Симонова",
@@ -563,7 +831,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Улица_Худайбердина_,_20.JPG",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/dom-kuptsa-simonova-01.jpg",
+        "author": "JuliaAstafieva",
+        "source": "https://commons.wikimedia.org/wiki/File:Особняк_(Дом_Симонова)._Ныне_кафе.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Особняк Симонова"
+      },
+      {
+        "url": "/places/commons/gallery/dom-kuptsa-simonova-02.jpg",
+        "author": "Druchina.Polina",
+        "source": "https://commons.wikimedia.org/wiki/File:Улица_Худайбердина_,_дом_20.JPG",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Дом со стороны улицы"
+      }
+    ]
   },
   "dom-kuptsa-zvezdina": {
     "name": "Дом купца Звездина",
@@ -580,7 +866,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Дом_купца_Звездина_(1).jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/dom-kuptsa-zvezdina-01.jpg",
+        "author": "Druchina.Polina",
+        "source": "https://commons.wikimedia.org/wiki/File:Дом_купца_Звездина.JPG",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Дом Звездина со стороны улицы"
+      },
+      {
+        "url": "/places/commons/gallery/dom-kuptsa-zvezdina-02.jpg",
+        "author": "AnDari",
+        "source": "https://commons.wikimedia.org/wiki/File:Дом_купца_Звездина_(2).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Главный фасад"
+      }
+    ]
   },
   "dom-muzey-akhmed-zaki-validi": {
     "name": "Дом музей Ахмед-Заки Валиди",
@@ -630,7 +934,25 @@
       52.70333,
       55.79667
     ],
-    "source": "https://ru.wikipedia.org/wiki/Ермолаевский_парк"
+    "source": "https://ru.wikipedia.org/wiki/Ермолаевский_парк",
+    "photo": {
+      "url": "/places/commons/ermolaevo-park.jpg",
+      "author": "Ermolaev kartograf",
+      "source": "https://commons.wikimedia.org/wiki/File:Ермолаевский_парк_1.jpg",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "caption": "Пруд в Ермолаевском парке"
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/ermolaevo-park-01.webp",
+        "author": "Ermolaev kartograf",
+        "source": "https://commons.wikimedia.org/wiki/File:Ермолаевский_парк_2.webp",
+        "license": "CC0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "caption": "Аллея Ермолаевского парка"
+      }
+    ]
   },
   "gadelsha-waterfall": {
     "name": "Водопад Гадельша",
@@ -652,7 +974,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Каскад_водопадов_Гадельша_-_panoramio.jpg",
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/gadelsha-waterfall-01.jpg",
+        "author": "Pesotsky",
+        "source": "https://commons.wikimedia.org/wiki/File:Водопад_в_апреле_-_panoramio.jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Водопад Гадельша в апреле"
+      },
+      {
+        "url": "/places/commons/gallery/gadelsha-waterfall-02.jpg",
+        "author": "Visusya",
+        "source": "https://commons.wikimedia.org/wiki/File:Водопад_Гадельша_3.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Русло между каменными уступами"
+      }
+    ]
   },
   "gareev-square": {
     "name": "Сквер имени Мусы Гареева",
@@ -688,7 +1028,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Вид_с_горы_Янгантау_-_panoramio_-_nekor.jpg",
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/gora-yangantau-01.jpg",
+        "author": "Adrian Sheaprad",
+        "source": "https://commons.wikimedia.org/wiki/File:PXL_20210610_120205273.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Окрестности горы Янгантау"
+      },
+      {
+        "url": "/places/commons/gallery/gora-yangantau-02.jpg",
+        "author": "Искандер96",
+        "source": "https://commons.wikimedia.org/wiki/File:Урочище_Янгантау.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Урочище Янгантау"
+      }
+    ]
   },
   "gostiny-dvor-ufa": {
     "name": "Гостиный двор Уфы",
@@ -707,7 +1065,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Gostiny_dvor_02.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/gostiny-dvor-ufa-01.jpg",
+        "author": "Zmrzlinax42",
+        "source": "https://commons.wikimedia.org/wiki/File:Гостиный_двор_ночью.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Гостиный двор ночью"
+      },
+      {
+        "url": "/places/commons/gallery/gostiny-dvor-ufa-02.jpg",
+        "author": "Shadowzpaev",
+        "source": "https://commons.wikimedia.org/wiki/File:Gostiny_Dvor_in_Ufa.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Панорама площади"
+      },
+      {
+        "url": "/places/commons/gallery/gostiny-dvor-ufa-03.jpg",
+        "author": "AnnaVT",
+        "source": "https://commons.wikimedia.org/wiki/File:Уфа_Гостиный_двор_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Торговая галерея"
+      }
+    ]
   },
   "gumerovskoe-uschele": {
     "name": "Гумеровское ущелье",
@@ -737,7 +1121,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Дворец_(Идрисовская).jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/idrisovskaya-peschera-01.jpg",
+        "author": "Sergey Averchenko",
+        "source": "https://commons.wikimedia.org/wiki/File:Пещера_Дворец_(Идрисовская)._Вид_изнутри.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Скальные окна Идрисовской пещеры"
+      },
+      {
+        "url": "/places/commons/gallery/idrisovskaya-peschera-02.jpg",
+        "author": "ЭСТи22",
+        "source": "https://commons.wikimedia.org/wiki/File:Пещера_дворец_(Идрисовская)_на_р.Юрюзань.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Вход в пещеру над рекой"
+      },
+      {
+        "url": "/places/commons/gallery/idrisovskaya-peschera-03.jpg",
+        "author": "Аболмасов Алексей",
+        "source": "https://commons.wikimedia.org/wiki/File:Вид_из_пещеры_на_реку.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Река в проёме грота"
+      }
+    ]
   },
   "ira-church": {
     "name": "Церковь в селе Ира",
@@ -757,7 +1167,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Monastery_in_the_village_of_Ira_Bashkortostan.jpg",
       "license": "CC0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/ira-church-01.jpg",
+        "author": "Qweasdqwe",
+        "source": "https://commons.wikimedia.org/wiki/File:Marfo-Mariinsky_convent6.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Вид с колокольни в селе Ира"
+      },
+      {
+        "url": "/places/commons/gallery/ira-church-02.jpg",
+        "author": "Qweasdqwe",
+        "source": "https://commons.wikimedia.org/wiki/File:Marfo-Mariinsky_convent3_(2).jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Монастырские колокола"
+      }
+    ]
   },
   "iremel": {
     "name": "Гора Большой Иремель",
@@ -776,7 +1204,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Mount_Iremel.jpg",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/iremel-01.jpg",
+        "author": "Азамат Тимербаев",
+        "source": "https://commons.wikimedia.org/wiki/File:BolshoyIremel.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Панорама горного массива Иремель"
+      },
+      {
+        "url": "/places/commons/gallery/iremel-02.jpg",
+        "author": "Leonid Evdokimov",
+        "source": "https://commons.wikimedia.org/wiki/File:Beloretsky_District,_Republic_of_Bashkortostan,_Russia_-_panoramio_(21).jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Каменистое плато"
+      },
+      {
+        "url": "/places/commons/gallery/iremel-03.jpg",
+        "author": "Konstantin Tsibin",
+        "source": "https://commons.wikimedia.org/wiki/File:Iremel_by_Konstantin_Tsibin.jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Иремель под облаками"
+      }
+    ]
   },
   "ishimbayskaya-kartinnaya-galereya": {
     "name": "Ишимбайская картинная галерея",
@@ -808,7 +1262,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Озеро_Красный_Ключ.JPG",
       "license": "CC0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/istochnik-krasnyy-klyuch-01.jpg",
+        "author": "Игорь326",
+        "source": "https://commons.wikimedia.org/wiki/File:Источник_Красный_Ключ_2015г.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Источник Красный Ключ с высоты"
+      },
+      {
+        "url": "/places/commons/gallery/istochnik-krasnyy-klyuch-02.jpg",
+        "author": "Maximovich Nikolay",
+        "source": "https://commons.wikimedia.org/wiki/File:Spring_Krasnyi_Klyuch_second_largest_karst_spring.jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Лесной берег источника"
+      },
+      {
+        "url": "/places/commons/gallery/istochnik-krasnyy-klyuch-03.jpg",
+        "author": "Исаметова923",
+        "source": "https://commons.wikimedia.org/wiki/File:Водный_серпантин_на_источнике\"_Красный_Ключ\".JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Вода на выходе из источника"
+      }
+    ]
   },
   "istoricheskoe-zdanie-uchitelskoy-seminarii": {
     "name": "Историческое здание учительской семинарии",
@@ -844,7 +1324,25 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "source": "https://commons.wikimedia.org/wiki/File:Мечеть_в_селе_Барсуанбашево.jpg"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/kamennaya-mechet-v-sele-barsuanbashevo-01.jpg",
+        "author": "Александр Суворов",
+        "source": "https://commons.wikimedia.org/wiki/File:Мечеть_в_селе_Барсуанбашево_вид_1.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Мечеть в Барсуанбашево со стороны улицы"
+      },
+      {
+        "url": "/places/commons/gallery/kamennaya-mechet-v-sele-barsuanbashevo-02.jpg",
+        "author": "Александр Суворов",
+        "source": "https://commons.wikimedia.org/wiki/File:Мечеть_в_селе_Барсуанбашево_вид_2.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Вид на минарет"
+      }
+    ]
   },
   "kandrykul": {
     "name": "Озеро Кандрыкуль",
@@ -863,7 +1361,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:OKandrykul.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/kandrykul-01.jpg",
+        "author": "Aleksandr_Mullin",
+        "source": "https://commons.wikimedia.org/wiki/File:Восход_на_о.Кандрыкуль_-_panoramio.jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Восход на Кандрыкуле"
+      },
+      {
+        "url": "/places/commons/gallery/kandrykul-02.jpg",
+        "author": "Elnur Neciyev",
+        "source": "https://commons.wikimedia.org/wiki/File:Kandrıkul_gölü.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Лесной берег с воды"
+      },
+      {
+        "url": "/places/commons/gallery/kandrykul-03.jpg",
+        "author": "Rayan1011",
+        "source": "https://commons.wikimedia.org/wiki/File:Красота_и_отдых_на_свежем_воздухе.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Прибрежное мелководье"
+      }
+    ]
   },
   "kara-yakupovskoe-gorodische": {
     "name": "Кара-Якуповское городище",
@@ -962,7 +1486,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Троицкая_церковь_Красный_Яр.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/krasny-yar-trinity-01.jpg",
+        "author": "Чистяков Алексей Николаевич",
+        "source": "https://commons.wikimedia.org/wiki/File:Храм_Пресвятой_Троицы,_иконостас.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Интерьер Троицкой церкви"
+      },
+      {
+        "url": "/places/commons/gallery/krasny-yar-trinity-02.jpg",
+        "author": "Чистяков Алексей Николаевич",
+        "source": "https://commons.wikimedia.org/wiki/File:Храм_Пресвятой_Троицы,_вид_с_улицы.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Боковой фасад храма"
+      }
+    ]
   },
   "krasnye-skaly": {
     "name": "Красные Скалы",
@@ -987,7 +1529,25 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Sterlitamak_Meteorite_(March_2024)_-_1.jpg",
       "caption": "Фрагмент Стерлитамакского метеорита в музее Уфы"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/krater-sterlitamakskogo-meteorita-01.jpg",
+        "author": "Vyacheslav Bukharov",
+        "source": "https://commons.wikimedia.org/wiki/File:Sterlitamak_Meteorite_(March_2024)_-_4.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Фрагмент Стерлитамакского метеорита в музее Уфы"
+      },
+      {
+        "url": "/places/commons/gallery/krater-sterlitamakskogo-meteorita-02.jpg",
+        "author": "Vyacheslav Bukharov",
+        "source": "https://commons.wikimedia.org/wiki/File:Sterlitamak_Meteorite_(March_2024)_-_6.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Рельеф поверхности метеорита"
+      }
+    ]
   },
   "kumertau-ka26": {
     "name": "Памятник вертолёту Ка-26 в Кумертау",
@@ -1042,7 +1602,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Кургазак,_фото_4.JPG",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/kurgazak-01.jpg",
+        "author": "Adrian Shepard",
+        "source": "https://commons.wikimedia.org/wiki/File:PXL_20210613_062050451.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Панорама источника Кургазак"
+      },
+      {
+        "url": "/places/commons/gallery/kurgazak-02.jpg",
+        "author": "Visem",
+        "source": "https://commons.wikimedia.org/wiki/File:Kurgazak_01.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Водосброс у источника"
+      }
+    ]
   },
   "kushtau": {
     "name": "Шихан Куштау",
@@ -1061,7 +1639,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Шихан_Куштау.jpg",
       "license": "Public domain",
       "license_url": "https://commons.wikimedia.org/wiki/File:Шихан_Куштау.jpg#Licensing"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/kushtau-01.jpg",
+        "author": "Хамитова Гульназ",
+        "source": "https://commons.wikimedia.org/wiki/File:Куштау.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Куштау зимой"
+      },
+      {
+        "url": "/places/commons/gallery/kushtau-02.jpg",
+        "author": "Ayratayrat",
+        "source": "https://commons.wikimedia.org/wiki/File:Kushtau.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Панорама шихана под облаками"
+      }
+    ]
   },
   "lake-bannoe": {
     "name": "Озеро Банное (Яктыкуль)",
@@ -1080,7 +1676,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Вид_на_озеро_со_стороны_санатория_\"Якты-Куль\".JPG",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/lake-bannoe-01.jpg",
+        "author": "Trip2sochi",
+        "source": "https://commons.wikimedia.org/wiki/File:Зеркало_озера_Банное.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Облака в отражении озера Банное"
+      },
+      {
+        "url": "/places/commons/gallery/lake-bannoe-02.jpg",
+        "author": "Sislok",
+        "source": "https://commons.wikimedia.org/wiki/File:Снег_в_мае_на_озере_Банное.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Майский снег над озером"
+      },
+      {
+        "url": "/places/commons/gallery/lake-bannoe-03.jpg",
+        "author": "Yana Konopkina",
+        "source": "https://commons.wikimedia.org/wiki/File:Яркие_краски_осени_(Вид_на_озеро_Якты-Куль_с_вершины_горного_хребта).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Осенний вид на Яктыкуль"
+      }
+    ]
   },
   "laklinskaya-peschera": {
     "name": "Лаклинская пещера",
@@ -1095,7 +1717,17 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Вход_в_Лаклинскую_пещеру.jpg"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/laklinskaya-peschera-01.jpg",
+        "author": "Sergey Averchenko",
+        "source": "https://commons.wikimedia.org/wiki/File:Лаклинская_пещера.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Скальный свод Лаклинской пещеры"
+      }
+    ]
   },
   "leuza-trinity": {
     "name": "Троицкая церковь в Леузе",
@@ -1143,7 +1775,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Mosque-Medrese_Lyalya-Tyulpan.jpg",
       "license": "CC BY-SA 2.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/lyalya-tyulpan-01.jpg",
+        "author": "Elnur Neciyev",
+        "source": "https://commons.wikimedia.org/wiki/File:Lalə-Tulpan_məscidi1.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Ляля-Тюльпан со стороны главного входа"
+      },
+      {
+        "url": "/places/commons/gallery/lyalya-tyulpan-02.jpg",
+        "author": "Абулгатина Марина",
+        "source": "https://commons.wikimedia.org/wiki/File:Мечеть_Ляля_Тюльпан_на_закате.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Минареты в сумерках"
+      },
+      {
+        "url": "/places/commons/gallery/lyalya-tyulpan-03.jpg",
+        "author": "Aidar254",
+        "source": "https://commons.wikimedia.org/wiki/File:Victory_Park,_Ufa_05.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Мечеть зимой"
+      }
+    ]
   },
   "magazin-dyakonova": {
     "name": "Магазин Дъяконова",
@@ -1160,7 +1818,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Стерлитамак,_ул.Худайбердина,_17.jpg",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/magazin-dyakonova-01.jpg",
+        "author": "JuliaAstafieva",
+        "source": "https://commons.wikimedia.org/wiki/File:Магазин_Дьяконова_(Настоящее_время).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Торговые ряды на улице Худайбердина"
+      },
+      {
+        "url": "/places/commons/gallery/magazin-dyakonova-02.jpg",
+        "author": "Druchina.Polina",
+        "source": "https://commons.wikimedia.org/wiki/File:Улица_Худайбердина_,_17.JPG",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Фасад магазина"
+      }
+    ]
   },
   "mavzoley-khuseyn-beka": {
     "name": "Мавзолей Хусейн-бека",
@@ -1175,7 +1851,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Huseynbek.jpg",
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/mavzoley-khuseyn-beka-01.jpg",
+        "author": "Олег Самигуллин",
+        "source": "https://commons.wikimedia.org/wiki/File:Мавзолей_Хусейн-бека_в_посёлке_Чишмы.JPG",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Мавзолей Хусейн-бека зимой"
+      },
+      {
+        "url": "/places/commons/gallery/mavzoley-khuseyn-beka-02.jpg",
+        "author": "Visem",
+        "source": "https://commons.wikimedia.org/wiki/File:Khusein-Bek_Mausoleum_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Панорама комплекса"
+      },
+      {
+        "url": "/places/commons/gallery/mavzoley-khuseyn-beka-03.jpg",
+        "author": "Visem",
+        "source": "https://commons.wikimedia.org/wiki/File:Khusein-Bek_Mausoleum_6.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Памятная табличка на стене"
+      }
+    ]
   },
   "mavzoley-tura-khana": {
     "name": "Мавзолей Тура-хана",
@@ -1190,7 +1892,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Turahan.jpg",
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/mavzoley-tura-khana-01.jpg",
+        "author": "Anton Brut",
+        "source": "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Turukhan.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Мавзолей Тура-хана со стороны ограды"
+      },
+      {
+        "url": "/places/commons/gallery/mavzoley-tura-khana-02.jpg",
+        "author": "Palezik",
+        "source": "https://commons.wikimedia.org/wiki/File:Mavzolej_Tura-hana.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Каменная кладка мавзолея"
+      }
+    ]
   },
   "mechet-khalid-bin-valid-sterlitamakskaya-sobornaya-mechet": {
     "name": "Мечеть «Халид бин Валид» (Стерлитамакская соборная мечеть)",
@@ -1207,7 +1927,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Мечеть_Стерлитамак.jpg",
       "license": "Public domain",
       "license_url": "https://commons.wikimedia.org/wiki/File:Мечеть_Стерлитамак.jpg#Licensing"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/mechet-khalid-bin-valid-sterlitamakskaya-sobornaya-mechet-01.jpg",
+        "author": "Olegfoto-sk",
+        "source": "https://commons.wikimedia.org/wiki/File:Стерлитамак_мечеть_154.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Мечеть на фоне шихана"
+      },
+      {
+        "url": "/places/commons/gallery/mechet-khalid-bin-valid-sterlitamakskaya-sobornaya-mechet-02.jpg",
+        "author": "Svetlov Artem",
+        "source": "https://commons.wikimedia.org/wiki/File:Sterlitamak_trolleybus_and_city_mosque_2012-11.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Вид со стороны улицы"
+      }
+    ]
   },
   "mechet-mukhammadsalim": {
     "name": "Мечеть «Мухаммадсалим»",
@@ -1244,7 +1982,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Суфия2.jpg",
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/mechet-sufiya-01.jpg",
+        "author": "RomanKliot",
+        "source": "https://commons.wikimedia.org/wiki/File:Мечеть_\"Суфия\".jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Мечеть «Суфия» в сумерках"
+      },
+      {
+        "url": "/places/commons/gallery/mechet-sufiya-02.jpg",
+        "author": "Гүзәл Ситдиҡова",
+        "source": "https://commons.wikimedia.org/wiki/File:Суфия_мәсете_,_ихата.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Во дворе мечети"
+      }
+    ]
   },
   "meleuz-kazan": {
     "name": "Богородице-Казанский храм в Мелеузе",
@@ -1297,7 +2053,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Monument_of_Friendship_in_Ufa_(March_2025)_-0_3.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/monument-druzhby-01.jpg",
+        "author": "☭Acodered",
+        "source": "https://commons.wikimedia.org/wiki/File:Ufa_Monument_at_winter.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Монумент Дружбы зимой"
+      },
+      {
+        "url": "/places/commons/gallery/monument-druzhby-02.jpg",
+        "author": "VlCT0R",
+        "source": "https://commons.wikimedia.org/wiki/File:Монумент_Дружба_в_честь_400-летия_добровольного_присоединения_Башкирии_к_России,_барельеф.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Скульптурный рельеф"
+      },
+      {
+        "url": "/places/commons/gallery/monument-druzhby-03.jpg",
+        "author": "☭Acodered",
+        "source": "https://commons.wikimedia.org/wiki/File:Ufa_Monument_at_summer.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Летний вид со стороны лестницы"
+      }
+    ]
   },
   "mramornoe-ozero": {
     "name": "Мраморное озеро",
@@ -1324,7 +2106,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Near_spring_in_gorge_Muradymsko.jpg",
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/muradym-01.jpg",
+        "author": "Katikarpi",
+        "source": "https://commons.wikimedia.org/wiki/File:Мурадымовское_ущельe.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Вид в глубину Мурадымовского ущелья"
+      },
+      {
+        "url": "/places/commons/gallery/muradym-02.jpg",
+        "author": "Aydar Daminov",
+        "source": "https://commons.wikimedia.org/wiki/File:Мурадымовское_ущелье.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Скалистый гребень"
+      },
+      {
+        "url": "/places/commons/gallery/muradym-03.jpg",
+        "author": "Игорь326",
+        "source": "https://commons.wikimedia.org/wiki/File:Мурадымовское_ущелье_-Скала.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Стены ущелья"
+      }
+    ]
   },
   "muzey-salavata-yulaeva": {
     "name": "Музей Салавата Юлаева",
@@ -1339,7 +2147,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Salavat_Yulayev_museum_in_Maloyaz.jpg",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/muzey-salavata-yulaeva-01.jpg",
+        "author": "HalanTul",
+        "source": "https://commons.wikimedia.org/wiki/File:Salavat_Yulaev_Tumele_31.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Скульптуры у музея Салавата Юлаева"
+      },
+      {
+        "url": "/places/commons/gallery/muzey-salavata-yulaeva-02.jpg",
+        "author": "HalanTul",
+        "source": "https://commons.wikimedia.org/wiki/File:Salavat_Yulaev_Tumele_17.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Экспонаты музея в Малоязе"
+      }
+    ]
   },
   "naberezhnaya-reki-ashkadar-solyanaya-pristan": {
     "name": "Набережная реки Ашкадар «Соляная пристань»",
@@ -1349,7 +2175,15 @@
       53.615726,
       55.967186
     ],
-    "source": "https://irgrb.ru/str_ashkadar"
+    "source": "https://irgrb.ru/str_ashkadar",
+    "photo": {
+      "url": "/places/commons/naberezhnaya-reki-ashkadar-solyanaya-pristan.jpg",
+      "author": "Автор неизвестен",
+      "source": "https://commons.wikimedia.org/wiki/File:Sterlitamak_30.jpg",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "caption": "Архивный вид Стерлитамака с реки Ашкадар"
+    }
   },
   "naberezhnaya-reki-sterli": {
     "name": "Набережная реки Стерли",
@@ -1359,7 +2193,15 @@
       53.619012,
       55.944419
     ],
-    "source": "https://www.openstreetmap.org/way/778707692"
+    "source": "https://www.openstreetmap.org/way/778707692",
+    "photo": {
+      "url": "/places/commons/naberezhnaya-reki-sterli.jpg",
+      "author": "WadPol",
+      "source": "https://commons.wikimedia.org/wiki/File:Стерля_1.JPG",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "caption": "Река Стерля в городской черте Стерлитамака"
+    }
   },
   "nadezhdino-aksakov": {
     "name": "Музей семьи Аксаковых в Надеждино",
@@ -1379,7 +2221,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Башкортостан_Белебеевский_район_с.Надеждино_музей_семьи_Аксаковых_2.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/nadezhdino-aksakov-01.jpg",
+        "author": "Azmanova Natalia",
+        "source": "https://commons.wikimedia.org/wiki/File:Башкортостан_Белебеевский_район_с.Надеждино_музей_семьи_Аксаковых.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Усадебный дом в Надеждино"
+      },
+      {
+        "url": "/places/commons/gallery/nadezhdino-aksakov-02.jpg",
+        "author": "Баныу",
+        "source": "https://commons.wikimedia.org/wiki/File:Надеждино._Сиркәү.Аксаковтар_музейы.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Усадьба и церковь"
+      }
+    ]
   },
   "narystau": {
     "name": "Гора Нарыстау",
@@ -1400,7 +2260,33 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Мечеть_в_Нарыстау.jpg",
       "caption": "Мечеть у подножия горы Нарыстау"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/narystau-01.jpg",
+        "author": "Фәниә",
+        "source": "https://commons.wikimedia.org/wiki/File:Нарыҫтау._Сәхәбәләр_ерләнгән_тау.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "На вершине Нарыстау"
+      },
+      {
+        "url": "/places/commons/gallery/narystau-02.jpg",
+        "author": "Тутыйғош",
+        "source": "https://commons.wikimedia.org/wiki/File:Целебный_родник_в_Нарыстау.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Родник в Нарыстау"
+      },
+      {
+        "url": "/places/commons/gallery/narystau-03.jpg",
+        "author": "Тутыйғош",
+        "source": "https://commons.wikimedia.org/wiki/File:Внутри_мечети_на_Нарыстау.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Внутри мечети"
+      }
+    ]
   },
   "national-museum-ufa": {
     "name": "Национальный музей Республики Башкортостан",
@@ -1419,7 +2305,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Bashkortostan_National_Museum_(March_2025)_-0_24.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/national-museum-ufa-01.jpg",
+        "author": "Vyacheslav Bukharov",
+        "source": "https://commons.wikimedia.org/wiki/File:Bashkortostan_National_Museum_(March_2025)_-0_15.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "В зале Национального музея"
+      },
+      {
+        "url": "/places/commons/gallery/national-museum-ufa-02.jpg",
+        "author": "Vyacheslav Bukharov",
+        "source": "https://commons.wikimedia.org/wiki/File:Bashkortostan_National_Museum_(March_2025)_-0_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Музейные витрины"
+      },
+      {
+        "url": "/places/commons/gallery/national-museum-ufa-03.jpg",
+        "author": "Vyacheslav Bukharov",
+        "source": "https://commons.wikimedia.org/wiki/File:Bashkortostan_National_Museum_(March_2025)_-0_1.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Фрагмент экспозиции"
+      }
+    ]
   },
   "neftekamsk-peter-paul": {
     "name": "Петропавловская церковь в Касёво",
@@ -1439,7 +2351,17 @@
       "source": "https://commons.wikimedia.org/wiki/File:Петропавловская_церковь,_вид_сбоку.JPG",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/neftekamsk-peter-paul-01.jpg",
+        "author": "Сусанин",
+        "source": "https://commons.wikimedia.org/wiki/File:Петропавловская_церковь,_фас.JPG",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Вид на колокольню"
+      }
+    ]
   },
   "nesterov-museum": {
     "name": "Художественный музей имени М. В. Нестерова",
@@ -1458,7 +2380,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Nesterov's_art_museum_in_Ufa_(March_2025)_-0_1.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/nesterov-museum-01.jpg",
+        "author": "Ayratayrat",
+        "source": "https://commons.wikimedia.org/wiki/File:Bashkir_State_Art_Museum.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Вход в музей Нестерова"
+      },
+      {
+        "url": "/places/commons/gallery/nesterov-museum-02.jpg",
+        "author": "Bogdanov-62",
+        "source": "https://commons.wikimedia.org/wiki/File:Ufa_20190822_142741.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Музейный двор"
+      }
+    ]
   },
   "nikolo-berezovka-church": {
     "name": "Никольская церковь в Николо-Берёзовке",
@@ -1478,7 +2418,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Церковь_Н-Б.jpg",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/nikolo-berezovka-church-01.jpg",
+        "author": "Alexxx1979",
+        "source": "https://commons.wikimedia.org/wiki/File:Kama_River._Nikolo-Beryozovka._Saint_Nicholas_Church_P6253042_2575.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Храм со стороны Камы"
+      },
+      {
+        "url": "/places/commons/gallery/nikolo-berezovka-church-02.jpg",
+        "author": "Galey89",
+        "source": "https://commons.wikimedia.org/wiki/File:Никольский_Храм,_краснокамский_район.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Церковь и колокольня"
+      }
+    ]
   },
   "novobelokatay-archangel": {
     "name": "Михаило-Архангельская церковь в Новобелокатае",
@@ -1530,7 +2488,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Озеро_Нугуш_Башкирия_02.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/nugush-01.jpg",
+        "author": "Tsibin Konstantin",
+        "source": "https://commons.wikimedia.org/wiki/File:Falcon_Cliff.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Соколиная скала над Нугушем"
+      },
+      {
+        "url": "/places/commons/gallery/nugush-02.jpg",
+        "author": "Ilshat Saitgalin",
+        "source": "https://commons.wikimedia.org/wiki/File:Nugush7.jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Скальный берег"
+      },
+      {
+        "url": "/places/commons/gallery/nugush-03.jpg",
+        "author": "aptup",
+        "source": "https://commons.wikimedia.org/wiki/File:Нугуш,_\"Лесная_Сказка\"_2010-05-15_-_panoramio_(9).jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Вид на берег с воды"
+      }
+    ]
   },
   "okhlebininskaya-peschera": {
     "name": "Охлебининская пещера",
@@ -1545,7 +2529,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Вход_в_оп.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/okhlebininskaya-peschera-01.jpg",
+        "author": "Игорь326",
+        "source": "https://commons.wikimedia.org/wiki/File:Охлебининская_пещера.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Внутри Охлебининской пещеры"
+      },
+      {
+        "url": "/places/commons/gallery/okhlebininskaya-peschera-02.jpg",
+        "author": "Salminufa",
+        "source": "https://commons.wikimedia.org/wiki/File:Охлебинская_пещера.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Скальный свод у входа"
+      }
+    ]
   },
   "oktyabrsky-devon": {
     "name": "Здание гостиницы «Девон»",
@@ -1577,7 +2579,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Башкирский_театр_оперы_и_балета.JPG",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/opera-ufa-01.jpg",
+        "author": "Vyacheslav Bukharov",
+        "source": "https://commons.wikimedia.org/wiki/File:Aksakov_People's_House_in_Ufa_(March_2025)_-0_1.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Здание театра со стороны улицы"
+      },
+      {
+        "url": "/places/commons/gallery/opera-ufa-02.jpg",
+        "author": "Александр Байдуков",
+        "source": "https://commons.wikimedia.org/wiki/File:Ufa,_People's_House_of_S._T._Aksakov.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Детали кирпичного фасада"
+      }
+    ]
   },
   "ozero-rodnik-sarva": {
     "name": "Озеро-родник Сарва",
@@ -1592,7 +2612,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Сарва_20150307_4.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/ozero-rodnik-sarva-01.jpg",
+        "author": "Игорь326",
+        "source": "https://commons.wikimedia.org/wiki/File:Источник_Сарва_с_высоты_40м.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Сарва с высоты"
+      },
+      {
+        "url": "/places/commons/gallery/ozero-rodnik-sarva-02.jpg",
+        "author": "Игорь326",
+        "source": "https://commons.wikimedia.org/wiki/File:Источник_Сарва-1.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Берег озера летом"
+      }
+    ]
   },
   "ozero-shamsutdin-shamshadin": {
     "name": "Озеро Шамсутдин (Шамшадин)",
@@ -1607,7 +2645,25 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Озеро_Шамсутдин,_Бирский_район.jpg"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/ozero-shamsutdin-shamshadin-01.jpg",
+        "author": "Elvinka89",
+        "source": "https://commons.wikimedia.org/wiki/File:Fishermen_on_Lake_Shamsutdin.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Рыбаки на берегу Шамсутдина"
+      },
+      {
+        "url": "/places/commons/gallery/ozero-shamsutdin-shamshadin-02.jpg",
+        "author": "Vasily Astanin",
+        "source": "https://commons.wikimedia.org/wiki/File:ShamsutdinLakeNight.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Озеро после заката"
+      }
+    ]
   },
   "ozero-shingak-kul": {
     "name": "Озеро Шингак-Куль",
@@ -1704,7 +2760,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Pavlovskaya_Dam_Left.jpg",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/pavlovskoe-vodokhranilische-i-pavlovskaya-ges-01.jpg",
+        "author": "ZUFAr",
+        "source": "https://commons.wikimedia.org/wiki/File:Павловская_ГЭС.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Сброс воды на Павловской ГЭС"
+      },
+      {
+        "url": "/places/commons/gallery/pavlovskoe-vodokhranilische-i-pavlovskaya-ges-02.jpg",
+        "author": "Николай Максимович",
+        "source": "https://commons.wikimedia.org/wiki/File:Павловская_ГЭС_-_panoramio.jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Сооружения гидроузла"
+      }
+    ]
   },
   "pivovarnya-shikhan": {
     "name": "Пивоварня «Шихан»",
@@ -1732,7 +2806,15 @@
     ],
     "source": "https://www.openstreetmap.org/way/797346017",
     "coordinate_note": "Подвесной мост через Дёму у Бочкарёвки. Перед поездкой уточните состояние перехода.",
-    "location_source": "https://terravia.ru/v-bashkortostane-podvesnoy-most-khranit-legendu-2026-10-15"
+    "location_source": "https://terravia.ru/v-bashkortostane-podvesnoy-most-khranit-legendu-2026-10-15",
+    "photo": {
+      "url": "/places/commons/podvesnoy-most-cherez-reku-dyoma.jpg",
+      "author": "Kirill Vechkasov",
+      "source": "https://commons.wikimedia.org/wiki/File:Мост_Дёма_Бочкаревка.jpg",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "caption": "Подвесной мост через Дёму у Бочкарёвки"
+    }
   },
   "rifovyy-massiv-zmeinye-gory": {
     "name": "Рифовый массив «Змеиные горы»",
@@ -1765,7 +2847,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Русский_драмтеатр_в_Стерлитамаке.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/russkiy-dramaticheskiy-teatr-01.jpg",
+        "author": "JuliaAstafieva",
+        "source": "https://commons.wikimedia.org/wiki/File:Дом_Дьякова_(ныне_драм.театр)._Вход_для_сотрудников.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Главный вход в театр"
+      },
+      {
+        "url": "/places/commons/gallery/russkiy-dramaticheskiy-teatr-02.jpg",
+        "author": "Druchina.Polina",
+        "source": "https://commons.wikimedia.org/wiki/File:Улица_Худайбердина_,_дом_18.JPG",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Исторический фасад здания"
+      }
+    ]
   },
   "salavat-garden-ufa": {
     "name": "Сад Салавата Юлаева",
@@ -1784,7 +2884,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Salavat_Yulayev_Garden_in_Ufa_(March_2025)_-0.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/salavat-garden-ufa-01.jpg",
+        "author": "Абулгатина Марина",
+        "source": "https://commons.wikimedia.org/wiki/File:Беседка_в_ночном_парке.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Беседка в вечерней подсветке"
+      },
+      {
+        "url": "/places/commons/gallery/salavat-garden-ufa-02.jpg",
+        "author": "Qweasdqwe",
+        "source": "https://commons.wikimedia.org/wiki/File:Sad_Salavata_Ulaeva.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Ворота сада"
+      },
+      {
+        "url": "/places/commons/gallery/salavat-garden-ufa-03.jpg",
+        "author": "Zmrzlinax42",
+        "source": "https://commons.wikimedia.org/wiki/File:Вид_с_моста_в_саду_имени_Крупской.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Вид на мост через Белую"
+      }
+    ]
   },
   "salavat-neftekhimik": {
     "name": "Дворец культуры «Нефтехимик»",
@@ -1804,7 +2930,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:DK_Neftehimik_salavat.JPG",
       "license": "CC0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/salavat-neftekhimik-01.jpg",
+        "author": "PressGPNS",
+        "source": "https://commons.wikimedia.org/wiki/File:DKneftehimik.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Площадь перед дворцом культуры"
+      },
+      {
+        "url": "/places/commons/gallery/salavat-neftekhimik-02.jpg",
+        "author": "BIM468s",
+        "source": "https://commons.wikimedia.org/wiki/File:Г.Салават,_ДК._Нефтехимиков.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Главный вход"
+      }
+    ]
   },
   "salavat-yulaev-nechaeva": {
     "name": "Памятник Салавату Юлаеву работы Тамары Нечаевой",
@@ -1824,7 +2968,17 @@
       "source": "https://commons.wikimedia.org/wiki/File:Памятник_Салавату_Юлаеву_(авт._Нечаева)_2_вариант.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/salavat-yulaev-nechaeva-01.jpg",
+        "author": "Kuchkarov ildus",
+        "source": "https://commons.wikimedia.org/wiki/File:Памятник_Салавату_Юлаеву_(авт._Нечаева).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Памятник Салавату Юлаеву в сквере"
+      }
+    ]
   },
   "selo-klyashevo-i-gora-devichya-kyzlar-tau-selo-klyashevo": {
     "name": "Село Кляшево и гора Девичья (Кызлар-Тау) Село Кляшево",
@@ -1836,12 +2990,30 @@
     "coordinate_note": "Метка показывает село Кляшево. Для горы Кызлар-Тау нужен отдельный ориентир.",
     "photo": {
       "url": "/places/commons/selo-klyashevo-i-gora-devichya-kyzlar-tau-selo-klyashevo.jpg",
-      "author": "Ansar Mursyukaev",
+      "author": "Visem",
+      "source": "https://commons.wikimedia.org/wiki/File:Klyash_3.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Мечеть_Села_Кляшево.jpg",
-      "caption": "Мечеть в селе Кляшево"
-    }
+      "caption": "Мечеть в селе Кляшево Чишминского района"
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/selo-klyashevo-i-gora-devichya-kyzlar-tau-selo-klyashevo-01.jpg",
+        "author": "Visem",
+        "source": "https://commons.wikimedia.org/wiki/File:Klyash_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Дорога через Кляшево"
+      },
+      {
+        "url": "/places/commons/gallery/selo-klyashevo-i-gora-devichya-kyzlar-tau-selo-klyashevo-02.jpg",
+        "author": "Visem",
+        "source": "https://commons.wikimedia.org/wiki/File:Klyash_4.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "На въезде в село"
+      }
+    ]
   },
   "sharan-reservoir": {
     "name": "Шаранское водохранилище",
@@ -1896,7 +3068,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Выход_из_Каповой.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/shulgan-tash-01.jpg",
+        "author": "SoloveiYegor",
+        "source": "https://commons.wikimedia.org/wiki/File:The_Shulgan_River.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Река Шульган у скального свода"
+      },
+      {
+        "url": "/places/commons/gallery/shulgan-tash-02.jpg",
+        "author": "SoloveiYegor",
+        "source": "https://commons.wikimedia.org/wiki/File:Kapova_Cave_(Portal).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Вид из входного грота"
+      },
+      {
+        "url": "/places/commons/gallery/shulgan-tash-03.jpg",
+        "author": "Зөлхизә96",
+        "source": "https://commons.wikimedia.org/wiki/File:\"Шүлгән-_таш\"мәмерйәһенең_эсендәге_күл.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Вода у подножия скалы"
+      }
+    ]
   },
   "sibay-philharmonic": {
     "name": "Здание Сибайской филармонии",
@@ -1916,7 +3114,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Фронтальный_вид_филармонии.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/sibay-philharmonic-01.jpg",
+        "author": "Саиткулов Рустам",
+        "source": "https://commons.wikimedia.org/wiki/File:Philharmonic_building-2001.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Филармония зимой"
+      },
+      {
+        "url": "/places/commons/gallery/sibay-philharmonic-02.jpg",
+        "author": "Эл22",
+        "source": "https://commons.wikimedia.org/wiki/File:Вид_вблизи.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Колоннада главного фасада"
+      }
+    ]
   },
   "skala-kalim-uskan": {
     "name": "Скала Калим-Ускан",
@@ -1931,7 +3147,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Калим-Ускан.jpg",
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/skala-kalim-uskan-01.jpg",
+        "author": "Trans_X",
+        "source": "https://commons.wikimedia.org/wiki/File:Salavat_Cave.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Пещера Салавата в скале Калим-Ускан"
+      },
+      {
+        "url": "/places/commons/gallery/skala-kalim-uskan-02.jpg",
+        "author": "Kudrjashov Andrey",
+        "source": "https://commons.wikimedia.org/wiki/File:Макарово_Вид_с_горы_над_п.Салавата_-_panoramio_-_Kudrjashov_Andrey_(1).jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Вид со скалы на речную долину"
+      }
+    ]
   },
   "skala-salavata": {
     "name": "Скала Салавата",
@@ -1947,7 +3181,25 @@
       54.521191,
       56.346866
     ],
-    "source": "https://dots-map.com/lokatsii/chto-posmotret-v-iglinskom-rajone/"
+    "source": "https://dots-map.com/lokatsii/chto-posmotret-v-iglinskom-rajone/",
+    "photo": {
+      "url": "/places/commons/skaly-malyy-i-bolshoy-kolpaki.jpg",
+      "author": "Salminufa",
+      "source": "https://commons.wikimedia.org/wiki/File:Вид_с_большого_колпака.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "caption": "Вид с Большого Колпака на Белую"
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/skaly-malyy-i-bolshoy-kolpaki-01.jpg",
+        "author": "Salminufa",
+        "source": "https://commons.wikimedia.org/wiki/File:Блшклп.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Скальный уступ над рекой"
+      }
+    ]
   },
   "skaly-ukly-kaya": {
     "name": "Скалы Уклы-Кая",
@@ -1964,7 +3216,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Rock_Uklykaya,_Tash-Asty.jpg",
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/skaly-ukly-kaya-01.jpg",
+        "author": "Vasily Astanin",
+        "source": "https://commons.wikimedia.org/wiki/File:Near_the_Ukly-Kaya_rock,_road_to_Taishevo.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Дорога у подножия Уклы-Кая"
+      },
+      {
+        "url": "/places/commons/gallery/skaly-ukly-kaya-02.jpg",
+        "author": "Vasily Astanin",
+        "source": "https://commons.wikimedia.org/wiki/File:Таш-Асты_со_скалы_Уклыкая_01.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Село Таш-Асты с вершины скалы"
+      }
+    ]
   },
   "skulptura-vechnaya-lyubov": {
     "name": "Скульптура «Вечная любовь»",
@@ -1985,12 +3255,72 @@
       53.627282,
       55.922354
     ],
-    "source": "https://www.komandirovka.ru/sights/sterlitamak/alleya-slavyi/"
+    "source": "https://www.komandirovka.ru/sights/sterlitamak/alleya-slavyi/",
+    "photo": {
+      "url": "/places/commons/skver-imeni-marshala-g-k-zhukova.jpg",
+      "author": "Рәшиҙә Ғизәтуллина",
+      "source": "https://commons.wikimedia.org/wiki/File:Маршал_Советского_Союза_Г.К.Жуков.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "caption": "Бюст маршала Жукова"
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/skver-imeni-marshala-g-k-zhukova-01.jpg",
+        "author": "Aidar254",
+        "source": "https://commons.wikimedia.org/wiki/File:Парк_имени_Жукова_город_Стерлитамак4.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Мемориальные плиты"
+      },
+      {
+        "url": "/places/commons/gallery/skver-imeni-marshala-g-k-zhukova-02.jpg",
+        "author": "Рәшиҙә Ғизәтуллина",
+        "source": "https://commons.wikimedia.org/wiki/File:Стәрлетамаҡ_ҡалаһында_Г._К._Жуков_исемендәге_сквер.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Вход в сквер"
+      },
+      {
+        "url": "/places/commons/gallery/skver-imeni-marshala-g-k-zhukova-03.jpg",
+        "author": "Рәшиҙә Ғизәтуллина",
+        "source": "https://commons.wikimedia.org/wiki/File:Һуғыш_йылдары_балаларына.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Памятник детям войны"
+      }
+    ]
   },
   "skver-salavata-yulaeva-istoricheskaya-ploschad": {
     "name": "Сквер Салавата Юлаева (Историческая площадь)",
     "previous_region": "Стерлитамакский район",
-    "region": "г. Стерлитамак"
+    "region": "г. Стерлитамак",
+    "photo": {
+      "url": "/places/commons/skver-salavata-yulaeva-istoricheskaya-ploschad.jpg",
+      "author": "ZUFAr",
+      "source": "https://commons.wikimedia.org/wiki/File:Стерлитамак_ул.Карла_Маркса.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "caption": "Историческая площадь со стороны улицы Карла Маркса, 2017 год"
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/skver-salavata-yulaeva-istoricheskaya-ploschad-01.jpg",
+        "author": "ZUFAr",
+        "source": "https://commons.wikimedia.org/wiki/File:Сквер_в_Стерлитамаке2.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Сквер у кинотеатра «Салават», 2017 год"
+      },
+      {
+        "url": "/places/commons/gallery/skver-salavata-yulaeva-istoricheskaya-ploschad-02.jpg",
+        "author": "ZUFAr",
+        "source": "https://commons.wikimedia.org/wiki/File:Памятник_Стерлитамаку2.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Стела в историческом центре, 2017 год"
+      }
+    ]
   },
   "sobor-ikony-kazanskoy-bozhey-materi": {
     "name": "Собор иконы Казанской божьей матери",
@@ -2027,7 +3357,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Старая_мечеть_в_Стерлитмаке.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/staraya-mechet-01.jpg",
+        "author": "ZUFAr",
+        "source": "https://commons.wikimedia.org/wiki/File:Старая_мечеть_в_Стерлитамаке1.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Старая мечеть в Стерлитамаке зимой"
+      },
+      {
+        "url": "/places/commons/gallery/staraya-mechet-02.jpg",
+        "author": "Сайда Ахметвалиева",
+        "source": "https://commons.wikimedia.org/wiki/File:Стерлитамак_,Мечеть,ул.латыпова_47_(10).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Молитвенный зал"
+      }
+    ]
   },
   "starinnyy-zheleznodorozhnyy-vokzal-stantsii-chishmy": {
     "name": "Старинный железнодорожный вокзал станции Чишмы",
@@ -2044,7 +3392,25 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Станция_Чимшы_(вид_из_поезда)ii.jpg",
       "caption": "Вокзал со стороны железной дороги"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/starinnyy-zheleznodorozhnyy-vokzal-stantsii-chishmy-01.jpg",
+        "author": "Visem",
+        "source": "https://commons.wikimedia.org/wiki/File:Chismy_20.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Станция Чишмы со стороны путей"
+      },
+      {
+        "url": "/places/commons/gallery/starinnyy-zheleznodorozhnyy-vokzal-stantsii-chishmy-02.jpg",
+        "author": "MikSed",
+        "source": "https://commons.wikimedia.org/wiki/File:Станция_Чимшы_(водонапорная_башня).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Водонапорная башня на станции"
+      }
+    ]
   },
   "sterlitamakskaya-kartinnaya-galereya": {
     "name": "Стерлитамакская картинная галерея",
@@ -2071,7 +3437,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Здание_городского_общественного_банка_(1).jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/sterlitamakskiy-istoriko-kraevedcheskiy-muzey-01.jpg",
+        "author": "JuliaAstafieva",
+        "source": "https://commons.wikimedia.org/wiki/File:Здание_городского_общественного_банка,_ныне_краеведческий_музей.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Фасад бывшего общественного банка"
+      },
+      {
+        "url": "/places/commons/gallery/sterlitamakskiy-istoriko-kraevedcheskiy-muzey-02.jpg",
+        "author": "ZUFAr",
+        "source": "https://commons.wikimedia.org/wiki/File:Краеведческий_музей_в_Стерлитамаке.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Здание музея со стороны улицы"
+      }
+    ]
   },
   "sterlitamakskoe-teatralno-kontsertnoe-obedinenie": {
     "name": "Стерлитамакское театрально-концертное объединение",
@@ -2089,7 +3473,17 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Башкирский_драматический_театр.jpg",
       "caption": "Башкирский драматический театр в Стерлитамаке"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/sterlitamakskoe-teatralno-kontsertnoe-obedinenie-01.jpg",
+        "author": "102RB",
+        "source": "https://commons.wikimedia.org/wiki/File:Стәрлетамаҡ_башҡорт_дәүләт_драма_театры.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Выступление у здания театра"
+      }
+    ]
   },
   "sterlitamakskoe-trolleybusnoe-upravlenie": {
     "name": "«Стерлитамакское троллейбусное управление»",
@@ -2108,7 +3502,25 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Trolza-5264.01_Stolitsa_(Sterlitamak).JPG",
       "caption": "Стерлитамакский троллейбус на конечной «Колхозный рынок»"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/sterlitamakskoe-trolleybusnoe-upravlenie-01.jpg",
+        "author": "Svetlov Artem",
+        "source": "https://commons.wikimedia.org/wiki/File:Sterlitamak_trolleybus_1253_2012-11_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Троллейбус на городском маршруте"
+      },
+      {
+        "url": "/places/commons/gallery/sterlitamakskoe-trolleybusnoe-upravlenie-02.jpg",
+        "author": "Svetlov Artem",
+        "source": "https://commons.wikimedia.org/wiki/File:Sterlitamak_trolleybus_1335_2012-11_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Троллейбусы на улицах Стерлитамака"
+      }
+    ]
   },
   "susaktau": {
     "name": "Гора Сусактау",
@@ -2127,7 +3539,17 @@
       "source": "https://commons.wikimedia.org/wiki/File:Сусак-тау.jpg",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/susaktau-01.jpg",
+        "author": "Тутыйғош",
+        "source": "https://commons.wikimedia.org/wiki/File:Гора_Сусактау.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Сусактау со стороны берёзовой рощи"
+      }
+    ]
   },
   "svyato-nikolskiy-kafedralnyy-sobor": {
     "name": "Свято-никольский кафедральный собор",
@@ -2156,7 +3578,25 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "source": "https://commons.wikimedia.org/wiki/File:Lake_Talkas.jpg"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/talkas-01.jpg",
+        "author": "Руслан Бурангулов",
+        "source": "https://commons.wikimedia.org/wiki/File:Baymaksky_District,_Republic_of_Bashkortostan,_Russia_-_panoramio_(18).jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Дорога к Талкасу"
+      },
+      {
+        "url": "/places/commons/gallery/talkas-02.jpg",
+        "author": "Руслан Бурангулов",
+        "source": "https://commons.wikimedia.org/wiki/File:Талкас_с_вершины_скалы_-_panoramio.jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Талкас с вершины скалы"
+      }
+    ]
   },
   "taraberdino-church": {
     "name": "Пророко-Ильинская церковь в Тарабердино",
@@ -2186,7 +3626,15 @@
       53.618894,
       55.968249
     ],
-    "source": "https://www.komandirovka.ru/sights/sterlitamak/tserkov-svyatoy-muchenitsyi-tatianyi/"
+    "source": "https://www.komandirovka.ru/sights/sterlitamak/tserkov-svyatoy-muchenitsyi-tatianyi/",
+    "photo": {
+      "url": "/places/commons/tatianinskaya-tserkov.jpg",
+      "author": "Автор неизвестен",
+      "source": "https://commons.wikimedia.org/wiki/File:Стерлитамак_Татьянинская_церковь_при_женской_богадельне_имени_Дмитрия_и_Татьяны_Федоровых.jpg",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "caption": "Татианинская церковь при женской богадельне, архивная фотография"
+    }
   },
   "tatyshly-library": {
     "name": "Татышлинская центральная библиотека",
@@ -2249,7 +3697,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Shihan_Toratau.jpg",
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/toratau-01.jpg",
+        "author": "Olegfoto-sk",
+        "source": "https://commons.wikimedia.org/wiki/File:Toratau_000046149.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Торатау под звёздным небом"
+      },
+      {
+        "url": "/places/commons/gallery/toratau-02.jpg",
+        "author": "Olegfoto-sk",
+        "source": "https://commons.wikimedia.org/wiki/File:Gora_Tra-tau,_Ishimbai_district.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Шихан перед грозой"
+      },
+      {
+        "url": "/places/commons/gallery/toratau-03.jpg",
+        "author": "Pesotsky",
+        "source": "https://commons.wikimedia.org/wiki/File:Sheehan_Toratau_02.jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Торатау со стороны поля"
+      }
+    ]
   },
   "torgovye-ryady-i-zhiloy-dom-bayazitovykh": {
     "name": "Торговые ряды и жилой дом Баязитовых",
@@ -2286,7 +3760,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Свято-Троицкий_кафедральный_собор,_Бирск_01.jpg",
       "license": "CC BY 4.0",
       "license_url": "https://creativecommons.org/licenses/by/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/trinity-birsk-01.jpg",
+        "author": "All-Chulpan",
+        "source": "https://commons.wikimedia.org/wiki/File:Собор_в_Бирске.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Собор в панораме Бирска"
+      },
+      {
+        "url": "/places/commons/gallery/trinity-birsk-02.jpg",
+        "author": "Valomeo",
+        "source": "https://commons.wikimedia.org/wiki/File:Вид_на_Свято-Троицкий_кафедральный_собор_со_стороны_Октябрьской_площади.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Колокольня и боковой фасад"
+      }
+    ]
   },
   "troitskiy-church": {
     "name": "Церковь в посёлке Троицком",
@@ -2370,7 +3862,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Стерлитамак,_Комсомольская,_67.JPG",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/uchilische-realnoe-01.jpg",
+        "author": "AnDari",
+        "source": "https://commons.wikimedia.org/wiki/File:Женская_гимназия_(1).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Здание бывшей женской гимназии на Комсомольской улице"
+      },
+      {
+        "url": "/places/commons/gallery/uchilische-realnoe-02.jpg",
+        "author": "JuliaAstafieva",
+        "source": "https://commons.wikimedia.org/wiki/File:Женская_гимназия_(Реальное_училище)_в_настоящее_время.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Главный вход в здание училища"
+      }
+    ]
   },
   "upkankul-askino": {
     "name": "Озеро и болото у села Упканкуль",
@@ -2409,7 +3919,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Озеро_Ургун_зимой.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/urgun-01.jpg",
+        "author": "Aisha Usmanova",
+        "source": "https://commons.wikimedia.org/wiki/File:Озеро_Ургун_летом.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "У воды на озере Ургун"
+      },
+      {
+        "url": "/places/commons/gallery/urgun-02.jpg",
+        "author": "Aisha Usmanova",
+        "source": "https://commons.wikimedia.org/wiki/File:Радуга_на_озере_Ургун.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Радуга над озером"
+      }
+    ]
   },
   "urochische-kyzyltash": {
     "name": "Урочище Кызылташ",
@@ -2434,7 +3962,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Усадьба_купца_Кузнецова.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/usadba-kuptsa-kuznetsova-01.jpg",
+        "author": "JuliaAstafieva",
+        "source": "https://commons.wikimedia.org/wiki/File:Усадьба_купца_Кузнецовав_настоящее_время.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Резной фасад усадьбы"
+      },
+      {
+        "url": "/places/commons/gallery/usadba-kuptsa-kuznetsova-02.jpg",
+        "author": "AnDari",
+        "source": "https://commons.wikimedia.org/wiki/File:Усадьба_купца_Кузнецова_(фрагмент_1).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Мемориальная доска"
+      },
+      {
+        "url": "/places/commons/gallery/usadba-kuptsa-kuznetsova-03.jpg",
+        "author": "negeon",
+        "source": "https://commons.wikimedia.org/wiki/File:Усадьба_купца_Кузнецова,_Стерлитамак.jpg",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "caption": "Деталь деревянного декора"
+      }
+    ]
   },
   "uspenskiy-svyato-georgievskiy-monastyr-svyatye-kustiki": {
     "name": "Успенский Свято-Георгиевский монастырь («Святые Кустики»)",
@@ -2450,7 +4004,33 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Монастырь_\"Святые_Кустики\".jpg",
       "caption": "Успенский собор монастыря"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/uspenskiy-svyato-georgievskiy-monastyr-svyatye-kustiki-01.jpg",
+        "author": "AlexandrovAV",
+        "source": "https://commons.wikimedia.org/wiki/File:Надвратный_храм.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Надвратный храм"
+      },
+      {
+        "url": "/places/commons/gallery/uspenskiy-svyato-georgievskiy-monastyr-svyatye-kustiki-02.jpg",
+        "author": "AlexandrovAV",
+        "source": "https://commons.wikimedia.org/wiki/File:Общий_вид_монастыря.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Монастырская стена"
+      },
+      {
+        "url": "/places/commons/gallery/uspenskiy-svyato-georgievskiy-monastyr-svyatye-kustiki-03.jpg",
+        "author": "AlexandrovAV",
+        "source": "https://commons.wikimedia.org/wiki/File:Вид_монастыря_с_северо-востока.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Монастырь зимой"
+      }
+    ]
   },
   "uste-reki-yaman-elga-i-chandarskie-peschery": {
     "name": "Устье реки Яман-Елга и Чандарские пещеры",
@@ -2506,7 +4086,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Victory_Park_in_Ufa_(March_2025)_-0.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/victory-park-ufa-01.jpg",
+        "author": "Абулгатина Марина",
+        "source": "https://commons.wikimedia.org/wiki/File:Вид_со_смотровой_площадки_в_парке_Победы.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Вид со смотровой площадки"
+      },
+      {
+        "url": "/places/commons/gallery/victory-park-ufa-02.jpg",
+        "author": "Султанаев Тимур",
+        "source": "https://commons.wikimedia.org/wiki/File:Парк_Победы_(город_Уфа).jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Мемориал на закате"
+      },
+      {
+        "url": "/places/commons/gallery/victory-park-ufa-03.jpg",
+        "author": "Vyacheslav Bukharov",
+        "source": "https://commons.wikimedia.org/wiki/File:Victory_Park_in_Ufa_(March_2025)_-0_6.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Стена памяти"
+      }
+    ]
   },
   "vodopad-kuk-karauk": {
     "name": "Водопад Кук-Караук",
@@ -2521,7 +4127,33 @@
       "source": "https://commons.wikimedia.org/wiki/File:Kuk-Karauk_waterfall.jpg",
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/vodopad-kuk-karauk-01.jpg",
+        "author": "Olegfoto-sk",
+        "source": "https://commons.wikimedia.org/wiki/File:Водопад_Кук_Караук_май_Ишимбайский_район_Башкортостана.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Кук-Караук в мае"
+      },
+      {
+        "url": "/places/commons/gallery/vodopad-kuk-karauk-02.jpg",
+        "author": "Регишка2095",
+        "source": "https://commons.wikimedia.org/wiki/File:Водопад_в_осеннее_время.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Каменистое русло осенью"
+      },
+      {
+        "url": "/places/commons/gallery/vodopad-kuk-karauk-03.jpg",
+        "author": "Shatov2012",
+        "source": "https://commons.wikimedia.org/wiki/File:Водопад_Кук-Караук,_Ишимбайский_район.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Поток между валунами"
+      }
+    ]
   },
   "vodyanaya-melnitsa-bratev-bushmarinykh": {
     "name": "Водяная мельница братьев Бушмариных",
@@ -2530,7 +4162,33 @@
       55.285075
     ],
     "source": "https://www.idilesom.com/bashkir/places/6880",
-    "coordinate_note": "Отмечен конец опубликованного маршрута к мельнице."
+    "coordinate_note": "Отмечен конец опубликованного маршрута к мельнице.",
+    "photo": {
+      "url": "/places/commons/vodyanaya-melnitsa-bratev-bushmarinykh.jpg",
+      "author": "Ted.ns",
+      "source": "https://commons.wikimedia.org/wiki/File:Мельница_братьев_Бушмариных.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "caption": "Мельница братьев Бушмариных в Дурасове"
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/vodyanaya-melnitsa-bratev-bushmarinykh-01.jpg",
+        "author": "Ted.ns",
+        "source": "https://commons.wikimedia.org/wiki/File:Заброшенная_мельница_у_старого_русла_реки_Дема.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Мельница у старого русла Дёмы"
+      },
+      {
+        "url": "/places/commons/gallery/vodyanaya-melnitsa-bratev-bushmarinykh-02.jpg",
+        "author": "Ted.ns",
+        "source": "https://commons.wikimedia.org/wiki/File:Заброшенная_мельница_в_Башкирии.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Деревянные механизмы внутри мельницы"
+      }
+    ]
   },
   "yanaul-iversky": {
     "name": "Иверско-Илиинский храм в Янауле",
@@ -2561,7 +4219,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:YanaulRailwayStation_(4).jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/yanaul-station-01.jpg",
+        "author": "CeeGee",
+        "source": "https://commons.wikimedia.org/wiki/File:YanaulRailwayStation_(2).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Паровоз у станции Янаул"
+      },
+      {
+        "url": "/places/commons/gallery/yanaul-station-02.jpg",
+        "author": "IZ387",
+        "source": "https://commons.wikimedia.org/wiki/File:Yanaul_station_(2022).jpg",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "caption": "Поезд на станционных путях"
+      }
+    ]
   },
   "yulandinskiy-vodopad": {
     "name": "Юландинский водопад",
@@ -2588,7 +4264,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Yumaguzino_Reservoir.jpg",
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/yumaguzino-01.jpg",
+        "author": "Oleg Chegodayev",
+        "source": "https://commons.wikimedia.org/wiki/File:Sakaska_island.jpg",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "caption": "Остров Сакаска"
+      },
+      {
+        "url": "/places/commons/gallery/yumaguzino-02.jpg",
+        "author": "Pesotsky",
+        "source": "https://commons.wikimedia.org/wiki/File:Yumaguzino_Dam.jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Панорама плотины"
+      }
+    ]
   },
   "yuraktau": {
     "name": "Шихан Юрактау",
@@ -2607,7 +4301,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Гора_Юрак-Тау_с_высоты_85м.jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/yuraktau-01.jpg",
+        "author": "Игорь326",
+        "source": "https://commons.wikimedia.org/wiki/File:Гора_Юрак-Тау,_восточный_склон.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Юрактау с высоты"
+      },
+      {
+        "url": "/places/commons/gallery/yuraktau-02.jpg",
+        "author": "Катерина Че",
+        "source": "https://commons.wikimedia.org/wiki/File:Гора_Юрак-Тау._Высота.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Скалистый склон шихана"
+      }
+    ]
   },
   "zabroshennaya-yaman-elginskaya-uzkokoleynaya-zheleznaya-doroga": {
     "name": "Заброшенная Яман-Елгинская узкоколейная железная дорога",
@@ -2624,7 +4336,17 @@
       "license_url": "https://creativecommons.org/licenses/by/3.0",
       "source": "https://commons.wikimedia.org/wiki/File:Ex-Narrow_gauge_railway.jpg",
       "caption": "Полотно разобранной узкоколейки"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/zabroshennaya-yaman-elginskaya-uzkokoleynaya-zheleznaya-doroga-01.jpg",
+        "author": "Шамиль Валеев - Sham…",
+        "source": "https://commons.wikimedia.org/wiki/File:Бывшее_село_Красивая_поляна,_Яман-Елгинская_узкоколейная_железная_дорога.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Бывшее село Красивая Поляна на линии узкоколейки"
+      }
+    ]
   },
   "zdanie-byvshey-zemskoy-upravy": {
     "name": "Здание бывшей Земской управы",
@@ -2641,7 +4363,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Здание_земской_управы_(1).jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/zdanie-byvshey-zemskoy-upravy-01.jpg",
+        "author": "AnDari",
+        "source": "https://commons.wikimedia.org/wiki/File:Здание_земской_управы_(фрагмент).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Декор верхнего этажа"
+      },
+      {
+        "url": "/places/commons/gallery/zdanie-byvshey-zemskoy-upravy-02.jpg",
+        "author": "Negeon",
+        "source": "https://commons.wikimedia.org/wiki/File:Negeon_-_Здание_земской_управы,_Стерлитамак.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Фасад Земской управы"
+      }
+    ]
   },
   "zdanie-kazyonnogo-vodochnogo-zavoda": {
     "name": "Здание казённого водочного завода",
@@ -2658,7 +4398,25 @@
       "source": "https://commons.wikimedia.org/wiki/File:Казённый_водочный_завод_(1).jpg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/zdanie-kazyonnogo-vodochnogo-zavoda-01.jpg",
+        "author": "AnDari",
+        "source": "https://commons.wikimedia.org/wiki/File:Казённый_водочный_завод_(фрагмент2).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Кладка и оконные проёмы"
+      },
+      {
+        "url": "/places/commons/gallery/zdanie-kazyonnogo-vodochnogo-zavoda-02.jpg",
+        "author": "AnDari",
+        "source": "https://commons.wikimedia.org/wiki/File:Казённый_водочный_завод_(2).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "caption": "Промышленные корпуса"
+      }
+    ]
   },
   "zilair-smelter": {
     "name": "Руины Преображенского медеплавильного завода",
@@ -2678,6 +4436,32 @@
       "source": "https://commons.wikimedia.org/wiki/File:Руины_завода_-_panoramio.jpg",
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0"
-    }
+    },
+    "gallery": [
+      {
+        "url": "/places/commons/gallery/zilair-smelter-01.jpg",
+        "author": "Pesotsky",
+        "source": "https://commons.wikimedia.org/wiki/File:Преображенский_завод_(последний_раз_работал_в_1908_году)_-_panoramio.jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Внутри заводского корпуса"
+      },
+      {
+        "url": "/places/commons/gallery/zilair-smelter-02.jpg",
+        "author": "Pesotsky",
+        "source": "https://commons.wikimedia.org/wiki/File:Цех_бывшего_Преображенского_медеплавильного_завода_-_panoramio.jpg",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "caption": "Арочные окна цеха"
+      },
+      {
+        "url": "/places/commons/gallery/zilair-smelter-03.jpg",
+        "author": "102RB",
+        "source": "https://commons.wikimedia.org/wiki/File:Преображенский_завод_в_Зилаире2.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "caption": "Кирпичные стены завода"
+      }
+    ]
   }
 }

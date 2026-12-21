@@ -56,7 +56,11 @@ LEGACY_PHOTOS = {
 }
 
 
-PHOTO_BY_URL = {row["photo"]["url"]: row["photo"] for row in CATALOG.values() if "photo" in row}
+PHOTO_BY_URL = {
+    photo["url"]: photo
+    for row in CATALOG.values() if "photo" in row
+    for photo in (row["photo"], *row.get("gallery", []))
+}
 
 
 class PhotoCredit(BaseModel):
@@ -70,6 +74,7 @@ class PhotoCredit(BaseModel):
 
 class AttractionResponse(BaseModel):
     photo_credit: PhotoCredit | None = None
+    gallery_credits: list[PhotoCredit] = Field(default_factory=list)
     coordinate_source: str | None = None
     coordinate_note: str | None = None
     location_source: str | None = None
@@ -81,6 +86,10 @@ class AttractionResponse(BaseModel):
             self.image_url = self.photos[0] if self.photos else LEGACY_PHOTOS.get(self.slug)
         if self.image_url in PHOTO_BY_URL:
             self.photo_credit = PhotoCredit(**PHOTO_BY_URL[self.image_url])
+        self.gallery_credits = [
+            PhotoCredit(**PHOTO_BY_URL[url]) for url in dict.fromkeys(self.photos or [])
+            if url != self.image_url and url in PHOTO_BY_URL
+        ]
         if record.get("point") == [self.latitude, self.longitude]:
             self.coordinate_source = record["source"]
             self.coordinate_note = record.get("coordinate_note")
@@ -144,7 +153,7 @@ class RouteResponse(BaseModel):
 
 
 def admin_photo(value: str) -> str:
-    return value if is_upload(value) else photo_url(value)
+    return value if value in PHOTO_BY_URL or is_upload(value) else photo_url(value)
 
 
 AdminPhoto = Annotated[str, Field(max_length=500), AfterValidator(admin_photo)]

@@ -42,6 +42,8 @@ docker exec bashkortostan-tourism-service python -m scripts.load_catalog --apply
 python infrastructure/check_catalog.py
 ```
 
+Импорт сохраняет галереи, изменённые через редактор. Для добавления снимков к существующему списку в одной карточке предусмотрен [параметр `--extend-gallery`](docs/catalog.md#седьмой-спринт).
+
 [Источники, правила обновления и результаты проверки](docs/catalog.md) · [Фотографии и лицензии](http://localhost:5173/credits)
 
 ## Карты

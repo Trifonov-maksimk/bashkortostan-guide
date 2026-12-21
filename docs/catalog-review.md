@@ -1,4 +1,4 @@
-# Сверка каталога четвёртого спринта
+# Сверка каталога седьмого спринта
 
 Это снимок каталога после импорта. Для текущей очереди откройте [места без координат](http://localhost:5173/admin?catalog=points) и [места без фото](http://localhost:5173/admin?catalog=photos). Ссылки в таблицах открывают поиск по уникальному идентификатору карточки. Для входа нужны права администратора.
 
@@ -22,7 +22,7 @@
 
 ## Фотографии
 
-Отсутствует 79 фотографий реальных мест. Отдельно в базе остались три тестовые записи. Перед публикацией проверьте право использования снимка и соответствие объекта. Для обложки можно выбрать файл с компьютера или вставить ссылку.
+Для 69 реальных мест пока нет фотографии. В список не включены две опубликованные тестовые записи и одна архивная. Перед публикацией проверьте право использования снимка и соответствие объекта. Для обложки можно выбрать файл с компьютера или вставить ссылку.
 
 | Территория | Карточка |
 |---|---|
@@ -43,7 +43,6 @@
 | Иглинский район | [Голубой карьер с белой глиной](http://localhost:5173/admin?catalog=all&place=goluboy-karer-s-beloy-glinoy) |
 | Иглинский район | [Мраморное озеро](http://localhost:5173/admin?catalog=all&place=mramornoe-ozero) |
 | Иглинский район | [Рифовый массив «Змеиные горы»](http://localhost:5173/admin?catalog=all&place=rifovyy-massiv-zmeinye-gory) |
-| Иглинский район | [Скалы Малый и Большой Колпаки](http://localhost:5173/admin?catalog=all&place=skaly-malyy-i-bolshoy-kolpaki) |
 | Илишевский район | [Сквер имени Мусы Гареева](http://localhost:5173/admin?catalog=all&place=gareev-square) |
 | Ишимбайский район | [Дом музей Ахмед-Заки Валиди](http://localhost:5173/admin?catalog=all&place=dom-muzey-akhmed-zaki-validi) |
 | Ишимбайский район | [Музей камня имени Ивана Скуина](http://localhost:5173/admin?catalog=all&place=muzey-kamnya-imeni-ivana-skuina) |
@@ -51,7 +50,6 @@
 | Калтасинский район | [Покровская церковь в Красном Холме](http://localhost:5173/admin?catalog=all&place=krasny-holm-pokrov) |
 | Караидельский район | [Михаило-Архангельская церковь в Байках](http://localhost:5173/admin?catalog=all&place=bayki-archangel) |
 | Кигинский район | [Троицкая церковь в Леузе](http://localhost:5173/admin?catalog=all&place=leuza-trinity) |
-| Куюргазинский район | [Ермолаевский парк](http://localhost:5173/admin?catalog=all&place=ermolaevo-park) |
 | Мишкинский район | [Никольская церковь в Константиново](http://localhost:5173/admin?catalog=all&place=konstantinovo-nikolskaya) |
 | Нуримановский район | [Красные Скалы](http://localhost:5173/admin?catalog=all&place=krasnye-skaly) |
 | Нуримановский район | [Мечеть «Шакирьян»](http://localhost:5173/admin?catalog=all&place=mechet-shakiryan) |
@@ -64,14 +62,12 @@
 | Стерлибашевский район | [Никольская церковь в Бондаревском](http://localhost:5173/admin?catalog=all&place=bondarevskoe-nikolskaya) |
 | Татышлинский район | [Татышлинская центральная библиотека](http://localhost:5173/admin?catalog=all&place=tatyshly-library) |
 | Хайбуллинский район | [Акъярское водохранилище](http://localhost:5173/admin?catalog=all&place=akyar-reservoir) |
-| Чишминский район | [Водяная мельница братьев Бушмариных](http://localhost:5173/admin?catalog=all&place=vodyanaya-melnitsa-bratev-bushmarinykh) |
 | Чишминский район | [Деревянная церковь Михаила Архангела в селе Бишкекво](http://localhost:5173/admin?catalog=all&place=derevyannaya-tserkov-mikhaila-arkhangela-v-sele-bishkekvo) |
 | Чишминский район | [Историко-краеведческий музей в Чишмах](http://localhost:5173/admin?catalog=all&place=istoriko-kraevedcheskiy-muzey-v-chishmakh) |
 | Чишминский район | [Кара-Якуповское городище](http://localhost:5173/admin?catalog=all&place=kara-yakupovskoe-gorodische) |
 | Чишминский район | [Карповый пруд в селе Енгалышево](http://localhost:5173/admin?catalog=all&place=karpovyy-prud-v-sele-engalyshevo) |
 | Чишминский район | [Мавзолей Малого Тура-хана (Кэшэнэ)](http://localhost:5173/admin?catalog=all&place=mavzoley-malogo-tura-khana-keshene) |
 | Чишминский район | [Озеро Шингак-Куль](http://localhost:5173/admin?catalog=all&place=ozero-shingak-kul) |
-| Чишминский район | [Подвесной мост через реку Дёма](http://localhost:5173/admin?catalog=all&place=podvesnoy-most-cherez-reku-dyoma) |
 | Чишминский район | [Храм Успения Пресвятой Богородицы](http://localhost:5173/admin?catalog=all&place=khram-uspeniya-presvyatoy-bogoroditsy) |
 | г. Агидель | [Парк Победы в Агидели](http://localhost:5173/admin?catalog=all&place=agidel-victory) |
 | г. Баймак | [Магазин Кабанова в Баймаке](http://localhost:5173/admin?catalog=all&place=baymak-kabanov) |
@@ -86,21 +82,15 @@
 | г. Межгорье | [Центр культуры и досуга «Центральный»](http://localhost:5173/admin?catalog=all&place=mezhgorye-centralnyi) |
 | г. Октябрьский | [Здание гостиницы «Девон»](http://localhost:5173/admin?catalog=all&place=oktyabrsky-devon) |
 | г. Стерлитамак | [«Термы в Громаде»](http://localhost:5173/admin?catalog=all&place=termy-v-gromade) |
-| г. Стерлитамак | [Аудиогид «Стерлитамак купеческий»](http://localhost:5173/admin?catalog=all&place=audiogid-sterlitamak-kupecheskiy) |
 | г. Стерлитамак | [Бронзовые гуси Стерлитамака](http://localhost:5173/admin?catalog=all&place=bronzovye-gusi-sterlitamaka) |
 | г. Стерлитамак | [Мечеть «Мухаммадсалим»](http://localhost:5173/admin?catalog=all&place=mechet-mukhammadsalim) |
-| г. Стерлитамак | [Набережная реки Ашкадар «Соляная пристань»](http://localhost:5173/admin?catalog=all&place=naberezhnaya-reki-ashkadar-solyanaya-pristan) |
-| г. Стерлитамак | [Набережная реки Стерли](http://localhost:5173/admin?catalog=all&place=naberezhnaya-reki-sterli) |
 | г. Стерлитамак | [Памятник первому учителю](http://localhost:5173/admin?catalog=all&place=pamyatnik-pervomu-uchitelyu) |
 | г. Стерлитамак | [Парк Победы](http://localhost:5173/admin?catalog=all&place=park-pobedy) |
 | г. Стерлитамак | [Парк имени С. М. Кирова](http://localhost:5173/admin?catalog=all&place=park-imeni-s-m-kirova) |
 | г. Стерлитамак | [Парк культуры и отдыха «Содовик»](http://localhost:5173/admin?catalog=all&place=park-kultury-i-otdykha-sodovik) |
 | г. Стерлитамак | [Свято-никольский кафедральный собор](http://localhost:5173/admin?catalog=all&place=svyato-nikolskiy-kafedralnyy-sobor) |
-| г. Стерлитамак | [Сквер Салавата Юлаева (Историческая площадь)](http://localhost:5173/admin?catalog=all&place=skver-salavata-yulaeva-istoricheskaya-ploschad) |
-| г. Стерлитамак | [Сквер имени маршала Г. К. Жукова](http://localhost:5173/admin?catalog=all&place=skver-imeni-marshala-g-k-zhukova) |
 | г. Стерлитамак | [Скульптура «Вечная любовь»](http://localhost:5173/admin?catalog=all&place=skulptura-vechnaya-lyubov) |
 | г. Стерлитамак | [Стерлитамакская картинная галерея](http://localhost:5173/admin?catalog=all&place=sterlitamakskaya-kartinnaya-galereya) |
-| г. Стерлитамак | [Татианинская церковь](http://localhost:5173/admin?catalog=all&place=tatianinskaya-tserkov) |
 | г. Стерлитамак | [Туристско-информационный центр](http://localhost:5173/admin?catalog=all&place=turistsko-informatsionnyy-tsentr) |
 | г. Стерлитамак | [Туроператор «Башгид»](http://localhost:5173/admin?catalog=all&place=turoperator-bashgid) |
 | г. Учалы | [Учалинский историко-краеведческий музей](http://localhost:5173/admin?catalog=all&place=uchaly-museum) |

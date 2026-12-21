@@ -176,6 +176,9 @@ export function AttractionPage({ slug }: { slug: string }) {
   const gallery = [...new Set([getAttractionImage(attraction), ...(attraction.photos ?? []).map(resolvePhotoUrl)].filter((url): url is string => Boolean(url)))]
   const index = Math.max(0, gallery.indexOf(selectedImage))
   const image = gallery[index]
+  const credit = image === attraction.photo_credit?.url
+    ? attraction.photo_credit
+    : attraction.gallery_credits?.find(photo => photo.url === image)
   const move = (step: number) => {
     if (gallery.length > 1) setSelectedImage(gallery[(index + step + gallery.length) % gallery.length])
   }
@@ -272,7 +275,7 @@ export function AttractionPage({ slug }: { slug: string }) {
             if (Math.abs(dx) > Math.max(45, Math.abs(dy))) move(dx < 0 ? 1 : -1)
           }}>
           {image
-            ? <img src={image} referrerPolicy="no-referrer" alt={attraction.name} fetchPriority="high" />
+            ? <img src={image} referrerPolicy="no-referrer" alt={credit?.caption || attraction.name} fetchPriority="high" />
             : <div className="place-detail-image-placeholder">
                 <Mountain size={54} />
                 <span>Фотография скоро появится</span>
@@ -290,10 +293,10 @@ export function AttractionPage({ slug }: { slug: string }) {
           <span className="section-label">{attraction.category.name}</span>
           <h1>{attraction.name}</h1>
           <p>{attraction.short_description}</p>
-          {attraction.photo_credit && image === attraction.photo_credit.url && (
-            <small className="source-line">{attraction.photo_credit.caption || 'Фото'} · <a href={attraction.photo_credit.source} target="_blank" rel="noreferrer">
-              {attraction.photo_credit.author}</a> · <a href={attraction.photo_credit.license_url} target="_blank" rel="noreferrer">
-              {attraction.photo_credit.license}</a> · Wikimedia Commons
+          {credit && (
+            <small className="source-line">{credit.caption || 'Фото'} · <a href={credit.source} target="_blank" rel="noreferrer">
+              {credit.author}</a> · <a href={credit.license_url} target="_blank" rel="noreferrer">
+              {credit.license}</a> · Wikimedia Commons
             </small>
           )}
           {gallery.length > 1 && <div className="place-gallery">{gallery.map((url, i) =>
