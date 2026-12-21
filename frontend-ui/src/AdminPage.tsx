@@ -453,6 +453,7 @@ function AdminPage() {
                     <div><strong>Поставьте отметку на карте</strong><span>Нажмите в нужном месте или перетащите метку.</span></div>
                     <Suspense fallback={<div className="coordinate-picker-loading">Загружаем карту…</div>}>
                       <CoordinatePickerMap
+                        key={editingAttractionId ?? 'new'}
                         value={{
                           latitude: form.latitude.trim() ? Number(form.latitude) : null,
                           longitude: form.longitude.trim() ? Number(form.longitude) : null,

@@ -26,6 +26,30 @@ def places(query=""):
             return result
 
 
+def check_boundaries(keys, cities):
+    path = "/bashkortostan-boundaries.geojson"
+    content = read(path)
+    assert content == (ROOT / "frontend-ui/public" / path[1:]).read_bytes()
+    data = json.loads(content)
+    assert data["type"] == "FeatureCollection"
+    features = data["features"]
+    assert len({feature["id"] for feature in features}) == len(features) == len(keys)
+    assert {feature["properties"]["key"] for feature in features} == keys
+    assert {f["properties"]["key"] for f in features if "center" in f["properties"]} == cities
+    for feature in features:
+        geometry = feature["geometry"]
+        assert geometry["type"] in ("Polygon", "MultiPolygon")
+        polygons = geometry["coordinates"]
+        if geometry["type"] == "Polygon":
+            polygons = [polygons]
+        assert polygons
+        for polygon in polygons:
+            assert polygon
+            for ring in polygon:
+                assert len(ring) >= 4 and ring[0] == ring[-1], feature["id"]
+                assert all(53 <= lon <= 60.01 and 51.5 <= lat <= 56.6 for lon, lat in ring), feature["id"]
+
+
 def check():
     svg = ElementTree.fromstring(read("/bashkortostan-regions.svg"))
     keys = {node.get("id") for node in svg.findall(".//{*}path[@id]")}
@@ -37,6 +61,7 @@ def check():
     cities = [r for r in regions if r["region_type"] == "город"]
     assert len(districts) == 54 and len(cities) == 21
     assert sum(c["parent_id"] in districts and not c["map_key"] for c in cities) == 12
+    check_boundaries(keys, {c["map_key"] for c in cities if c["map_key"]})
     catalog = places()
     assert len({p["id"] for p in catalog}) == len(catalog)
     direct = {p["region_id"] for p in catalog if p["coordinate_source"]}
@@ -88,7 +113,7 @@ def check():
             assert index == stop["position"] and point["coordinate_source"], route["slug"]
             assert point == api(f"/attractions/by-slug/{point['slug']}"), point["slug"]
             stops += 1
-    print(f"{len(regions)} territories, {len(direct)} with sourced places, {len(keys)} SVG features")
+    print(f"{len(regions)} territories, {len(direct)} with sourced places, {len(keys)} matching SVG and GeoJSON features")
     print(f"{len(catalog)} places, {len(covers)} local covers, {verified}/{total_points} sourced points")
     print(f"{galleries} galleries, {gallery_photos} credited gallery photos")
     print(f"{len(routes)} routes, {stops} stops")

@@ -324,7 +324,8 @@ export function AttractionPage({ slug }: { slug: string }) {
             {attraction.coordinate_note && <p>{attraction.coordinate_note}
               {attraction.location_source && <> <a className="inline-link" href={attraction.location_source} target="_blank" rel="noreferrer">Об источнике ↗</a></>}
             </p>}
-            <p>{attraction.latitude}, {attraction.longitude} · Схема местности
+            <p>{attraction.latitude}, {attraction.longitude} · <a className="inline-link" target="_blank" rel="noreferrer"
+              href={`https://www.openstreetmap.org/?mlat=${attraction.latitude}&mlon=${attraction.longitude}#map=14/${attraction.latitude}/${attraction.longitude}`}>OpenStreetMap ↗</a>
               {attraction.coordinate_source && <> · <a className="inline-link" href={attraction.coordinate_source} target="_blank" rel="noreferrer">Сверить координаты ↗</a></>}
             </p>
             <Suspense fallback={<p>Загружаем карту…</p>}><MiniMap value={{ latitude: attraction.latitude, longitude: attraction.longitude }} /></Suspense>
