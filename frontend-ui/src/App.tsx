@@ -587,7 +587,7 @@ function HomePage() {
         </div>
       )}
 
-      <section className="hero" data-weather={weather.mode} data-winter={weather.winter || undefined}>
+      <section className="hero" data-weather={weather.mode} data-season={weather.season}>
         <HeroAtmosphere />
         {weather.mode === 'storm' && <Lightning />}
         <img
@@ -597,7 +597,8 @@ function HomePage() {
           fetchPriority="high"
         />
 
-        <WeatherLayer mode={weather.mode} />
+        <span className="hero-spruces" aria-hidden="true" />
+        <WeatherLayer mode={weather.mode} season={weather.season} />
         <WeatherBadge {...weather} />
         <div className="hero-content">
           <div className="eyebrow">

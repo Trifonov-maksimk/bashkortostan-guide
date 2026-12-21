@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Cloud, CloudFog, CloudHail, CloudLightning, CloudRain, CloudSun, Snowflake, Sun } from 'lucide-react'
-import { previewLabels, usePreview, weatherLabels, type WeatherMode, type useWeather } from './weather'
+import { usePreview, type useWeather } from './weather'
+import { seasons, weatherLabels, type Preview, type Season, type WeatherMode } from './seasons'
 import './weather.css'
 
 const icons = {
-  clear: Sun, winterClear: Sun, partly: CloudSun, cloudy: Cloud, overcast: Cloud, fog: CloudFog,
+  clear: Sun, partly: CloudSun, cloudy: Cloud, overcast: Cloud, fog: CloudFog,
   snow: Snowflake, sleet: Snowflake, rain: CloudRain, storm: CloudLightning, hail: CloudHail,
 }
 
@@ -12,30 +13,50 @@ export function WeatherControls({ adminId }: { adminId: number }) {
   const { preview, select } = usePreview(adminId)
   const [open, setOpen] = useState(false)
   const [error, setError] = useState(false)
-  const Icon = preview ? icons[preview] : CloudSun
+  const Icon = preview.mode ? icons[preview.mode] : CloudSun
+  const active = preview.season || preview.mode
+  const selection = [preview.season && seasons[preview.season], preview.mode && weatherLabels[preview.mode]]
+    .filter(Boolean).join(' · ')
+  const update = (next: Preview) => {
+    try { select(next); setError(false) } catch { setError(true) }
+  }
   return <section className="weather-controls">
     <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-      <Icon size={18} />Погода на главной · {preview ? previewLabels[preview] : 'Авто'}<ChevronDown size={16} />
+      <Icon size={18} />Погода на главной · {selection || 'Авто'}<ChevronDown size={16} />
     </button>
     {open && <div>
-      <p>Предпросмотр виден только вам в этом браузере. В автоматическом режиме используется сводка аэропорта Уфы.</p>
-      <div className="weather-options">
-        {['auto', ...Object.keys(previewLabels)].map(mode => <button key={mode} type="button"
-          aria-pressed={(preview ?? 'auto') === mode} onClick={() => {
-            try { select(mode); setError(false) } catch { setError(true) }
-          }}>
-          {mode === 'auto' ? 'Авто' : previewLabels[mode as keyof typeof previewLabels]}
-        </button>)}
-      </div>
+      <p>Предпросмотр виден только вам в этом браузере. Автоматически сезон определяется по времени Уфы, погода — по сводке аэропорта.</p>
+      <fieldset>
+        <legend>Время года</legend>
+        <div className="weather-options">
+          <button type="button" aria-pressed={!preview.season} onClick={() => update({ mode: preview.mode })}>Авто</button>
+          {Object.entries(seasons).map(([season, label]) => <button key={season} type="button"
+            aria-pressed={preview.season === season} onClick={() => update({ ...preview, season: season as Season })}>
+            {label}
+          </button>)}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Погода</legend>
+        <div className="weather-options">
+          <button type="button" aria-pressed={!preview.mode} onClick={() => update({ season: preview.season })}>Авто</button>
+          {Object.entries(weatherLabels).map(([mode, label]) => <button key={mode} type="button"
+            aria-pressed={preview.mode === mode} onClick={() => update({ ...preview, mode: mode as WeatherMode })}>
+            {label}
+          </button>)}
+        </div>
+      </fieldset>
+      {active && <button type="button" onClick={() => update({})}>Сбросить предпросмотр</button>}
       {error && <p role="alert">Браузер не разрешил сохранить выбор.</p>}
       <a href="/" target="_blank" rel="noreferrer">Посмотреть на главной ↗</a>
     </div>}
   </section>
 }
 
-export function WeatherBadge({ mode, preview, observation }: ReturnType<typeof useWeather>) {
-  if (!mode) return null
-  const Icon = icons[mode]
+export function WeatherBadge({ mode, season, preview, observation }: ReturnType<typeof useWeather>) {
+  if (!mode && !preview) return null
+  const Icon = mode ? icons[mode] : CloudSun
+  const condition = mode ? weatherLabels[mode] : 'Нет сводки'
   const time = observation && new Date(observation.observed_at).toLocaleTimeString('ru-RU', {
     timeZone: 'Asia/Yekaterinburg', hour: '2-digit', minute: '2-digit',
   })
@@ -43,7 +64,7 @@ export function WeatherBadge({ mode, preview, observation }: ReturnType<typeof u
     target={preview ? undefined : '_blank'} rel="noreferrer"
     title={preview ? 'Выбрать погоду в админ-панели' : `Аэропорт Уфы · ${time} по местному времени · METAR UWUU`}>
     <Icon size={17} />
-    {preview ? `Предпросмотр · ${previewLabels[preview]}` : `Уфа · ${observation?.temperature} °C · ${weatherLabels[mode]}`}
+    {preview ? `Предпросмотр · ${seasons[season]} · ${condition}` : `Уфа · ${observation?.temperature} °C · ${condition}`}
   </a>
 }
 
@@ -63,7 +84,9 @@ export function Lightning() {
   </div>
 }
 
-function Precipitation({ mode }: { mode: WeatherMode }) {
+const wind = { spring: .13, summer: .07, autumn: .32, winter: .22 }
+
+function Precipitation({ mode, season }: { mode: WeatherMode, season: Season }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = ref.current
@@ -71,6 +94,7 @@ function Precipitation({ mode }: { mode: WeatherMode }) {
     if (!canvas || !ctx) return
     const reduce = matchMedia('(prefers-reduced-motion: reduce)')
     const hail = mode === 'hail'
+    const slant = wind[season] + (mode === 'storm' ? .16 : 0)
     const drops = Array.from({ length: mode === 'storm' ? 750 : 430 }, () => ({
       x: Math.random(), y: Math.random(), depth: .3 + Math.random() * .7,
       flake: mode === 'snow' || (mode === 'sleet' && Math.random() < .5),
@@ -89,7 +113,7 @@ function Precipitation({ mode }: { mode: WeatherMode }) {
         const drop = drops[i]
         const { flake, depth } = drop
         const speed = flake ? 90 : hail ? 560 : 850
-        const drift = flake ? -18 + 24 * Math.sin(now / 1600 + drop.y * 5) : -speed * .18
+        const drift = -speed * slant + (flake ? 24 * Math.sin(now / 1600 + drop.y * 5) : 0)
         drop.y = (drop.y + dt * depth * speed / height) % 1
         drop.x = (drop.x + dt * depth * drift / width + 1) % 1
         const x = drop.x * width
@@ -102,7 +126,7 @@ function Precipitation({ mode }: { mode: WeatherMode }) {
         } else {
           ctx.lineWidth = depth * 1.4
           ctx.moveTo(x, y)
-          ctx.lineTo(x + 4 * depth, y - 22 * depth)
+          ctx.lineTo(x + 22 * slant * depth, y - 22 * depth)
           ctx.stroke()
         }
       }
@@ -125,13 +149,13 @@ function Precipitation({ mode }: { mode: WeatherMode }) {
       observer.disconnect()
       reduce.removeEventListener('change', reset)
     }
-  }, [mode])
+  }, [mode, season])
   return <canvas ref={ref} aria-hidden="true" />
 }
 
-export function WeatherLayer({ mode }: { mode?: WeatherMode }) {
+export function WeatherLayer({ mode, season }: { mode?: WeatherMode, season: Season }) {
   if (!mode || mode === 'clear' || mode === 'partly') return null
   return <div className="weather-layer" aria-hidden="true">
-    {['rain', 'snow', 'sleet', 'hail', 'storm'].includes(mode) && <Precipitation mode={mode} />}
+    {['rain', 'snow', 'sleet', 'hail', 'storm'].includes(mode) && <Precipitation mode={mode} season={season} />}
   </div>
 }

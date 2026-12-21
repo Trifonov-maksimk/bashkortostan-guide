@@ -1,22 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { TOURISM_API } from './tourismApi'
-
-const conditions = {
-  partly: 'Малооблачно', cloudy: 'Облачно', overcast: 'Пасмурно',
-  rain: 'Дождь', snow: 'Снег', sleet: 'Мокрый снег', fog: 'Туман', storm: 'Гроза', hail: 'Град',
-}
-export const weatherLabels = { clear: 'Ясно', ...conditions }
-export type WeatherMode = keyof typeof weatherLabels
-export const previewLabels = { clear: 'Ясно летом', winterClear: 'Ясно зимой', ...conditions }
-type PreviewMode = keyof typeof previewLabels
-type Observation = { mode: WeatherMode, temperature: number, observed_at: string }
-
-const ufaMonth = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Yekaterinburg', month: 'numeric' })
-
-function isWinter(observation: Observation) {
-  const month = Number(ufaMonth.format(new Date(observation.observed_at)))
-  return month === 12 || month <= 2 || ((month === 11 || month === 3) && observation.temperature <= 0)
-}
+import { readPreview, resolveScene, weatherLabels, type Observation, type Preview } from './seasons'
 
 function subscribe(update: () => void) {
   window.addEventListener('storage', update)
@@ -32,17 +16,16 @@ export function usePreview(adminId?: number) {
   const preview = useSyncExternalStore(subscribe, () => {
     if (!key) return null
     try {
-      const mode = localStorage.getItem(key)
-      return mode && Object.hasOwn(previewLabels, mode) ? mode as PreviewMode : null
+      return localStorage.getItem(key)
     } catch { return null }
   })
-  function select(mode: string) {
+  function select({ season, mode }: Preview) {
     if (!key) return
-    if (Object.hasOwn(previewLabels, mode)) localStorage.setItem(key, mode)
+    if (season || mode) localStorage.setItem(key, (season ?? '') + ':' + (mode ?? ''))
     else localStorage.removeItem(key)
     window.dispatchEvent(new Event('weather-change'))
   }
-  return { preview, select }
+  return { preview: readPreview(preview), select }
 }
 
 export function useWeather(adminId?: number) {
@@ -63,7 +46,5 @@ export function useWeather(adminId?: number) {
     const timer = window.setInterval(update, 5 * 60 * 1000)
     return () => { controller.abort(); clearInterval(timer) }
   }, [])
-  const mode = preview === 'winterClear' ? 'clear' : preview ?? observation?.mode
-  const winter = preview ? preview === 'winterClear' : observation?.mode === 'clear' && isWinter(observation)
-  return { mode, winter, preview, observation }
+  return { ...resolveScene(observation, preview), observation }
 }
