@@ -5,7 +5,7 @@ export const PLACE_ZOOM = 14
 export const OSM_CREDIT = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>'
 
 // Only the background changes. All overlays stay in the same Leaflet EPSG:3857 view.
-export function addOsmBasemap(map: L.Map, recenter: () => void) {
+export function addOsmBasemap(map: L.Map, recenter: () => void, centerTitle = 'Вернуть карту к исходной точке') {
   const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: OSM_CREDIT,
     maxZoom: 19,
@@ -22,7 +22,7 @@ export function addOsmBasemap(map: L.Map, recenter: () => void) {
   label.append('OpenStreetMap')
   const center = L.DomUtil.create('button', 'osm-center', controls)
   center.type = 'button'
-  center.title = 'Вернуть карту к исходной точке'
+  center.title = centerTitle
   center.setAttribute('aria-label', center.title)
   center.onclick = recenter
   const notice = L.DomUtil.create('div', 'osm-notice', controls)

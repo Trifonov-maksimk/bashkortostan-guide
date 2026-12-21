@@ -90,6 +90,7 @@ export type TouristRouteStop = {
 
 export type TouristRoute = {
   id: number
+  travel_mode: 'auto' | 'pedestrian'
   name: string
   slug: string
   description: string

@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
+  Car,
   Mountain,
   Search,
   Sparkles,
@@ -43,6 +44,7 @@ import { ThemeToggle } from './ThemeToggle'
 import { AssistantChat } from './AssistantChat'
 
 const TourismMap = lazy(() => import('./TourismMap').then((module) => ({ default: module.TourismMap })))
+const TripPage = lazy(() => import('./TripPage'))
 
 // Cursor repulsion: adjust these distances (in CSS pixels) to tune the effect.
 const FIREFLY_ESCAPE_RADIUS = 250
@@ -248,6 +250,9 @@ function App() {
     return <AttractionPage slug={slug} />
   }
   if (window.location.pathname === '/credits') return <CreditsPage />
+  if (window.location.pathname.startsWith('/routes/')) {
+    return <Suspense fallback={<main className="section">Открываем маршруты…</main>}><TripPage /></Suspense>
+  }
   const regionMatch = window.location.pathname.match(/^\/regions\/(\d+)\/?$/)
   if (regionMatch) return <RegionPage id={Number(regionMatch[1])} />
   if (window.location.pathname !== '/') return <main className="section"><h1>Страница не найдена</h1><a href="/">На главную</a></main>
@@ -832,7 +837,11 @@ function HomePage() {
             <div>
               <span className="section-label">ПОДБОРКИ ДЛЯ ПУТЕШЕСТВИЯ</span>
               <h2>Маршруты <em>по Башкортостану</em></h2>
-              <p>Время ориентировочное, от первой остановки до последней. Перед выездом проверьте доступность дорог и режим посещения.</p>
+              <p>Откройте маршрут, чтобы увидеть путь по дорогам, расстояние и время в пути. Или соберите свою поездку.</p>
+              <div className="route-entry">
+                <a className="button-primary" href="/routes/new">Создать маршрут <ArrowRight size={17} /></a>
+                <a className="inline-link" href="/routes/mine">Мои маршруты</a>
+              </div>
             </div>
             {!routesLoading && !routesError && <span className="places-count">{filteredRoutes.length} {routeNoun(filteredRoutes.length)}</span>}
           </div>
@@ -871,11 +880,11 @@ function HomePage() {
                       : <div className="route-card-image route-card-image-placeholder"><Mountain size={30} /></div>}
                     <div className="route-card-content">
                       <div className="route-card-meta">
-                        <span><Footprints size={14} /> {route.difficulty}</span>
+                        <span>{route.travel_mode === 'pedestrian' ? <><Footprints size={14} /> Пешком</> : <><Car size={14} /> На машине</>} · {route.difficulty}</span>
                         {route.duration_hours != null && <span><Clock3 size={14} /> ≈ {route.duration_hours.toLocaleString('ru-RU')} ч</span>}
                         <span><MapPin size={14} /> {route.stops.length} {stopNoun(route.stops.length)}</span>
                       </div>
-                      <h3>{route.name}</h3>
+                      <h3><a href={`/routes/${route.id}`}>{route.name}</a></h3>
                       <p>{route.description}</p>
                       {(route.start_point || route.end_point) && <small className="route-card-endpoints">{route.start_point || 'Башкортостан'} → {route.end_point || 'Башкортостан'}</small>}
                       {expanded && (
@@ -892,6 +901,7 @@ function HomePage() {
                           ))}
                         </ol>
                       )}
+                      <a className="route-card-toggle route-map-link" href={`/routes/${route.id}`}><MapPin size={14} /> Открыть маршрут</a>
                       <button
                         className="route-card-toggle"
                         type="button"

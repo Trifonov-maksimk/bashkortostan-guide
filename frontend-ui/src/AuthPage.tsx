@@ -121,7 +121,8 @@ function AuthPage({ mode }: { mode: AuthMode }) {
         setMessage(result.message)
       } else {
         await postAuth('/auth/login', { email: email.trim(), password })
-        window.location.assign('/account')
+        const next = new URLSearchParams(window.location.search).get('next')
+        window.location.assign(next === 'trip' ? '/routes/new?draft=1' : next === 'trips' ? '/routes/mine' : '/account')
       }
     } catch (reason) {
       const errorMessage = reason instanceof Error ? reason.message : 'Не удалось выполнить запрос.'

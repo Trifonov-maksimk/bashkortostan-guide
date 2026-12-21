@@ -91,6 +91,24 @@ services:
       user-db:
         condition: service_healthy
 
+  routing:
+    image: ghcr.io/valhalla/valhalla-scripted@sha256:3a25135ec6f548812f558310a64accb5667e4b2668352d2d0a307f4c2e8c9f14
+    restart: unless-stopped
+    environment:
+      tile_urls: https://download.openstreetmap.fr/extracts/russia/volga_federal_district/bashkortostan_republic.osm.pbf
+      server_threads: "3"
+      use_tiles_ignore_pbf: "True"
+      build_time_zones: "False"
+      build_elevation: "False"
+    volumes:
+      - routing_data:/custom_files
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8002/status"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10m
+      retries: 4
+
   tourism-service:
     build:
       context: ..
@@ -108,11 +126,14 @@ services:
       FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
       USER_SERVICE_URL: http://user-service:8000
       PLACE_MEDIA_DIR: /data/places
+      ROUTING_URL: http://routing:8002
     volumes:
       - tourism_photos:/data/places
     ports:
       - "127.0.0.1:8002:8000"
     depends_on:
+      routing:
+        condition: service_started
       tourism-db:
         condition: service_healthy
       user-service:
@@ -144,6 +165,7 @@ services:
         condition: service_started
 
 volumes:
+  routing_data:
   tourism_photos:
   user_db_data:
   tourism_db_data:

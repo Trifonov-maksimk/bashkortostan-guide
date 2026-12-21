@@ -1,0 +1,31 @@
+.nav-tools { padding: 16px 20px 0; color: var(--ink); font-size: 14px; }
+.nav-place { padding: 0; margin: 16px 0; }
+.nav-tools .nav-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.nav-tools .nav-row a, .nav-tools .nav-row button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px;
+  padding: 8px 13px; font: 600 13px/1.25 'DM Sans', sans-serif; background: var(--surface);
+  color: var(--ink); border: 1px solid var(--edge); border-radius: 12px; text-decoration: none; cursor: pointer;
+}
+.nav-tools .nav-row :is(a,button):hover { color: var(--focus); border-color: var(--focus); }
+.nav-tools .nav-row :is(.nav-default, [aria-pressed=true]) { color: var(--surface); background: var(--ink); }
+.nav-tools .nav-row :is(.nav-default, [aria-pressed=true]):hover { color: var(--surface); }
+.nav-tools small { display: block; font-size: 12px; line-height: 1.5; color: var(--muted-ink); margin-top: 8px; }
+.nav-tools .nav-share button { border: 0; background: transparent; padding: 4px 12px 4px 0; min-height: 34px; color: var(--focus); }
+.nav-dialog { margin: auto; padding: 0; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--edge); border-radius: 22px; width: min(400px, 94vw); max-height: 94dvh; overflow-y: auto; }
+.nav-dialog::backdrop { background: #0d2019a6; }
+.nav-dialog > div { padding: 24px; }
+.nav-dialog h2 { margin: 0 32px 18px 0; color: var(--ink); font: 500 26px/1.2 'Playfair Display', Georgia, serif; }
+.nav-tools .nav-dialog button.nav-close { position: absolute; display: grid; place-items: center; width: 40px; height: 40px; top: 12px; right: 12px; border: 0; cursor: pointer; color: inherit; background: transparent; }
+.nav-dialog label { display: grid; gap: 6px; font-weight: 600; font-size: 13px; }
+.nav-dialog select, .nav-dialog input { min-width: 0; width: 100%; border-radius: 10px; border: 1px solid var(--edge); padding: 10px; background: var(--surface); color: var(--ink); font: 15px/1.4 'DM Sans', sans-serif; }
+.nav-dialog input { font-size: 13px; }
+.nav-qr { display: grid; place-items: center; margin: 16px auto; }
+.nav-qr svg { width: min(248px, 100%); height: auto; }
+.nav-tools .nav-dialog p { color: var(--muted-ink); font: 13px/1.55 'DM Sans', sans-serif; margin: 12px 0; }
+@media (max-width: 520px) {
+  .nav-tools:not(.nav-place) { padding: 14px 13px 0; }
+  .nav-tools .nav-row a, .nav-tools .nav-row button { font-size: 12px; }
+  .nav-dialog > div { padding: 18px; }
+  .nav-dialog select, .nav-dialog input { font-size: 16px; }
+}

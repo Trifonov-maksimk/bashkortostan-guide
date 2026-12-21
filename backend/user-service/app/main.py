@@ -814,6 +814,8 @@ def update_profile(
     db: Session = Depends(get_db),
 ):
     current_user.display_name = payload.display_name
+    if "preferred_navigator" in payload.model_fields_set:
+        current_user.preferred_navigator = payload.preferred_navigator
     db.commit()
     return get_my_profile(current_user)
 
@@ -823,6 +825,7 @@ def get_my_profile(
     current_user: User = Depends(get_current_user),
 ):
     return {
+        "preferred_navigator": current_user.preferred_navigator,
         "id": current_user.id,
         "username": current_user.username,
         "email": current_user.email,

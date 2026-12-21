@@ -100,6 +100,14 @@ class AuthPersistenceTests(unittest.TestCase):
         self.db.flush()
         result = update_profile(ProfileUpdate(display_name="  Гость  "), user, self.db)
         self.assertEqual(result["display_name"], "Гость")
+        for value in ("2gis", "navigator", "yandex", None):
+            update_profile(ProfileUpdate(display_name="Гость", preferred_navigator=value), user, self.db)
+            self.db.refresh(user)
+            self.assertEqual(user.preferred_navigator, value)
+            result = update_profile(ProfileUpdate(display_name="Гость"), user, self.db)
+            self.assertEqual(result["preferred_navigator"], value)
+        with self.assertRaises(ValueError):
+            ProfileUpdate(display_name="Гость", preferred_navigator="https://example.org")
         with self.assertRaises(ValidationError):
             ProfileUpdate(display_name="Гость", is_admin=True)
         with self.assertRaises(ValidationError):

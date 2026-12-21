@@ -140,6 +140,7 @@ class TouristRoute(Base):
     description: Mapped[str] = mapped_column(Text, nullable=False)
 
     duration_hours: Mapped[float | None] = mapped_column(Float)
+    travel_mode: Mapped[str] = mapped_column(String(12), default="auto", server_default="auto")
     difficulty: Mapped[str] = mapped_column(String(50), default="легкий")
     start_point: Mapped[str | None] = mapped_column(String(200))
     end_point: Mapped[str | None] = mapped_column(String(200))
@@ -170,3 +171,14 @@ class RouteStop(Base):
     __table_args__ = (
         UniqueConstraint("route_id", "position", name="uq_route_stop_position"),
     )
+
+
+class PersonalRoute(Base):
+    __tablename__ = "personal_routes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer, index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    travel_mode: Mapped[str] = mapped_column(String(12))
+    # Ordered catalogue references and user-defined map pins. No public route rows.
+    stops: Mapped[list[dict]] = mapped_column(JSON)

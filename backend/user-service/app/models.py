@@ -33,6 +33,7 @@ class User(Base):
     )
 
     display_name: Mapped[str | None] = mapped_column(String(150))
+    preferred_navigator: Mapped[str | None] = mapped_column(String(16))
     email_verified: Mapped[bool] = mapped_column(
         Boolean, default=True, server_default=true(), nullable=False
     )

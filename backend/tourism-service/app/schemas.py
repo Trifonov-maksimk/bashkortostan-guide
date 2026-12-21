@@ -146,6 +146,7 @@ class RouteResponse(BaseModel):
     slug: str
     description: str
     duration_hours: float | None = None
+    travel_mode: Literal["auto", "pedestrian"] = "auto"
     difficulty: str
     start_point: str | None = None
     end_point: str | None = None

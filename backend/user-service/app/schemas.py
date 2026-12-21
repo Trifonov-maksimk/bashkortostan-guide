@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
@@ -38,9 +39,13 @@ class UserRegister(BaseModel):
         return password
 
 
+Navigator = Literal["2gis", "yandex", "navigator"]
+
+
 class ProfileUpdate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     display_name: str = Field(min_length=1, max_length=150)
+    preferred_navigator: Navigator | None = None
 
 
 class UserLogin(BaseModel):
@@ -121,6 +126,7 @@ class AuthMessageResponse(BaseModel):
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    preferred_navigator: Navigator | None = None
     id: int
     username: str
     email: EmailStr | None

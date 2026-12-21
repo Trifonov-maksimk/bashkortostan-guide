@@ -50,6 +50,11 @@ def check():
         client.cookies.set("bashkortostan_session", client.cookies.get("bashkortostan_session"), domain="places.local")
     profile = guest.patch(USERS + "/users/me", json={"display_name": "Гость"}).raise_for_status()
     assert profile.json()["display_name"] == "Гость"
+    profile_url = USERS + "/users/me"
+    guest.patch(profile_url, json={"display_name": "Гость", "preferred_navigator": "2gis"}).raise_for_status()
+    assert guest.get(profile_url).json()["preferred_navigator"] == "2gis"
+    assert admin.get(profile_url).json()["preferred_navigator"] is None
+    assert guest.patch(profile_url, json={"display_name": "Гость", "preferred_navigator": "other"}).status_code == 422
     assert guest.get(USERS + "/admin/users").status_code == 403
     assert guest.get(PLACES + "/admin/attractions").status_code == 403
     assert len(admin.get(USERS + "/admin/users").raise_for_status().json()) == 2
@@ -75,6 +80,8 @@ def check():
     assert any(p["region"]["name"] == "г. Бирск" for p in birsk)
     routes = guest.get(PLACES + "/routes").raise_for_status().json()
     assert len(routes) >= 54
+    assert next(p for p in routes if p["slug"] == "ufa-old-town")["travel_mode"] == "pedestrian"
+    assert next(p for p in routes if p["slug"] == "shikhans")["travel_mode"] == "auto"
     assert sum(len(plan["stops"]) for plan in routes) >= 138
     route_regions = {stop["attraction"]["region_id"] for plan in routes for stop in plan["stops"]}
     assert {r["name"] for r in regions if r["id"] not in route_regions} == {"г. Межгорье"}
@@ -84,6 +91,33 @@ def check():
             assert stop["position"] == pos and stop["attraction"]["coordinate_source"]
     route = routes[0]
     assert guest.get(f"{PLACES}/routes/{route['id']}").json() == route
+    stops = [{"attraction_id": s["attraction"]["id"]} for s in route["stops"]]
+    pin = {"latitude": 54.71, "longitude": 55.95, "name": "Старт"}
+    private = {"name": "Выходные", "travel_mode": "auto", "stops": [pin, stops[0]]}
+    trips = PLACES + "/my-routes"
+    assert httpx.get(trips).status_code == 401
+    assert guest.post(trips, json={**private, "user_id": 1}).status_code == 422
+    assert guest.post(trips, json={**private, "stops": [pin, pin]}).status_code == 422
+    assert guest.post(trips, json={**private, "stops": [pin, {"attraction_id": 999999}]}).status_code == 422
+    trip = guest.post(trips, json=private).raise_for_status().json()
+    url = f"{trips}/{trip['id']}"
+    assert guest.get(trips).json() == [trip] and guest.get(url).json() == trip
+    assert admin.get(trips).json() == [] and admin.get(url).status_code == 404
+    assert admin.patch(url, json=private).status_code == 404 and admin.delete(url).status_code == 404
+    assert len(guest.get(PLACES + "/routes").json()) == len(routes)
+    private.update(travel_mode="pedestrian", stops=stops[::-1])
+    updated = guest.patch(url, json=private).raise_for_status().json()
+    assert updated["travel_mode"] == "pedestrian" and updated["stops"][0]["attraction_id"] == stops[-1]["attraction_id"]
+    assert guest.delete(url).status_code == 204 and guest.get(url).status_code == 404
+    public = dict(private, description="Прогулка по городу", difficulty="лёгкий")
+    publish = PLACES + "/admin/routes"
+    assert guest.post(publish, json=public).status_code == 403
+    assert admin.post(publish, json={**public, "stops": [pin, stops[0]]}).status_code == 422
+    new_id = admin.post(publish, json=public).raise_for_status().json()["id"]
+    assert guest.patch(f"{publish}/{new_id}", json=public).status_code == 403
+    admin.patch(f"{publish}/{new_id}", json={**public, "stops": stops}).raise_for_status()
+    published = guest.get(f"{PLACES}/routes/{new_id}").raise_for_status().json()
+    assert [s["attraction"]["id"] for s in published["stops"]] == [s["attraction_id"] for s in stops]
     payload = {"name": "Новое место", "content": "Красивое место", "latitude": 54, "longitude": 56,
                "region_id": place["region_id"], "category_id": place["category_id"],
                "photos": ["https://example.org/photo.jpg"]}

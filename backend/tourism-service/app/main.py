@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from starlette.concurrency import run_in_threadpool
 
 from app.database import get_db
-from app import media, review_photos, weather
+from app import itineraries, media, review_photos, weather
 from app.models import Attraction, Category, CommunitySubmission, RouteStop, Region, TouristRoute
 from app.schemas import (
     LEGACY_PHOTOS,
@@ -110,6 +110,9 @@ async def require_admin(user: dict = Depends(get_authenticated_user)) -> dict:
             detail="Доступ только для администратора",
         )
     return user
+
+
+app.include_router(itineraries.router(get_authenticated_user, require_admin))
 
 
 @app.post("/admin/photos", status_code=201, tags=["Администрирование"], openapi_extra={

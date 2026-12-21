@@ -1,6 +1,7 @@
 [
   {
     "slug": "ufa-old-town",
+    "travel_mode": "pedestrian",
     "name": "Театральная Уфа и старый торговый квартал",
     "duration_hours": 3.0,
     "difficulty": "лёгкий",
@@ -26,6 +27,7 @@
   },
   {
     "slug": "ufa-river",
+    "travel_mode": "pedestrian",
     "name": "Над Белой от монумента к саду",
     "duration_hours": 2.0,
     "difficulty": "лёгкий",
@@ -47,6 +49,7 @@
   },
   {
     "slug": "ufa-north",
+    "travel_mode": "pedestrian",
     "name": "Аллеи и минареты Черниковки",
     "duration_hours": 1.5,
     "difficulty": "лёгкий",
@@ -64,6 +67,7 @@
   },
   {
     "slug": "sterlitamak-merchant",
+    "travel_mode": "pedestrian",
     "name": "Купеческий Стерлитамак пешком",
     "duration_hours": 2.0,
     "difficulty": "лёгкий",
@@ -93,6 +97,7 @@
   },
   {
     "slug": "sterlitamak-stage",
+    "travel_mode": "pedestrian",
     "name": "Стерлитамак от мечети до театра",
     "duration_hours": 1.5,
     "difficulty": "лёгкий",
@@ -215,6 +220,7 @@
   },
   {
     "slug": "birsk",
+    "travel_mode": "pedestrian",
     "name": "Бирск между садом и рекой",
     "duration_hours": 4.0,
     "difficulty": "лёгкий",
@@ -274,6 +280,7 @@
   },
   {
     "slug": "sterlitamak-mosques",
+    "travel_mode": "pedestrian",
     "name": "Две мечети Стерлитамака",
     "duration_hours": 1.5,
     "difficulty": "лёгкий",
@@ -308,6 +315,7 @@
   },
   {
     "slug": "agidel-evening",
+    "travel_mode": "pedestrian",
     "name": "Вечер в Агидели",
     "duration_hours": 1.5,
     "difficulty": "лёгкий",
@@ -676,6 +684,7 @@
   },
   {
     "slug": "salavat-arts",
+    "travel_mode": "pedestrian",
     "name": "Скульптура и архитектура Салавата",
     "duration_hours": 2.0,
     "difficulty": "лёгкий",
@@ -752,6 +761,7 @@
   },
   {
     "slug": "chishmy-rail",
+    "travel_mode": "pedestrian",
     "name": "Чишмы от железной дороги до старого храма",
     "duration_hours": 3.0,
     "difficulty": "лёгкий",
@@ -773,6 +783,7 @@
   },
   {
     "slug": "sterlitamak-rivers",
+    "travel_mode": "pedestrian",
     "name": "Купеческие ряды и Соляная пристань",
     "duration_hours": 2.0,
     "difficulty": "лёгкий",
@@ -832,6 +843,7 @@
   },
   {
     "slug": "blagoveshchensk",
+    "travel_mode": "pedestrian",
     "name": "Благовещенск заводской и учительский",
     "duration_hours": 3.0,
     "difficulty": "лёгкий",

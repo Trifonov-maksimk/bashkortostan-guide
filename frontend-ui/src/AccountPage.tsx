@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, CheckCircle2, Clock3, LogOut, MapPin, MessageCircle, ShieldCheck, Star, Trash2 } from 'lucide-react'
 import { deleteMyReview, fetchMySubmissions, type CommunitySubmission, USER_API } from './tourismApi'
 import { ThemeToggle } from './ThemeToggle'
+import { applications, type NavigatorId } from './navigation'
 
 type AccountUser = {
+  preferred_navigator: NavigatorId | null
   id: number
   username: string
   email: string | null
@@ -53,18 +55,21 @@ function AccountPage() {
 
   const saveProfile = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const name = new FormData(event.currentTarget).get('display_name')
+    const fields = new FormData(event.currentTarget)
     setSaving(true)
     try {
       const response = await fetch(USER_API + '/users/me', {
         method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ display_name: name }),
+        body: JSON.stringify({
+          display_name: fields.get('display_name'),
+          preferred_navigator: fields.get('preferred_navigator') || null,
+        }),
       })
       if (!response.ok) throw new Error()
       setUser(await response.json())
-      setProfileStatus('Имя обновлено')
+      setProfileStatus('Профиль сохранён')
     } catch {
-      setProfileStatus('Не удалось сохранить имя. Проверьте ввод и авторизацию.')
+      setProfileStatus('Не удалось сохранить профиль. Проверьте ввод и авторизацию.')
     } finally { setSaving(false) }
   }
 
@@ -120,8 +125,16 @@ function AccountPage() {
                 <span className="account-small-label">ПРОФИЛЬ</span>
                 <h2>{user.display_name || user.username}</h2>
                 <form onSubmit={saveProfile} className="profile-edit">
-                  <input key={user.display_name} name="display_name" aria-label="Отображаемое имя" required maxLength={150} defaultValue={user.display_name || user.username} />
-                  <button disabled={saving}>Сохранить имя</button>
+                  <label>Отображаемое имя
+                    <input key={user.display_name} name="display_name" required maxLength={150} defaultValue={user.display_name || user.username} />
+                  </label>
+                  <label>Навигатор по умолчанию
+                    <select name="preferred_navigator" defaultValue={user.preferred_navigator ?? ''}>
+                      <option value="">Выбирать каждый раз</option>
+                      {Object.entries(applications).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                    </select>
+                  </label>
+                  <button disabled={saving}>Сохранить профиль</button>
                   <span role="status">{profileStatus}</span>
                 </form>
                 <p>{user.email || 'Аккаунт VK ID'}</p>
@@ -139,6 +152,10 @@ function AccountPage() {
               <article><strong>{approvedCount}</strong><span>одобрено</span></article>
             </section>
 
+            <div className="account-section-heading">
+              <a className="account-suggest-link" href="/routes/mine"><MapPin size={15} /> Мои маршруты</a>
+              <a className="account-suggest-link" href="/routes/new">Создать маршрут</a>
+            </div>
             <div className="account-section-heading">
               <div><span className="account-small-label">ВАШ ВКЛАД</span><h2>Комментарии и места</h2></div>
               <a className="account-suggest-link" href="/suggest-place"><MapPin size={15} /> Предложить место</a>

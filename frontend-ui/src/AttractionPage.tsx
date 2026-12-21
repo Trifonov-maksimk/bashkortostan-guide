@@ -26,6 +26,7 @@ import {
   type CommunitySubmission,
 } from './tourismApi'
 import { ThemeToggle } from './ThemeToggle'
+import { PlaceNavigation } from './NavigationActions'
 
 const MiniMap = lazy(() => import('./CoordinatePickerMap').then(m => ({ default: m.CoordinatePickerMap })))
 
@@ -329,6 +330,7 @@ export function AttractionPage({ slug }: { slug: string }) {
               {attraction.coordinate_source && <> · <a className="inline-link" href={attraction.coordinate_source} target="_blank" rel="noreferrer">Сверить координаты ↗</a></>}
             </p>
             <Suspense fallback={<p>Загружаем карту…</p>}><MiniMap value={{ latitude: attraction.latitude, longitude: attraction.longitude }} /></Suspense>
+            <PlaceNavigation latitude={attraction.latitude} longitude={attraction.longitude} />
           </>}
           {attraction.address && (
             <p className="place-detail-address"><MapPin size={17} />{attraction.address}</p>
@@ -337,6 +339,11 @@ export function AttractionPage({ slug }: { slug: string }) {
             <a className="inline-link" href={`/?lat=${attraction.latitude}&lon=${attraction.longitude}#district-map`}>
               Открыть на карте БашГида <ArrowUpRight size={16} />
             </a>
+          )}
+          {attraction.latitude != null && attraction.longitude != null && (
+            <div className="route-entry"><a className="button-primary" href={`/routes/new?place=${attraction.id}`}>
+              Создать маршрут отсюда <ArrowUpRight size={16} />
+            </a></div>
           )}
         </div>
 
