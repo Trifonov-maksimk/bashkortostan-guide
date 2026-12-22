@@ -85,10 +85,10 @@
   bottom: -6%;
   width: clamp(165px, 17vw, 310px);
   aspect-ratio: 2 / 3;
-  background: url('/hero-spruces.webp') center bottom / contain no-repeat;
+  object-fit: contain;
+  object-position: center bottom;
   filter: var(--tree-tone) var(--light) var(--night);
 }
-.hero[data-season="winter"] .hero-spruces { background-image: url('/hero-spruces-winter.webp'); }
 .hero[data-season="winter"] :is(.hero-butterfly, .hero-firefly, .hero-particle, .hero-mist),
 .hero[data-season="autumn"] :is(.hero-butterfly, .hero-firefly),
 .hero[data-weather="clear"] .hero-cloud { display: none; }

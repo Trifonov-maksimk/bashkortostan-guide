@@ -30,21 +30,29 @@ export function usePreview(adminId?: number) {
 
 export function useWeather(adminId?: number) {
   const { preview } = usePreview(adminId)
-  const [observation, setObservation] = useState<Observation | null>(null)
+  // undefined means the first request is still running. A missing report is a valid fallback.
+  const [observation, setObservation] = useState<Observation | null>()
   useEffect(() => {
-    const controller = new AbortController()
+    let controller: AbortController | undefined
     async function update() {
+      const request = new AbortController()
+      controller = request
+      const timeout = setTimeout(() => request.abort(), 5500)
       try {
-        const res = await fetch(TOURISM_API + '/weather/ufa', { signal: controller.signal })
+        const res = await fetch(TOURISM_API + '/weather/ufa', { signal: request.signal })
         const data: Observation | null = res.ok ? await res.json() : null
-        setObservation(data && Object.hasOwn(weatherLabels, data.mode) && Number.isFinite(Date.parse(data.observed_at)) ? data : null)
+        if (controller === request) {
+          setObservation(data && Object.hasOwn(weatherLabels, data.mode) && Number.isFinite(Date.parse(data.observed_at)) ? data : null)
+        }
       } catch {
-        if (!controller.signal.aborted) setObservation(null)
+        if (controller === request) setObservation(null)
+      } finally {
+        clearTimeout(timeout)
       }
     }
     void update()
     const timer = window.setInterval(update, 5 * 60 * 1000)
-    return () => { controller.abort(); clearInterval(timer) }
+    return () => { controller?.abort(); controller = undefined; clearInterval(timer) }
   }, [])
-  return { ...resolveScene(observation, preview), observation }
+  return { ...resolveScene(observation ?? null, preview), observation, ready: observation !== undefined }
 }

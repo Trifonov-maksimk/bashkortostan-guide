@@ -40,6 +40,7 @@ import { RegionMap } from './RegionMap'
 import './App.css'
 import { Lightning, WeatherBadge, WeatherLayer } from './WeatherScene'
 import { useWeather } from './weather'
+import { useIntro } from './useIntro'
 import './explore.css'
 import { ThemeToggle } from './ThemeToggle'
 import { AssistantChat } from './AssistantChat'
@@ -368,8 +369,10 @@ function HomePage() {
   const [catalogRetry, setCatalogRetry] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [aiOpen, setAiOpen] = useState(false)
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null)
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>()
   const weather = useWeather(currentUser?.is_admin ? currentUser.id : undefined)
+  const sceneReady = currentUser !== undefined && weather.ready
+  useIntro(sceneReady, weather.season, weather.mode)
   const catalogQueryRef = useRef('')
   const [authNotice, setAuthNotice] = useState(() => {
     const authResult = new URLSearchParams(window.location.search).get('auth')
@@ -380,16 +383,18 @@ function HomePage() {
   })
 
   useEffect(() => {
-    fetch(`${USER_API}/users/me`, { credentials: 'include' })
+    const controller = new AbortController()
+    fetch(`${USER_API}/users/me`, { credentials: 'include', signal: controller.signal })
       .then((response) => (response.ok ? response.json() as Promise<AuthUser> : null))
-      .then((user) => setCurrentUser(user))
-      .catch(() => setCurrentUser(null))
+      .then((user) => { if (!controller.signal.aborted) setCurrentUser(user) })
+      .catch(() => { if (!controller.signal.aborted) setCurrentUser(null) })
 
     const url = new URL(window.location.href)
     if (url.searchParams.has('auth')) {
       url.searchParams.delete('auth')
       window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
     }
+    return () => controller.abort()
   }, [])
 
   useEffect(() => {
@@ -598,7 +603,8 @@ function HomePage() {
           fetchPriority="high"
         />
 
-        <span className="hero-spruces" aria-hidden="true" />
+        <img className="hero-spruces" alt="" aria-hidden="true"
+          src={weather.season === 'winter' ? '/hero-spruces-winter.webp' : '/hero-spruces.webp'} />
         <WeatherLayer mode={weather.mode} season={weather.season} />
         <WeatherBadge {...weather} />
         <div className="hero-content">

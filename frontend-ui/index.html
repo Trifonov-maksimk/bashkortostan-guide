@@ -5,6 +5,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#294635" />
+    <link rel="stylesheet" href="/src/intro.css" />
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;display=swap" />
     <meta name="description" content="БашГид — путеводитель по Башкортостану. Исследуйте достопримечательности, природу, города и маршруты Южного Урала." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ru_RU" />
@@ -14,7 +16,48 @@
     <title>БашГид — туристический путеводитель по Башкортостану</title>
   </head>
   <body>
+    <aside id="guide-intro" hidden aria-label="Знакомство с Башкортостаном">
+      <div class="intro-brand">
+        <svg aria-hidden="true" width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+          <circle cx="18" cy="18" r="17"/><path d="M6 25 14 10 19 18 23 13 30 25Z M12 15 15 17 17 15"/>
+        </svg>
+        БашГид
+      </div>
+      <div class="intro-postcard">
+        <div class="intro-landscape" aria-hidden="true"></div>
+        <div class="intro-location"></div>
+        <p class="intro-story" aria-live="polite"></p>
+      </div>
+      <div class="intro-bottom">
+        <span class="intro-status" role="status">Загружаем путеводитель</span>
+        <div class="intro-controls">
+          <button type="button" class="intro-more">Ещё факт</button>
+          <button type="button" class="intro-open" hidden>Открыть сайт ↗</button>
+        </div>
+      </div>
+    </aside>
     <div id="root"></div>
+    <script>
+      const intro = document.getElementById('guide-intro')
+      if (location.pathname === '/' && !location.hash) {
+        document.documentElement.dataset.intro = ''
+        document.getElementById('root').inert = true
+        intro.hidden = false
+        const script = document.createElement('script')
+        script.src = '/intro.js'
+        const release = () => {
+          intro.remove()
+          document.getElementById('root').inert = false
+          delete document.documentElement.dataset.intro
+        }
+        const guard = setTimeout(release, 7500)
+        script.onerror = release
+        script.onload = () => clearTimeout(guard)
+        document.head.append(script)
+      } else {
+        intro.remove()
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
