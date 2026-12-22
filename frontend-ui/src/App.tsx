@@ -21,6 +21,7 @@ import { AdminPage } from './AdminPage'
 import { SuggestPlacePage } from './SuggestPlacePage'
 import { AuthPage } from './AuthPage'
 import { AccountPage } from './AccountPage'
+import { Favorite } from './TravelActions'
 import {
   fetchAllPlaces,
   fetchAttractions,
@@ -754,6 +755,7 @@ function HomePage() {
             const placeUrl = '/places/' + encodeURIComponent(place.slug)
             return (
             <article className={image ? 'place-card' : 'place-card text-place'} key={place.id}>
+              <Favorite compact kind="places" id={place.id} name={place.name} />
               {image ? <div className="place-image">
                 <a className="place-image-link" href={placeUrl} aria-label={place.name}>
                   <img src={image} alt={place.name} loading="lazy" referrerPolicy="no-referrer" />
@@ -876,6 +878,7 @@ function HomePage() {
                 const image = route.stops.map(stop => getAttractionImage(stop.attraction)).find(Boolean)
                 return (
                   <article className={expanded ? 'route-card is-expanded' : 'route-card'} key={route.id}>
+                    <Favorite compact kind="routes" id={route.id} name={route.name} />
                     {image
                       ? <img className="route-card-image" src={image} alt="" loading="lazy" />
                       : <div className="route-card-image route-card-image-placeholder"><Mountain size={30} /></div>}

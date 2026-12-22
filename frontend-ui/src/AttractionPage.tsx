@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ReviewPhotoPicker, ReviewPhotos } from './PhotoEditor'
+import { PlaceActions } from './TravelActions'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -246,7 +247,7 @@ export function AttractionPage({ slug }: { slug: string }) {
           <nav className="place-page-nav" aria-label="Основная навигация">
             <a href="/#places">Места</a>
             <a href="/#district-map">Карта районов</a>
-            <a href="/login">Личный кабинет</a>
+            <a href="/account">Личный кабинет</a>
           </nav>
           <ThemeToggle />
         </div>
@@ -308,6 +309,7 @@ export function AttractionPage({ slug }: { slug: string }) {
             <strong>{reviewSummary?.average_rating?.toFixed(1) ?? '—'}</strong>
             <span>{reviewSummary?.rating_count ?? 0} оценок</span>
           </div>
+          <PlaceActions place={attraction} />
           <a className="button-primary" href="#about-place">
             Об объекте <ArrowUpRight size={17} />
           </a>

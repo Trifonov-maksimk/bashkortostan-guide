@@ -1,0 +1,32 @@
+.travel-actions,.travel-line { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.travel-line { justify-content:space-between; }
+.travel-actions { margin:16px 0; }
+button.travel-btn,.travel-actions button.travel-btn,.trip-body .travel-actions button.travel-btn {
+  display:inline-flex; justify-content:center; align-items:center; gap:7px; padding:9px 14px;
+  font:600 13px/1.4 'DM Sans',sans-serif; cursor:pointer; min-height:40px;
+  color:var(--ink); background:var(--surface); border:1px solid var(--edge); border-radius:30px;
+}
+.travel-actions button.travel-btn[aria-pressed=true],.trip-body .travel-actions button.travel-btn[aria-pressed=true] {
+  color:var(--surface); background:var(--ink); border-color:var(--ink);
+}
+.travel-actions button.travel-heart[aria-pressed=true],button.travel-heart[aria-pressed=true],
+.trip-body .travel-actions button.travel-heart[aria-pressed=true] { color:#a33c35; border-color:#edbdb3; background:#fff0e8; }
+button.travel-btn:not([aria-pressed=true]):hover { border-color:var(--focus); color:var(--focus); }
+.travel-btn:disabled { cursor:wait; opacity:.66; }
+.place-card,.route-card { position:relative; }
+button.travel-heart.compact { position:absolute; z-index:2; top:14px; right:14px; height:40px; width:40px; padding:0; box-shadow:0 3px 12px #1f29161f; }
+.route-card button.travel-heart.compact { left:14px; right:auto; }
+.text-place .place-kicker { padding-right:56px; min-height:30px; }
+.travel-notice { position:fixed; z-index:5000; bottom:24px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--surface); padding:14px 22px; border-radius:20px; font-size:14px; width:max-content; max-width:90vw; }
+.visit-editor { margin:auto; padding:0; color:var(--ink); background:var(--surface); width:min(94vw,520px); max-height:92dvh; border-radius:20px; border:1px solid var(--edge); }
+.visit-editor::backdrop { background:#091e17aa; }
+.visit-editor form { padding:clamp(16px,4vw,28px); display:grid; gap:15px; font-size:14px; grid-template-columns:minmax(0,1fr); }
+.visit-editor h2 { font:500 28px/1.2 'Playfair Display',serif; overflow-wrap:anywhere; margin:0; }
+.visit-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(172px,100%),1fr)); gap:12px; }
+.visit-editor label { display:grid; gap:7px; min-width:0; font-weight:600; }
+.visit-editor label :is(input,select,textarea),.travel-board select { display:block; width:100%; min-width:0; min-height:42px; border-radius:10px; border:1px solid var(--edge); padding:10px; color:var(--ink); background:var(--surface); font:400 16px/1.4 'DM Sans',sans-serif; }
+.visit-editor small { color:var(--muted-ink); line-height:1.5; }
+.visit-editor [role=alert] { color:var(--focus); }
+.visit-editor .button-primary { justify-content:center; }
+.visit-editor .review-picker { display:grid; gap:8px; min-width:0; margin:0; padding:8px 0; border:0; font-size:13px; }
+.visit-editor .photo-pick { justify-self:start; }

@@ -1,7 +1,8 @@
-﻿from datetime import datetime
+﻿from datetime import date, datetime
 
 from sqlalchemy import (
     Boolean,
+    Date,
     DateTime,
     Float,
     ForeignKey,
@@ -182,3 +183,37 @@ class PersonalRoute(Base):
     travel_mode: Mapped[str] = mapped_column(String(12))
     # Ordered catalogue references and user-defined map pins. No public route rows.
     stops: Mapped[list[dict]] = mapped_column(JSON)
+    favorite: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    completed: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+
+
+class PlaceMark(Base):
+    __tablename__ = "place_marks"
+
+    user_id: Mapped[int] = mapped_column(primary_key=True)
+    attraction_id: Mapped[int] = mapped_column(ForeignKey("attractions.id"), primary_key=True)
+    favorite: Mapped[bool] = mapped_column(Boolean, default=False)
+    wanted: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class RouteMark(Base):
+    __tablename__ = "route_marks"
+
+    user_id: Mapped[int] = mapped_column(primary_key=True)
+    route_id: Mapped[int] = mapped_column(ForeignKey("routes.id"), primary_key=True)
+    favorite: Mapped[bool] = mapped_column(Boolean, default=False)
+    completed: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Visit(Base):
+    __tablename__ = "travel_visits"
+    __table_args__ = (UniqueConstraint("user_id", "attraction_id", "visited_on", name="uq_visit_day"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer)
+    attraction_id: Mapped[int] = mapped_column(ForeignKey("attractions.id"))
+    visited_on: Mapped[date] = mapped_column(Date)
+    rating: Mapped[int | None] = mapped_column(SmallInteger)
+    notes: Mapped[str] = mapped_column(Text)
+    photos: Mapped[list[str]] = mapped_column(JSON, default=list)
+    attraction: Mapped[Attraction] = relationship()

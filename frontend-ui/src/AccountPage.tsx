@@ -1,9 +1,11 @@
 import { ReviewPhotos } from './PhotoEditor'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { ArrowLeft, CheckCircle2, Clock3, LogOut, MapPin, MessageCircle, ShieldCheck, Star, Trash2 } from 'lucide-react'
 import { deleteMyReview, fetchMySubmissions, type CommunitySubmission, USER_API } from './tourismApi'
 import { ThemeToggle } from './ThemeToggle'
 import { applications, type NavigatorId } from './navigation'
+
+const TravelBoard = lazy(() => import('./TravelBoard'))
 
 type AccountUser = {
   preferred_navigator: NavigatorId | null
@@ -110,7 +112,7 @@ function AccountPage() {
       </header>
       <div className="account-content">
         <span className="auth-eyebrow">КАБИНЕТ УЧАСТНИКА</span>
-        <h1>Ваши открытия</h1>
+        <h1>Мой Башкортостан</h1>
         {loading ? <div className="account-state">Загружаем личный кабинет…</div> : loadError || !user ? (
           <section className="account-state account-login-state">
             <h2>Войдите в аккаунт</h2>
@@ -118,7 +120,7 @@ function AccountPage() {
             <a className="auth-primary-link" href="/login">Перейти ко входу</a>
           </section>
         ) : (
-          <>
+          <Suspense fallback={<p>Открываем кабинет…</p>}><TravelBoard name={user.display_name || user.username}>
             <section className="account-profile-card">
               <div className="account-avatar">{(user.display_name || user.username).slice(0, 1).toUpperCase()}</div>
               <div className="account-profile-main">
@@ -190,7 +192,7 @@ function AccountPage() {
             )}
 
             {user.is_admin && <a className="account-admin-link" href="/admin"><ShieldCheck size={16} /> Перейти в панель администратора</a>}
-          </>
+          </TravelBoard></Suspense>
         )}
       </div>
     </main>

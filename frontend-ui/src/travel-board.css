@@ -1,0 +1,74 @@
+.travel-board { color:var(--ink); font-size:15px; line-height:1.55; overflow-wrap:anywhere; }
+.travel-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 26px; }
+.travel-tabs a { display:flex; gap:8px; align-items:center; justify-content:center; color:var(--muted-ink); font-size:14px; font-weight:600; padding:12px 16px; border-radius:24px; }
+.travel-tabs a:is(:hover,[aria-current]) { color:var(--surface); background:var(--ink); }
+.travel-board h2,.travel-board h3 { margin:0; color:inherit; font:500 clamp(25px,3vw,35px)/1.22 'Playfair Display',serif; }
+.travel-board h3 { font-size:23px; margin:8px 0; }
+.travel-board > h3 { margin-top:32px; }
+.travel-board p,.travel-board small { color:var(--muted-ink); }
+.travel-board .travel-actions .inline-link { margin-right:14px; font-size:14px; }
+.passport-cover { position:relative; isolation:isolate; min-height:250px; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:clamp(22px,4vw,50px); border-radius:22px; color:#fff9e9; background:linear-gradient(118deg,#173b30,#355f50 60%,#698579); overflow:hidden; }
+.passport-cover::before { content:''; position:absolute; inset:0; z-index:-1; background:url('/toratau-hero.png') right -10px bottom -54px / 82% auto no-repeat; opacity:.38; mix-blend-mode:luminosity; mask-image:linear-gradient(100deg,transparent 21%,#000 72%); }
+.passport-cover span,.passport-stamp { display:flex; align-items:center; gap:10px; font-weight:600; font-size:11px; line-height:1.6; text-transform:uppercase; letter-spacing:2px; color:#f1d7af; }
+.passport-cover h2 { font-size:clamp(28px,4vw,47px); margin:22px 0 10px; }
+.passport-cover p { color:#fff9e9; margin:0; }
+.passport-stamp { padding:12px; width:158px; flex-shrink:0; flex-direction:column; justify-content:center; aspect-ratio:1; line-height:1; gap:7px; font-size:9px; letter-spacing:1.4px; border:4px double currentColor; border-radius:50%; transform:rotate(7deg); background:#173b3085; }
+.passport-stamp strong { font:500 34px/1.25 'Playfair Display',serif; letter-spacing:0; }
+.passport-stats { margin:22px 0 42px; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.passport-stats a { display:grid; align-content:start; gap:8px; color:var(--muted-ink); font-size:13px; padding:18px; border-left:1px solid var(--edge); }
+.passport-stats strong { color:var(--ink); font:500 33px/1.25 'Playfair Display',serif; }
+.passport-stats small { font-size:18px; }
+.passport-stats a:hover strong,.journey-row h3 a:hover,.diary-page h3 a:hover { color:var(--focus); }
+.badge-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(264px,100%),1fr)); gap:16px; margin-top:24px; }
+.badge-grid article,.diary-page { display:flex; flex-direction:column; padding:24px; border:1px solid var(--edge); border-radius:18px; background:var(--surface); }
+.badge-grid article.earned { background:color-mix(in srgb,#c9a263 13%,var(--surface)); border-color:#bd9564; }
+.badge-icon { border:3px double var(--edge); border-radius:50%; color:var(--muted-ink); width:56px; height:56px; display:grid; place-items:center; }
+.earned .badge-icon { border-color:#f0cf96; color:#ffe3af; background:#284938; }
+.badge-grid strong { display:inline-flex; align-items:center; gap:4px; color:var(--focus); font-size:13px; }
+.badge-grid p { font-size:14px; margin:0 0 18px; }
+.badge-grid progress { width:100%; height:9px; margin-top:auto; accent-color:var(--focus); }
+.journey-row { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; border-top:1px solid var(--edge); padding:18px 0; }
+.journey-row .travel-actions { margin:0; }
+.saved-place { display:flex; align-items:center; gap:14px; min-width:0; flex:1 1 63%; }
+.saved-place img { width:76px; height:76px; border-radius:12px; object-fit:cover; }
+.saved-place svg { flex-shrink:0; }
+.journey-row .saved-place ~ .travel-actions { flex-basis:100%; }
+.route-selection { padding:14px; margin-bottom:16px; background:var(--surface); border:1px solid var(--edge); border-radius:14px; font-size:14px; }
+.route-selection .button-primary { min-height:44px; padding:12px 18px; }
+.travel-board .visit-year { display:flex; align-items:center; gap:10px; width:fit-content; white-space:nowrap; }
+.diary-page { margin-top:18px; }
+.diary-page p { white-space:pre-wrap; margin:6px 0 12px; color:var(--ink); }
+.diary-page .travel-actions { margin-bottom:0; }
+.diary-page .travel-line { color:var(--focus); font-size:14px; }
+.personal-map .tourism-map-section { padding:0; background:none; }
+.personal-map .tourism-map-heading { margin:0 0 14px; }
+.personal-map .tourism-map-heading p { font-size:14px; color:var(--muted-ink); }
+.personal-map details { margin:16px 0; }
+.personal-map .tourism-map-canvas .territory-boundary:not(.is-visited) { fill:#999e9b; fill-opacity:.16; }
+.personal-map .tourism-map-canvas .territory-boundary.is-visited { fill:#248354; fill-opacity:.48; stroke:#175937; }
+.personal-map .tourism-map-canvas .territory-boundary.is-selected { stroke:#9f4b24; stroke-width:3px; }
+.personal-map .tourism-marker.is-favorite::after { content:'♥'; position:absolute; right:-3px; color:#af3831; font:700 17px/1 sans-serif; text-shadow:0 0 3px white; }
+.personal-map button[class*="pin-"]:not(.pin-all,.pin-favorites)::before { content:''; width:10px; height:10px; border-radius:50%; border:1px solid white; }
+.pin-visited::before,.tourism-marker-visited > span { background:#238759; }
+.pin-wanted::before,.tourism-marker-wanted > span { background:#d67d36; }
+.pin-unseen::before,.tourism-marker-unseen > span { background:#899393; }
+@media(max-width:650px) {
+  .personal-map .tourism-map-canvas { grid-row:1; }
+  .personal-map .tourism-map-heading-meta { display:flex; align-items:center; flex-wrap:wrap; }
+}
+@media(max-width:700px) {
+  .travel-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  .travel-tabs a { font-size:13px; padding:11px 5px; }
+  .passport-cover { min-height:215px; gap:10px; padding:18px; }
+  .passport-cover span { font-size:9px; letter-spacing:1px; }
+  .passport-cover span svg { display:none; }
+  .passport-cover p { font-size:13px; }
+  .passport-cover::before { background-size:135% auto; background-position:center bottom; }
+  .passport-stamp { width:100px; font-size:7px; letter-spacing:.5px; padding:5px; gap:4px; }
+  .passport-stamp strong { font-size:23px; }
+  .passport-stamp svg { width:22px; height:22px; }
+  .passport-stats { grid-template-columns:1fr 1fr; gap:10px; margin:18px 0 28px; }
+  .passport-stats a { padding:6px 12px; }
+  .travel-board .travel-actions button.travel-btn { font-size:12px; padding:8px 10px; }
+  .diary-page,.badge-grid article { padding:16px; }
+}

@@ -7,8 +7,10 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import { getAttractionImage, getName, type Attraction, type Category, type Region } from './tourismApi'
 import { addOsmBasemap, BASHKORTOSTAN_BOUNDS, OSM_CREDIT, PLACE_ZOOM } from './osmBasemap'
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson'
+import type { Travel } from './traveler'
 
 type TourismMapProps = {
+  travel?: Travel
   attractions: Attraction[]
   categories: Category[]
   regions: Region[]
@@ -82,13 +84,14 @@ function showTerritory(map: L.Map, layer: L.Polygon, isCity: boolean) {
   map.flyToBounds(layer.getBounds(), { padding: [30, 30], maxZoom: isCity ? 14 : 11, duration: 0.8 })
 }
 
-function TourismMap({ attractions, categories, regions, regionId, onRegionChange }: TourismMapProps) {
+function TourismMap({ attractions, categories, regions, regionId, onRegionChange, travel }: TourismMapProps) {
   const canvasRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const clustersRef = useRef<MarkerClusterGroup | null>(null)
   const markerRefs = useRef(new Map<number, L.Marker>())
   const initialPointFocusRef = useRef<L.LatLng | null>(null)
   const territories = useRef(new Map<string, L.Polygon>())
+  const visitedRegions = useRef<number[]>([])
   const onRegionChangeRef = useRef(onRegionChange)
   const selectedRegionIdRef = useRef(regionId)
   const [mapError, setMapError] = useState('')
@@ -231,6 +234,7 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
               const path = layer.getElement()
               if (!path) return
               path.setAttribute('data-region-key', feature.properties.key)
+              path.classList.toggle('is-visited', visitedRegions.current.includes(region.id))
               path.setAttribute('role', 'button')
               path.setAttribute('tabindex', '0')
               path.setAttribute('aria-label', region.name + ' — выбрать')
@@ -272,10 +276,12 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
   }, [regions])
 
   useEffect(() => {
+    visitedRegions.current = travel?.passport?.regions ?? []
     for (const [id, layer] of territories.current) {
       layer.getElement()?.classList.toggle('is-selected', id === regionId)
+      layer.getElement()?.classList.toggle('is-visited', visitedRegions.current.includes(Number(id)))
     }
-  }, [regionId])
+  }, [regionId, travel])
 
   useEffect(() => {
     const map = mapRef.current
@@ -288,12 +294,14 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
     const bounds = L.latLngBounds([])
     visibleAttractions.forEach((place) => {
       if (place.latitude == null || place.longitude == null) return
-      const color = markerColor(getName(place.category))
+      const color = travel ? travel.visited.includes(place.id) ? 'visited'
+        : travel.wanted.includes(place.id) ? 'wanted' : 'unseen' : markerColor(getName(place.category))
+      const favorite = travel?.favorites.includes(place.id)
       const tooltip = document.createElement('span')
       tooltip.textContent = place.name
       const marker = L.marker([place.latitude, place.longitude], {
         icon: L.divIcon({
-          className: `tourism-marker tourism-marker-${color}`,
+          className: `tourism-marker tourism-marker-${color}${favorite ? ' is-favorite' : ''}`,
           html: '<span></span>',
           iconSize: L.point(28, 36),
           iconAnchor: L.point(14, 29),
@@ -325,7 +333,7 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
     } else if (visibleAttractions.length > 0 && regionId !== 'all' && !territories.current.has(regionId)) {
       map.flyToBounds(bounds, { padding: [36, 36], maxZoom: 9, duration: 1.6, easeLinearity: 0.12 })
     }
-  }, [visibleAttractions, regionId])
+  }, [visibleAttractions, regionId, travel])
 
   const focusPlace = (place: Attraction) => {
     if (place.latitude == null || place.longitude == null) return
@@ -360,14 +368,16 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
     <section className="tourism-map-section" id="places-map">
       <div className="tourism-map-heading">
         <div>
-          <span className="section-label">02 — ИССЛЕДУЙ РЕГИОН</span>
-          <h2>Места <em>на карте</em></h2>
-          <p>Выберите район или город на карте, чтобы увидеть его достопримечательности.</p>
+          {travel ? <p>Зелёным залиты посещённые территории. Сердечком отмечено избранное.</p> : <>
+            <span className="section-label">02 — ИССЛЕДУЙ РЕГИОН</span>
+            <h2>Места <em>на карте</em></h2>
+            <p>Выберите район или город на карте, чтобы увидеть его достопримечательности.</p>
+          </>}
         </div>
         <div className="tourism-map-heading-meta">
           <span className="tourism-map-count"><MapPin size={15} />{placeCountLabel(visibleAttractions.length)}</span>
           <span className="territory-map-total">Районы · {regions.filter(r => r.region_type === 'район').length} / Города · {regions.filter(r => r.region_type === 'город').length}</span>
-          <span className="territory-map-legend"><i className="legend-district" /> Районы <i className="legend-city" /> Города</span>
+          {!travel && <span className="territory-map-legend"><i className="legend-district" /> Районы <i className="legend-city" /> Города</span>}
         </div>
       </div>
 
@@ -401,7 +411,8 @@ function TourismMap({ attractions, categories, regions, regionId, onRegionChange
                   {image ? <img src={image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="tourism-map-place-icon"><MapPin size={17} /></span>}
                   <span className="tourism-map-place-copy">
                     <strong>{place.name}</strong>
-                    <small>{getName(place.region)}</small>
+                    <small>{getName(place.region)}{travel && (travel.visited.includes(place.id) ? ' · Посещено'
+                      : travel.wanted.includes(place.id) ? ' · В планах' : ' · Не посещено')}{travel?.favorites.includes(place.id) && ' ♥'}</small>
                   </span>
                   <MapPin size={15} />
                 </button>

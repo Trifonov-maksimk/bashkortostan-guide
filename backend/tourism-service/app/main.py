@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from starlette.concurrency import run_in_threadpool
 
 from app.database import get_db
-from app import itineraries, media, review_photos, weather
+from app import itineraries, media, review_photos, traveler, weather
 from app.models import Attraction, Category, CommunitySubmission, RouteStop, Region, TouristRoute
 from app.schemas import (
     LEGACY_PHOTOS,
@@ -133,6 +133,7 @@ def check_origin(request: Request):
         raise HTTPException(403, "Недопустимый источник запроса")
 
 
+app.include_router(traveler.router(get_authenticated_user, check_origin))
 app.add_api_route(media.PREFIX + "{filename}", media.serve_photo, methods=["GET", "HEAD"], tags=["Фотографии"])
 
 

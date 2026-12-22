@@ -423,7 +423,7 @@ export function getAttractionImage(attraction: Pick<Attraction, 'image_url'>) {
 }
 
 export function resolvePhotoUrl(url: string) {
-  return (url.startsWith('/media/places/') || url.startsWith('/media/reviews/')) ? TOURISM_API.replace(/\/$/, '') + url : url
+  return /^\/media\/(places|reviews|diary)\//.test(url) ? TOURISM_API.replace(/\/$/, '') + url : url
 }
 
 export async function fetchAllPlaces(signal: AbortSignal) {

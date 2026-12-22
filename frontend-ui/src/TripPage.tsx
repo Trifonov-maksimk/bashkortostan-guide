@@ -6,6 +6,7 @@ import { distance, duration, fromCatalog, locationOf, resolveStops, tripRequest,
   type Directions, type Plan, type Point, type SavedTrip, type Stop, type Visit } from './trips'
 import { TripMap } from './TripMap'
 import { RouteNavigation } from './NavigationActions'
+import { TripActions } from './TravelActions'
 import { readSharedTrip, type NavigatorId } from './navigation'
 import './trips.css'
 
@@ -238,6 +239,7 @@ function Planner({ data }: { data: Loaded }) {
     </div>
     {detail && original && <p className="trip-intro">{original.description} · {original.difficulty}
       {original.duration_hours ? ' · Вся программа ≈ ' + original.duration_hours.toLocaleString('ru-RU') + ' ч' : ''}</p>}
+    {(detail || personal) && id && <TripActions kind={personal ? 'trips' : 'routes'} id={id} name={plan.name} />}
     <div className="trip-layout">
       <section className="trip-panel" aria-label="План поездки" inert={saving}>
         {!detail && <label className="trip-field">Название маршрута

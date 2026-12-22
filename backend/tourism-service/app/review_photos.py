@@ -6,12 +6,11 @@ from pathlib import Path
 
 from fastapi import HTTPException, Request
 from fastapi.responses import FileResponse
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 from starlette.datastructures import UploadFile
 
 from app import media
 from app.models import CommunitySubmission
-from app.schemas import CommentSubmissionCreate, CommentSubmissionUpdate
 
 LIMIT = 4
 
@@ -21,9 +20,7 @@ class Attachments:
     keep: list[str]
     files: list[UploadFile]
 
-    def save(self, review: CommunitySubmission) -> None:
-        if any(url not in (review.photos or []) for url in self.keep):
-            raise HTTPException(422, "Можно сохранить только фотографии этого отзыва.")
+    def normalized(self) -> list[bytes]:
         images = []
         for file in self.files:
             fmt = media.FORMATS.get(file.content_type)
@@ -34,32 +31,38 @@ class Attachments:
             if file.size > media.MAX_BYTES:
                 raise HTTPException(413, "Выберите непустой файл до 10 МБ.")
             images.append(media.normalize_photo(file.file.read(), fmt))
+        return images
+
+    def save(self, review: CommunitySubmission) -> None:
+        if any(url not in (review.photos or []) for url in self.keep):
+            raise HTTPException(422, "Можно сохранить только фотографии этого отзыва.")
         urls = self.keep.copy()
-        for image in images:
+        for image in self.normalized():
             name = media.save_image(image, directory(review.id))
             urls.append(f"/media/reviews/{review.id}/{name}")
         review.photos = list(dict.fromkeys(urls))
 
 
 @asynccontextmanager
-async def read_form(request: Request, model: type[CommentSubmissionCreate] | type[CommentSubmissionUpdate]):
+async def read_form(request: Request, model: type[BaseModel],
+                    invalid="Проверьте место, оценку и текст отзыва (3–3000 символов)."):
     # Reject oversized requests before the multipart parser starts spooling files.
     length = request.headers.get("content-length", "")
     if not length.isdecimal():
         raise HTTPException(411, "Укажите размер запроса.")
     if int(length) > LIMIT * media.MAX_BYTES + 65536:
         raise HTTPException(413, "Слишком большой размер фотографий.")
-    async with request.form(max_files=LIMIT, max_fields=LIMIT + 3, max_part_size=16384) as form:
+    async with request.form(max_files=LIMIT, max_fields=LIMIT + 4, max_part_size=16384) as form:
         files = form.getlist("files")
         keep = form.getlist("keep")
         if len(files) + len(keep) > LIMIT:
-            raise HTTPException(422, "К отзыву можно прикрепить до 4 фотографий.")
+            raise HTTPException(422, "Можно прикрепить до 4 фотографий.")
         if not all(isinstance(f, UploadFile) for f in files) or not all(isinstance(u, str) for u in keep):
             raise HTTPException(422, "Неверный формат вложения.")
         try:
             payload = model.model_validate({k: v for k, v in form.items() if k not in ("files", "keep")})
         except ValidationError as exc:
-            raise HTTPException(422, "Проверьте место, оценку и текст отзыва (3–3000 символов).") from exc
+            raise HTTPException(422, invalid) from exc
         yield payload, Attachments(keep, files)
 
 

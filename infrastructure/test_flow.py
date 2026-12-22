@@ -103,6 +103,13 @@ def check():
     url = f"{trips}/{trip['id']}"
     assert guest.get(trips).json() == [trip] and guest.get(url).json() == trip
     assert admin.get(trips).json() == [] and admin.get(url).status_code == 404
+    travel = PLACES + "/traveler"
+    assert httpx.get(travel).status_code == 401
+    mark = f"{travel}/marks/trips/{trip['id']}"
+    done = dict(field="completed", value=True)
+    assert admin.patch(mark, json=done).status_code == 404
+    guest.patch(mark, json=done).raise_for_status()
+    assert guest.get(travel).json()["routes"][0]["completed"]
     assert admin.patch(url, json=private).status_code == 404 and admin.delete(url).status_code == 404
     assert len(guest.get(PLACES + "/routes").json()) == len(routes)
     private.update(travel_mode="pedestrian", stops=stops[::-1])
@@ -147,6 +154,52 @@ def check():
     comments = PLACES + "/submissions/comments"
     form = comments + "/with-photos"
     files = {"files": ("trip.png", photo.getvalue(), "image/png")}
+    diary = travel + "/visits"
+    passport = travel + "?passport=true"
+    favorite = dict(field="favorite", value=True)
+    route_mark = f"{travel}/marks/routes/{route['id']}"
+    guest.patch(route_mark, json=favorite).raise_for_status()
+    guest.patch(route_mark, json=done).raise_for_status()
+    assert len(guest.get(travel).json()["routes"]) == 1
+    assert guest.get(travel).json()["routes"][0]["favorite"]
+    point = next(p for p in birsk if p["region"]["name"] == "г. Бирск")
+    mark = f"{travel}/marks/places/{point['id']}"
+    assert guest.patch(mark, json=favorite, headers={"Origin": "https://example.org"}).status_code == 403
+    guest.patch(mark, json=favorite).raise_for_status()
+    guest.patch(mark, json=dict(field="wanted", value=True)).raise_for_status()
+    assert guest.get(travel).json()["wanted"] == [point["id"]]
+    assert not admin.get(travel).json()["favorites"]
+    data = dict(attraction_id=point["id"], visited_on="2025-06-10", notes="Мой дневник", rating=4)
+    for bad in [dict(user_id=1), dict(rating=6), dict(visited_on="2999-01-01"), dict(keep=url)]:
+        assert guest.post(diary, data={**data, **bad}).status_code == 422
+    assert guest.post(diary, data=data, files={"files": ("bad.png", b"bad", "image/png")}).status_code == 422
+    first = guest.post(diary, data=data, files=files).raise_for_status().json()["id"]
+    assert guest.post(diary, data=data).status_code == 409
+    edit_visit = f"{diary}/{first}"
+    snapshot = guest.get(passport).raise_for_status().json()
+    assert snapshot["favorites"] == snapshot["visited"] == [point["id"]] and not snapshot["wanted"]
+    assert snapshot["passport"]["cities"] == snapshot["passport"]["districts"] == 1
+    assert district in snapshot["passport"]["regions"] and snapshot["passport"]["published_photos"] == 0
+    assert not admin.get(diary).json() and not admin.get(passport).json()["visited"]
+    attachment = guest.get(diary).json()[0]["photos"][0]
+    assert httpx.get(PLACES + attachment).status_code == 401
+    assert admin.get(PLACES + attachment).status_code == 404
+    assert guest.get(PLACES + attachment).headers["cache-control"] == "private, no-store"
+    assert admin.patch(edit_visit, data=data).status_code == admin.delete(edit_visit).status_code == 404
+    guest.patch(edit_visit, data={**data, "keep": attachment, "notes": "Снова в Бирске"}).raise_for_status()
+    assert guest.get(diary).json()[0]["notes"] == "Снова в Бирске"
+    assert guest.post(diary, data={**data, "visited_on": "2025-06-11", "keep": attachment}).status_code == 422
+    second = guest.post(diary, data={**data, "visited_on": "2025-06-11"}).raise_for_status().json()["id"]
+    assert len(guest.get(diary).json()) == 2 and len(guest.get(travel).json()["visited"]) == 1
+    guest.delete(edit_visit).raise_for_status()
+    assert guest.get(PLACES + attachment).status_code == 404
+    guest.delete(f"{diary}/{second}").raise_for_status()
+    assert not guest.get(passport).json()["visited"]
+    guest.patch(mark, json=dict(field="favorite", value=False)).raise_for_status()
+    assert not guest.get(travel).json()["favorites"]
+    for stop in next(r for r in routes if r["slug"] == "shikhans")["stops"]:
+        guest.post(diary, data={**data, "attraction_id": stop["attraction"]["id"]}).raise_for_status()
+    assert guest.get(passport).json()["passport"]["shikhans"] == 3
     assert httpx.post(form, data=review, files=files).status_code == 401
     assert guest.post(form, data=review, files=files, headers={"Origin": "https://example.org"}).status_code == 403
     assert guest.post(form, data=review, files={"files": ("bad.png", b"wrong", "image/png")}).status_code == 422
@@ -158,6 +211,7 @@ def check():
     assert guest.get(reviews).json()["total"] == 0
     admin.patch(f"{PLACES}/admin/submissions/{entry['id']}", json={"status": "approved"}).raise_for_status()
     assert guest.get(reviews).json()["average_rating"] == 5
+    assert guest.get(passport).json()["passport"]["published_photos"] == 1
     assert httpx.get(reviews).json()["reviews"][0]["photos"] == entry["photos"]
     assert httpx.get(image).headers["content-type"] == "image/webp"
     edit = f"{comments}/{entry['id']}"

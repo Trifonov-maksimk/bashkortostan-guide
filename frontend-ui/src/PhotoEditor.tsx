@@ -10,19 +10,19 @@ function validateFiles(files: File[]) {
   return bad ? `«${bad.name}». Выберите непустой файл JPEG, PNG или WebP до 10 МБ.` : ''
 }
 
-export function ReviewPhotos({ photos }: { photos?: string[] | null }) {
+export function ReviewPhotos({ photos, diary }: { photos?: string[] | null, diary?: boolean }) {
   if (!photos?.length) return null
   return <div className="review-photos">
     {photos.map((photo, index) => <a key={photo} href={resolvePhotoUrl(photo)} target="_blank" rel="noreferrer">
-      <img src={resolvePhotoUrl(photo)} loading="lazy" alt={`Фото к отзыву ${index + 1}`} />
+      <img src={resolvePhotoUrl(photo)} loading="lazy" alt={`${diary ? 'Фото из дневника' : 'Фото к отзыву'} ${index + 1}`} />
     </a>)}
   </div>
 }
 
 type ReviewDraft = (File | string)[]
 
-export function ReviewPhotoPicker({ photos, change, busy }: {
-  photos: ReviewDraft, change: (next: ReviewDraft) => void, busy: boolean
+export function ReviewPhotoPicker({ photos, change, busy, diary }: {
+  photos: ReviewDraft, change: (next: ReviewDraft) => void, busy: boolean, diary?: boolean
 }) {
   const input = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
@@ -36,16 +36,16 @@ export function ReviewPhotoPicker({ photos, change, busy }: {
   return <fieldset className="review-picker" disabled={busy}>
     <legend>Фотографии с места · {photos.length} из 4</legend>
     {!!photos.length && <div className="photo-previews">
-      {photos.map((item, index) => <Preview key={index} source={item} label={`Отзыв ${index + 1}`} remove={() => {
+      {photos.map((item, index) => <Preview key={index} source={item} label={`${diary ? 'Дневник' : 'Отзыв'} ${index + 1}`} remove={() => {
         setError('')
         change(photos.filter((_, i) => i !== index))
       }} />)}
     </div>}
-    <input hidden multiple ref={input} type="file" aria-label="Фотографии к отзыву" accept={types.join(',')} onChange={e => select(e.currentTarget)} />
+    <input hidden multiple ref={input} type="file" aria-label={diary ? 'Фотографии в дневник' : 'Фотографии к отзыву'} accept={types.join(',')} onChange={e => select(e.currentTarget)} />
     <button type="button" className="photo-pick" disabled={photos.length >= 4} onClick={() => input.current?.click()}>
       <ImagePlus size={18} />Прикрепить фото
     </button>
-    <span>JPEG, PNG или WebP до 10 МБ и 30 Мп каждый. Фото появятся вместе с отзывом после проверки.</span>
+    <span>JPEG, PNG или WebP до 10 МБ и 30 Мп каждый. {diary ? 'Фотографии видны только вам.' : 'Фото появятся вместе с отзывом после проверки.'}</span>
     {error && <div role="alert" className="community-error">{error}</div>}
   </fieldset>
 }
