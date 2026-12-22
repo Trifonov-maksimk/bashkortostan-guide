@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from starlette.concurrency import run_in_threadpool
 
 from app.database import get_db
-from app import community, events, facilities, itineraries, journeys, media, review_photos, traveler, weather
+from app import community, events, facilities, itineraries, journeys, media, review_photos, traveler, videos, weather
 from app.models import Attraction, Category, CommunitySubmission, RouteStop, Region, TouristRoute
 from app.schemas import (
     LEGACY_PHOTOS,
@@ -137,6 +137,7 @@ app.include_router(traveler.router(get_authenticated_user, check_origin))
 app.include_router(community.router(get_authenticated_user, check_origin))
 app.include_router(events.router(require_admin, check_origin))
 app.include_router(facilities.router(require_admin, check_origin))
+app.include_router(videos.router(require_admin, check_origin))
 app.include_router(journeys.router(get_authenticated_user, check_origin))
 app.add_api_route(media.PREFIX + "{filename}", media.serve_photo, methods=["GET", "HEAD"], tags=["Фотографии"])
 

@@ -138,6 +138,27 @@ class CommunitySubmission(Base):
     )
 
 
+class Video(Base):
+    __tablename__ = "videos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    vk_id: Mapped[str] = mapped_column(String(48), unique=True)
+    title: Mapped[str] = mapped_column(String(180))
+    original: Mapped[str] = mapped_column(String(100))
+    player: Mapped[str] = mapped_column(String(512))
+    cover: Mapped[str | None] = mapped_column(String(128))
+    duration: Mapped[int | None] = mapped_column(Integer)
+    attraction_id: Mapped[int | None] = mapped_column(ForeignKey("attractions.id"), index=True)
+    region_id: Mapped[int | None] = mapped_column(ForeignKey("regions.id"))
+    portrait: Mapped[bool] = mapped_column(Boolean)
+    featured: Mapped[bool] = mapped_column(Boolean)
+    preview: Mapped[bool] = mapped_column(Boolean)
+    published: Mapped[bool] = mapped_column(Boolean)
+    position: Mapped[int] = mapped_column(Integer)
+    attraction: Mapped[Attraction | None] = relationship()
+    region: Mapped[Region | None] = relationship()
+
+
 class Facility(Base):
     __tablename__ = "facilities"
 

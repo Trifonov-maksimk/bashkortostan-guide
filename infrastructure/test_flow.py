@@ -101,6 +101,38 @@ def check_facilities(guest, admin, regions):
     assert guest.get(public + key).status_code == 404
 
 
+def check_videos(guest, admin, place, cover):
+    path = PLACES + "/admin/videos"
+    listing = PLACES + "/videos"
+    draft = dict(title="Маршрут выходного дня", source="https://vk.ru/clip-12_34", featured=True,
+                 attraction_id=place["id"], cover=cover, duration=78, position=1)
+    assert httpx.get(path).status_code == 401
+    assert guest.post(path, json=draft).status_code == 403
+    assert admin.post(path, json=draft, headers={"Origin": "https://example.org"}).status_code == 403
+    for patch in (dict(source="https://example.org/video-12_34"), dict(attraction_id=999999),
+                  dict(region_id=999999), dict(cover="/media/places/missing.webp")):
+        assert admin.post(path, json={**draft, **patch}).status_code == 422
+    frame = admin.post(path + "/preview", json={"source": draft["source"]}).raise_for_status().json()
+    created = admin.post(path, json=draft).raise_for_status().json()
+    assert created["player"] == frame["player"] and created["place"]["id"] == place["id"]
+    assert not httpx.get(listing).json() and len(admin.get(path).json()) == 1
+    assert admin.post(path, json=dict(draft, source="https://vkvideo.ru/video-12_34")).status_code == 409
+    key = path + "/" + str(created["id"])
+    live = dict(draft, source=frame["player"], published=True)
+    result = admin.patch(key, json=live).raise_for_status().json()
+    assert result["original"] == draft["source"] and result["region"]["id"] == place["region_id"]
+    other = admin.post(path, json=dict(title="Другой ролик", source="https://vk.com/video-12_35",
+                       region_id=place["region_id"], published=True, portrait=False)).raise_for_status().json()
+    assert httpx.get(listing).json() == [other, result]
+    assert httpx.get(listing + "?featured=true").json() == [result]
+    assert httpx.get(listing + "?attraction_id=" + str(place["id"])).json() == [result]
+    assert guest.delete(key).status_code == 403
+    admin.delete(path + "/" + str(other["id"])).raise_for_status()
+    admin.patch(key, json=draft).raise_for_status()
+    assert not httpx.get(listing).json()
+    admin.patch(key, json=live).raise_for_status()
+
+
 def check_community(writer, reader, visit):
     root = PLACES + "/community"
     me, directory, feed = root + "/me", root + "/profiles", root + "/feed"
@@ -330,6 +362,7 @@ def check():
     assert guest.post(PLACES + "/admin/photos", **upload).status_code == 403
     url = admin.post(PLACES + "/admin/photos", **upload).raise_for_status().json()["url"]
     assert url.startswith("/media/places/")
+    check_videos(guest, admin, saved, url)
     image = httpx.get(PLACES + url).raise_for_status()
     assert image.headers["content-type"] == "image/webp"
     assert Image.open(io.BytesIO(image.content)).size == (120, 80)
@@ -435,6 +468,7 @@ def check():
     assert guest.get(image).status_code == 404
     assert guest.get(reviews).json()["total"] == 0
     admin.delete(f"{PLACES}/admin/attractions/{saved['id']}").raise_for_status()
+    assert not httpx.get(PLACES + "/videos").raise_for_status().json()
     assert guest.get(f"{PLACES}/attractions/{saved['id']}").status_code == 404
     answer = guest.post(AI + "/chat", json={"question": "Торатау"}).raise_for_status().json()
     assert "Модель недоступна" in answer["answer"] and answer["sources"][0]["slug"] == "toratau"
@@ -443,7 +477,7 @@ def check():
     assert guest.post(USERS + "/auth/logout").status_code == 204
     assert httpx.get(USERS + "/users/me", headers={"Authorization": "Bearer " + token}).status_code == 401
     assert guest.get(PLACES + "/submissions/mine").status_code == 401
-    print("OK: PostgreSQL, community, invitations, sessions, roles, facilities, journeys, events, routes, moderation, ratings, archive, catalog fallback")
+    print("OK: PostgreSQL, videos, community, invitations, sessions, roles, facilities, journeys, events, routes, moderation, ratings, archive, catalog fallback")
 
 
 if __name__ == "__main__":

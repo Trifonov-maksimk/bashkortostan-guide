@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ReviewPhotoPicker, ReviewPhotos } from './PhotoEditor'
 import { PlaceActions } from './TravelActions'
+import { VideoLibrary } from './VideoLibrary'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -442,6 +443,7 @@ export function AttractionPage({ slug }: { slug: string }) {
       {similar.length > 0 && <section className="section similar-places"><h2>Похожие места</h2>
         {similar.map(item => <a className="region-map-attraction" key={item.id} href={`/places/${encodeURIComponent(item.slug)}`}>{item.name}<ArrowUpRight size={16} /></a>)}
       </section>}
+      <VideoLibrary key={attraction.id} mode="place" placeId={attraction.id} />
       <section className="place-reviews section" aria-labelledby="reviews-title">
         <div className="place-reviews-heading">
           <div><span className="section-label">ОТЗЫВЫ ПОСЕТИТЕЛЕЙ</span><h2 id="reviews-title">Впечатления путешественников</h2></div>

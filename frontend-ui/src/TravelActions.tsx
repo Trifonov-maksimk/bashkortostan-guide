@@ -7,6 +7,7 @@ import './travel.css'
 
 const account = /^\/account\/?$/.test(location.pathname)
 const enabled = account || location.pathname === '/' || /^\/(places|routes)\//.test(location.pathname) || /^\/discover\/?$/.test(location.pathname)
+  || (location.pathname.startsWith('/community') && new URLSearchParams(location.search).get('tab') === 'videos')
 type Draft = { place?: PlaceRef; visit?: Visit }
 
 export function TravelProvider({ children }: { children: ReactNode }) {

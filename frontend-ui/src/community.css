@@ -45,4 +45,5 @@
 @media (max-width: 520px) {
   .community-nav { display: grid; grid-template-columns: 1fr 1fr; text-align: center; }
   .community-nav a { padding: 11px 4px; }
+  .community-nav a:nth-child(5):last-child { grid-column: span 2; }
 }

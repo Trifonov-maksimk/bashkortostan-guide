@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, BookOpen, MapPin, Mountain, UserPlus } from 'lucide-react'
 import { ThemeToggle } from './ThemeToggle'
+import { VideoLibrary } from './VideoLibrary'
 import { placeUrl, visitDate, type Visit } from './traveler'
 import { community, loadCommunity, type Account, type Author, type Community, type Story } from './community'
 import './trips.css'
 import './community.css'
 
-const tabs = { latest: 'Все рассказы', feed: 'Подписки', people: 'Путешественники', me: 'Мой профиль' }
+const tabs = { latest: 'Все рассказы', videos: 'Видео', feed: 'Подписки', people: 'Путешественники', me: 'Мой профиль' }
 const params = new URLSearchParams(location.search)
 const choice = params.get('tab') ?? ''
 const login = '/login?return=' + encodeURIComponent(location.pathname + location.search)
@@ -143,6 +144,7 @@ export default function CommunityPage({ slug }: { slug?: string }) {
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   useEffect(() => {
+    if (tab === 'videos') return
     const ctrl = new AbortController()
     loadCommunity(tab, slug, offset, ctrl.signal).then(setData).catch(e => { if (!ctrl.signal.aborted) setError(e.message) })
     return () => ctrl.abort()
@@ -167,7 +169,8 @@ export default function CommunityPage({ slug }: { slug?: string }) {
       <nav className="community-nav" aria-label="Сообщество">{Object.entries(tabs).map(([id,label]) =>
         <a key={id} aria-current={tab === id ? 'page' : undefined} href={id === 'latest' ? '/community' : '/community?tab=' + id}>{label}</a>)}</nav>
       {error && <p role="alert">{error} <a className="inline-link" href={location.href}>Обновить</a></p>}
-      <div role="status">{busy ? 'Сохраняем…' : notice || (!data && !error ? 'Загружаем…' : '')}</div>
+      {tab === 'videos' ? <VideoLibrary mode="feed" /> :
+        <div role="status">{busy ? 'Сохраняем…' : notice || (!data && !error ? 'Загружаем…' : '')}</div>}
       {data && <div inert={busy}><Board data={data} tab={tab} change={change} /></div>}
     </div>
   </main>

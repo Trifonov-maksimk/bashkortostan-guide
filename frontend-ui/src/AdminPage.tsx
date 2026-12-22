@@ -459,6 +459,7 @@ function AdminPage() {
             <div className="route-entry"><a className="admin-primary-link" href="/routes/admin">Управление маршрутами</a></div>
             <div className="route-entry"><a className="admin-primary-link" href="/events/admin">Управление афишей</a></div>
             <div className="route-entry"><a className="admin-primary-link" href="/facilities/admin">Инфраструктура</a></div>
+            <div className="route-entry"><a className="admin-primary-link" href="/videos/admin">Видеотека</a></div>
             <div className="admin-tabs" role="tablist" aria-label="Разделы панели администратора" inert={formBusy}>
               <button className={tab === 'create' ? 'active' : ''} onClick={() => { setEditingAttractionId(null); setForm(emptyForm); setFormMessage(''); setFormError(''); setTab('create') }} role="tab" aria-selected={tab === 'create'}><Plus size={16} /> Новое место</button>
               <button className={tab === 'catalog' ? 'active' : ''} onClick={openCatalog} role="tab" aria-selected={tab === 'catalog'}>Каталог мест</button>

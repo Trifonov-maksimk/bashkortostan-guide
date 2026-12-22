@@ -45,6 +45,7 @@ import './explore.css'
 import { ThemeToggle } from './ThemeToggle'
 import { AssistantChat } from './AssistantChat'
 import { EventPreview } from './EventFeed'
+import { VideoLibrary } from './VideoLibrary'
 
 const TourismMap = lazy(() => import('./TourismMap').then((module) => ({ default: module.TourismMap })))
 const TripPage = lazy(() => import('./TripPage'))
@@ -55,6 +56,7 @@ const CommunityPage = lazy(() => import('./CommunityPage'))
 const JoinPage = lazy(() => import('./Companions').then(m => ({ default: m.Join })))
 const FacilityExplorer = lazy(() => import('./FacilityExplorer'))
 const FacilityAdmin = lazy(() => import('./FacilityAdmin'))
+const VideoAdmin = lazy(() => import('./VideoAdmin'))
 
 // Cursor repulsion: adjust these distances (in CSS pixels) to tune the effect.
 const FIREFLY_ESCAPE_RADIUS = 250
@@ -260,6 +262,9 @@ function App() {
     return <AttractionPage slug={slug} />
   }
   if (window.location.pathname === '/credits') return <CreditsPage />
+  if (/^\/videos\/admin\/?$/.test(location.pathname)) return <Suspense fallback={<main className="section">Открываем видеотеку…</main>}>
+    <VideoAdmin />
+  </Suspense>
   if (/^\/facilities\/admin\/?$/.test(location.pathname)) return <Suspense fallback={<main className="section">Открываем редактор…</main>}>
     <FacilityAdmin />
   </Suspense>
@@ -857,6 +862,7 @@ function HomePage() {
         )}
       </section>
 
+      <VideoLibrary mode="home" />
       <section className="routes-section" id="routes">
         <div className="quote-section">
           <div className="quote-background" />
@@ -1013,6 +1019,7 @@ function HomePage() {
         <div className="footer-services">
           <a className="inline-link" href="/pocket.html#install">Установить БашГид ↗</a>
           <a className="inline-link" href="/community">Сообщество ↗</a>
+          <a className="inline-link" href="/community?tab=videos">Видеопутеводитель ↗</a>
           <a className="inline-link" href="/credits">Фотографии и лицензии ↗</a>
         </div>
         <span>© 2026 Башкортостан</span>
