@@ -76,6 +76,9 @@ function PassportView({ name, data }: { name: string; data: Travel }) {
       <a href="#favorites" className="inline-link"><Heart size={16} /> Избранное · {data.favorites.length + data.routes.filter(r => r.favorite).length}</a>
       <a href="#diary" className="inline-link"><BookOpen size={16} /> Дневник</a>
       <a href="/routes/mine" className="inline-link"><Route size={16} /> Мои маршруты</a>
+      <a href="/journeys" className="inline-link"><Route size={16} /> Мои путешествия</a>
+      <a href="/community?tab=me" className="inline-link">Мой профиль в сообществе</a>
+      <a href="/community?tab=feed" className="inline-link">Подписки</a>
       <a href="/routes/new" className="inline-link"><Plus size={16} /> Создать маршрут</a>
     </div>
     {!!completed.length && <><h3 id="completed">Пройденные маршруты</h3><RouteRows items={completed} /></>}
@@ -229,6 +232,7 @@ function Diary({ data }: { data: Travel }) {
           <ReviewPhotos diary photos={v.photos} />
           <div className="travel-actions">
             <button className="travel-btn" disabled={busy} onClick={() => record(undefined, v)}><Pencil size={14} />Изменить</button>
+            {v.slug && <a className="travel-btn" href={'/community?tab=me&visit=' + v.id}>Рассказать о месте</a>}
             <button className="travel-btn" disabled={busy} onClick={() => remove(v)}><Trash2 size={14} />Удалить</button>
           </div>
         </article>)}

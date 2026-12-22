@@ -47,6 +47,8 @@ export function TripMap({ visits, result, onPick, offline }: Props) {
 
   useEffect(() => {
     const map = mapRef.current
+    // Keep Leaflet's runtime classes when switching point selection on or off.
+    map?.getContainer().classList.toggle('picking', !!onPick)
     if (!map || !onPick) return
     const pick = (e: L.LeafletMouseEvent) => {
       onPick({ latitude: +e.latlng.lat.toFixed(6), longitude: +e.latlng.lng.toFixed(6) })
@@ -93,5 +95,5 @@ export function TripMap({ visits, result, onPick, offline }: Props) {
     return () => { layers.remove() }
   }, [visits, result])
 
-  return <div ref={container} className={'trip-map' + (onPick ? ' picking' : '')} role="application" aria-label="Маршрут на карте" />
+  return <div ref={container} className="trip-map" role="application" aria-label="Маршрут на карте" />
 }

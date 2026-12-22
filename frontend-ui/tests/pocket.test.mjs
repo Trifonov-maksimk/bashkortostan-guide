@@ -54,10 +54,10 @@ test('offline viewer replaces failed navigation only and isolates user data and 
   await run('activate')
   assert.deepEqual(removed, ['bashgid-viewer-old'])
   assert.deepEqual(downloaded, ['/pocket.html', '/pocket-assets/app.js'])
-  for (const path of ['/', '/places/lake', '/routes/new?suggested=1', '/routes/15', '/discover']) {
+  for (const path of ['/', '/places/lake', '/routes/new?suggested=1', '/routes/15', '/discover', '/journeys', '/journeys/12']) {
     assert.equal(await request(path), 'cached /pocket.html')
   }
-  for (const path of ['/admin', '/account', '/users/me', '/auth/login', '/tourism-api/my-routes',
+  for (const path of ['/admin', '/account', '/users/me', '/auth/login', '/tourism-api/my-routes', '/tourism-api/journeys/12',
     '/ai-api/chat', 'https://tile.openstreetmap.org/5/3/5.png', 'https://example.net/pocket.html']) {
     assert.equal(request(path), undefined)
   }

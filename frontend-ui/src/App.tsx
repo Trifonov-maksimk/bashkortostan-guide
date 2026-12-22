@@ -50,6 +50,11 @@ const TourismMap = lazy(() => import('./TourismMap').then((module) => ({ default
 const TripPage = lazy(() => import('./TripPage'))
 const DiscoverPage = lazy(() => import('./DiscoverPage'))
 const EventPage = lazy(() => import('./EventPage'))
+const JourneyPage = lazy(() => import('./JourneyPage'))
+const CommunityPage = lazy(() => import('./CommunityPage'))
+const JoinPage = lazy(() => import('./Companions').then(m => ({ default: m.Join })))
+const FacilityExplorer = lazy(() => import('./FacilityExplorer'))
+const FacilityAdmin = lazy(() => import('./FacilityAdmin'))
 
 // Cursor repulsion: adjust these distances (in CSS pixels) to tune the effect.
 const FIREFLY_ESCAPE_RADIUS = 250
@@ -255,6 +260,17 @@ function App() {
     return <AttractionPage slug={slug} />
   }
   if (window.location.pathname === '/credits') return <CreditsPage />
+  if (/^\/facilities\/admin\/?$/.test(location.pathname)) return <Suspense fallback={<main className="section">Открываем редактор…</main>}>
+    <FacilityAdmin />
+  </Suspense>
+  const community = location.pathname.match(/^\/community(?:\/([a-f0-9]{32}))?\/?$/)
+  if (community || location.pathname === '/join') return <Suspense fallback={<main className="section">Открываем БашГид…</main>}>
+    {community ? <CommunityPage slug={community[1]} /> : <JoinPage />}
+  </Suspense>
+  const journey = window.location.pathname.match(/^\/journeys(?:\/(new|\d+))?\/?$/)
+  if (journey) return <Suspense fallback={<main className="section">Открываем путешествия…</main>}>
+    <JourneyPage page={journey[1]} />
+  </Suspense>
   const events = window.location.pathname.match(/^\/events(?:\/(admin|\d+))?\/?$/)
   if (events) return <Suspense fallback={<main className="section">Открываем афишу…</main>}>
     <EventPage page={events[1]} />
@@ -349,7 +365,7 @@ function RegionPage({ id }: { id: number }) {
 }
 
 function HomePage() {
-  const [districtMode, setDistrictMode] = useState(() => new URLSearchParams(location.search).get('map') === 'regions')
+  const [mapMode, setMapMode] = useState(() => new URLSearchParams(location.search).get('map') || 'places')
   const [feature, setFeature] = useState('')
   const [mapStatus, setMapStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [season, setSeason] = useState('')
@@ -698,11 +714,15 @@ function HomePage() {
       </section>
 
       <div id="district-map" className="map-modes" role="group" aria-label="Отображение карты">
-        <button aria-pressed={!districtMode} onClick={() => setDistrictMode(false)}>Места с координатами</button>
-        <button aria-pressed={districtMode} onClick={() => setDistrictMode(true)}>Районы и города</button>
+        <button aria-pressed={mapMode === 'places'} onClick={() => setMapMode('places')}>Места с координатами</button>
+        <button aria-pressed={mapMode === 'regions'} onClick={() => setMapMode('regions')}>Районы и города</button>
+        <button aria-pressed={mapMode === 'facilities'} onClick={() => setMapMode('facilities')}>Инфраструктура</button>
       </div>
       {mapStatus === 'error' && <p className="section" role="alert">Не удалось загрузить места на карте. <a href="/">Обновить страницу</a></p>}
-      {districtMode ? <RegionMap regions={regions} attractions={mapAttractions} selectedKey={feature} onSelectFeature={setFeature} /> :
+      {mapMode === 'facilities' ? <section className="facility-section">
+        <span className="section-label">В ДОРОГЕ</span><h2>Инфраструктура</h2>
+        <Suspense fallback={<p>Открываем карту…</p>}><FacilityExplorer /></Suspense>
+      </section> : mapMode === 'regions' ? <RegionMap regions={regions} attractions={mapAttractions} selectedKey={feature} onSelectFeature={setFeature} /> :
       <Suspense fallback={<section className="tourism-map-section tourism-map-loading">Загружаем интерактивную карту…</section>}>
         <TourismMap
           attractions={mapAttractions}
@@ -867,6 +887,8 @@ function HomePage() {
                 <a className="inline-link" href="/discover"><Sparkles size={16} />Подобрать путешествие</a>
                 <a className="inline-link" href="/discover#nearby">Рядом со мной</a>
                 <a className="inline-link" href="/routes/mine">Мои маршруты</a>
+                <a className="inline-link" href="/journeys">Мои путешествия ↗</a>
+                <a className="inline-link" href="/community">Рассказы путешественников ↗</a>
                 <a className="inline-link" href="/pocket.html">Загрузки ↗</a>
               </div>
             </div>
@@ -990,6 +1012,7 @@ function HomePage() {
         </a>
         <div className="footer-services">
           <a className="inline-link" href="/pocket.html#install">Установить БашГид ↗</a>
+          <a className="inline-link" href="/community">Сообщество ↗</a>
           <a className="inline-link" href="/credits">Фотографии и лицензии ↗</a>
         </div>
         <span>© 2026 Башкортостан</span>

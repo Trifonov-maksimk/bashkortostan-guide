@@ -123,7 +123,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
         await postAuth('/auth/login', { email: email.trim(), password })
         const next = new URLSearchParams(window.location.search).get('next')
         const back = new URLSearchParams(window.location.search).get('return')
-        const local = back && /^\/(?:places\/[^/?#\\]+|routes\/(?:mine\/)?\d+|)(?:[?#].*)?$/.test(back)
+        const local = back && /^\/(?:places\/[^/?#\\]+|routes\/(?:mine\/)?\d+|journeys(?:\/(?:new|\d+))?|join|community(?:\/[a-f0-9]{32})?|)(?:[?#].*)?$/.test(back)
         window.location.assign(local ? back : next === 'trip' ? '/routes/new?draft=1' : next === 'trips' ? '/routes/mine' : '/account')
       }
     } catch (reason) {

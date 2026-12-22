@@ -156,6 +156,7 @@ function AccountPage() {
 
             <div className="account-section-heading">
               <a className="account-suggest-link" href="/routes/mine"><MapPin size={15} /> Мои маршруты</a>
+              <a className="account-suggest-link" href="/journeys">Мои путешествия</a>
               <a className="account-suggest-link" href="/routes/new">Создать маршрут</a>
             </div>
             <div className="account-section-heading">

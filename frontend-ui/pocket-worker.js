@@ -27,7 +27,7 @@ self.addEventListener('fetch', event => {
     return
   }
   // Never cache online pages, API responses, session redirects, or map tiles.
-  if (request.mode !== 'navigate' || !/^\/(?:$|discover\/?$|events(?:\/\d+)?\/?$|places\/|regions\/|routes\/)/.test(url.pathname)) return
+  if (request.mode !== 'navigate' || !/^\/(?:$|discover\/?$|events(?:\/\d+)?\/?$|journeys(?:\/|$)|places\/|regions\/|routes\/)/.test(url.pathname)) return
   event.respondWith(fetch(request).catch(async () => {
     const cache = await caches.open(CACHE)
     return (await cache.match('/pocket.html')) || Response.error()

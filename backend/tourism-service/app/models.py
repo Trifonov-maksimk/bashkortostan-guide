@@ -138,6 +138,24 @@ class CommunitySubmission(Base):
     )
 
 
+class Facility(Base):
+    __tablename__ = "facilities"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    osm: Mapped[str | None] = mapped_column(String(48), unique=True)
+    region_id: Mapped[int] = mapped_column(ForeignKey("regions.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(16), index=True)
+    name: Mapped[str | None] = mapped_column(String(180))
+    latitude: Mapped[float] = mapped_column(Float)
+    longitude: Mapped[float] = mapped_column(Float)
+    address: Mapped[str | None] = mapped_column(String(300))
+    hours: Mapped[str | None] = mapped_column(String(250))
+    paid: Mapped[bool | None] = mapped_column(Boolean)
+    source: Mapped[str] = mapped_column(String(1000))
+    observed: Mapped[date] = mapped_column(Date)
+    active: Mapped[bool] = mapped_column(Boolean)
+
+
 class Event(Base):
     __tablename__ = "events"
 
@@ -215,6 +233,54 @@ class PersonalRoute(Base):
     stops: Mapped[list[dict]] = mapped_column(JSON)
     favorite: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     completed: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+
+
+class Journey(Base):
+    __tablename__ = "journeys"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(index=True)
+    revision: Mapped[int] = mapped_column(default=1)
+    plan: Mapped[dict] = mapped_column(JSON)
+
+
+class JourneyAccess(Base):
+    __tablename__ = "journey_access"
+    __table_args__ = (UniqueConstraint("journey_id", "user_id", name="uq_journey_member"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    journey_id: Mapped[int] = mapped_column(ForeignKey("journeys.id", ondelete="CASCADE"))
+    user_id: Mapped[int | None] = mapped_column(Integer, index=True)
+    role: Mapped[str] = mapped_column(String(12))
+    alias: Mapped[str | None] = mapped_column(String(60))
+    token_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    expires: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class TravelProfile(Base):
+    __tablename__ = "travel_profiles"
+
+    user_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    slug: Mapped[str] = mapped_column(String(32), unique=True)
+    name: Mapped[str] = mapped_column(String(60))
+    about: Mapped[str] = mapped_column(String(500))
+    public: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Subscription(Base):
+    __tablename__ = "travel_subscriptions"
+
+    follower_id: Mapped[int] = mapped_column(primary_key=True)
+    author_id: Mapped[int] = mapped_column(ForeignKey("travel_profiles.user_id", ondelete="CASCADE"), primary_key=True)
+
+
+class Story(Base):
+    __tablename__ = "travel_stories"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    visit_id: Mapped[int] = mapped_column(ForeignKey("travel_visits.id", ondelete="CASCADE"), unique=True)
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class PlaceMark(Base):

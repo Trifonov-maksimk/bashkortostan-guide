@@ -8,6 +8,8 @@ import { distance, duration } from './trips'
 import { tripTime } from './planning'
 import { eraseSnapshot, listSnapshots, type Snapshot } from './pocketStore'
 import './pocket.css'
+import { clock, rub } from './journeys'
+import { calendar, downloadCalendar } from './journeyExport'
 
 type Prompt = Event & { prompt: () => Promise<void> }
 const dateTime = (time: number) => new Date(time).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' })
@@ -102,6 +104,28 @@ function Trail({ item }: { item: Extract<Snapshot, { kind: 'route' }> }) {
   </>
 }
 
+function JourneyCopy({ item }: { item: Extract<Snapshot, { kind: 'journey' }> }) {
+  const { plan, summary } = item
+  return <>
+    <p>Время Уфы · {distance(summary.metres)} · {rub(summary.total)} на группу · {rub(summary.total / plan.people)} на человека</p>
+    <p>Топливо {rub(summary.amounts.fuel)} · Билеты {rub(summary.amounts.tickets)} · Ночлег {rub(summary.amounts.lodging)} · Еда {rub(summary.amounts.meals)} · Прочее {rub(summary.amounts.other)}</p>
+    {summary.warnings.map(w => <p key={w}>{w}</p>)}
+    {summary.days.some(day => day.rows.length) && <button onClick={() => downloadCalendar(calendar(plan, summary, item.key))}>Календарь ICS</button>}
+    {summary.days.map(day => <section key={day.date}>
+      <h2>День {day.index+1} · {new Date(day.date + 'T12:00:00').toLocaleDateString('ru-RU')}</h2>
+      <p>{day.time} · {day.origin?.name ?? 'Начало дня'}</p>
+      {day.warnings.map(w => <p key={w}>{w}</p>)}
+      <ol>{day.rows.map((r,i) => <li key={i}><strong>{clock(r.start)}–{clock(r.end)} · {r.name}</strong>
+        {r.venue && <small>{r.venue}</small>}{r.road && <small>{distance(r.road.distance)} · {duration(r.road.duration)}</small>}
+        {r.issues.map((issue,n) => <small key={n}>{issue}</small>)}</li>)}</ol>
+      {day.result && <><TripMap visits={day.visits} result={day.result} offline />
+        <ExportTrack visits={day.visits} result={day.result} name={item.name + ' · ' + day.date} /></>}
+    </section>)}
+    {!!plan.checklist.length && <><h2>Список вещей</h2>
+      {plan.checklist.map((t,i) => <p key={i}>{t.done ? '✓' : '○'} {t.title}</p>)}</>}
+  </>
+}
+
 export default function Pocket() {
   const [items, setItems] = useState<Snapshot[]>()
   const [error, setError] = useState('')
@@ -151,23 +175,24 @@ export default function Pocket() {
       {!items ? !error && <p role="status">Открываем загрузки…</p> : selected ? <article>
         <span className="eyebrow">НА УСТРОЙСТВЕ · {dateTime(selected.saved)}</span>
         <h1>{selected.name}</h1>
-        {selected.kind === 'place' ? <Place item={selected} /> : <Trail item={selected} />}
+        {selected.kind === 'place' ? <Place item={selected} /> : selected.kind === 'journey'
+          ? <JourneyCopy item={selected} /> : <Trail item={selected} />}
         <footer>{selected.url && online && <a href={selected.url}>Открыть оригинал <ArrowUpRight size={16} /></a>}
           <button className="remove" onClick={() => remove(selected)}><Trash2 size={16} />Удалить с устройства</button></footer>
       </article> : <>
         <span className="eyebrow">БАШГИД В КАРМАНЕ</span>
         <h1>Загрузки</h1>
         {direct && <p>Страница недоступна. Ниже — сохранённые на устройстве копии.</p>}
-        <p>Места и треки доступны в этом браузере даже после выхода из аккаунта. При очистке данных сайта они удалятся.</p>
+        <p>Места, треки и путешествия доступны в этом браузере даже после выхода из аккаунта. При очистке данных сайта они удалятся.</p>
         {items.length > 0 ? <>
-          <div className="filters">{[['all','Все'],['place','Места'],['route','Маршруты']].map(([key,label]) =>
+          <div className="filters">{[['all','Все'],['place','Места'],['route','Маршруты'],['journey','Путешествия']].map(([key,label]) =>
             <button key={key} onClick={() => setFilter(key)} aria-pressed={filter === key}>{label}</button>)}
             <small>Занято ≈ {size(items.reduce((n,i) => n + i.bytes, 0))}</small>
           </div>
           {visible?.map(item => <section key={item.key} className="entry">
             <a href={'/pocket.html#' + item.key}>{item.kind === 'place' ? <MapPin /> : <Route />}
               <div><strong>{item.name}</strong>
-                <small>{item.kind === 'place' ? item.place.region.name : distance(item.result.route.distance)} · {dateTime(item.saved)} · {size(item.bytes)}</small>
+                <small>{item.kind === 'place' ? item.place.region.name : item.kind === 'journey' ? 'Дней · ' + item.plan.days.length : distance(item.result.route.distance)} · {dateTime(item.saved)} · {size(item.bytes)}</small>
               </div>
             </a>
             <button className="remove" aria-label={'Удалить ' + item.name} onClick={() => remove(item)}><Trash2 size={18} /></button>

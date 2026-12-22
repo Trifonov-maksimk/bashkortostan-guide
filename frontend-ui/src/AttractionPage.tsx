@@ -29,6 +29,7 @@ import {
 import { ThemeToggle } from './ThemeToggle'
 import { PlaceNavigation } from './NavigationActions'
 import { EventPreview } from './EventFeed'
+import { FacilityPicker } from './FacilityPicker'
 import { VisitorDetails } from './VisitorInfo'
 import { DownloadButton } from './DownloadButton'
 import { destination } from './planning'
@@ -364,7 +365,10 @@ export function AttractionPage({ slug }: { slug: string }) {
             {attraction.location_source && <> <a className="inline-link" href={attraction.location_source} target="_blank" rel="noreferrer">Об источнике ↗</a></>}
           </p>}
           <PlaceMap key={attraction.id} place={attraction} />
+          {attraction.latitude != null && attraction.longitude != null &&
+            <FacilityPicker origin={{ latitude: attraction.latitude, longitude: attraction.longitude }} />}
           <EventPreview key={attraction.id} placeIds={[attraction.id]} />
+          <p><a className="inline-link" href={'/journeys?place=' + attraction.id}>Добавить в путешествие ↗</a></p>
           {attraction.address && (
             <p className="place-detail-address"><MapPin size={17} />{attraction.address}</p>
           )}

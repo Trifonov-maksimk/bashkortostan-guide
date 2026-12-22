@@ -11,6 +11,7 @@ from app.models import Attraction, Category, Region, RouteStop, TouristRoute
 from app.schemas import CATALOG
 from scripts.visit_info import supplement
 from scripts.load_events import load_events
+from scripts.load_facilities import load_facilities
 
 ROUTES = json.loads((Path(__file__).resolve().parents[1] / "data/routes.json").read_text("utf-8"))
 DOCUMENT = {
@@ -135,6 +136,9 @@ def load(db, *, extend_gallery=None):
     events = load_events(db)
     if events:
         result["events"] = events
+    facilities = load_facilities(db)
+    if facilities:
+        result["facilities"] = facilities
     return dict(result)
 
 

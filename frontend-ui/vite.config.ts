@@ -6,7 +6,7 @@ import { pocketPlugin } from './pocketPlugin.ts'
 export default defineConfig({
   plugins: [react(), pocketPlugin()],
   // The route viewer and the lazy cluster map must use the same Leaflet module.
-  optimizeDeps: { include: ['leaflet', 'leaflet.markercluster'] },
+  optimizeDeps: { include: ['leaflet', 'leaflet.markercluster', 'pdfmake/build/pdfmake', 'pdfmake/build/vfs_fonts'] },
   server: {
     host: "127.0.0.1",
     strictPort: true,

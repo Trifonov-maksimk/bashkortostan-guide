@@ -1,0 +1,72 @@
+.map-modes { flex-wrap: wrap; }
+.facility-section { padding: 36px 7% 80px; color: var(--ink); background: var(--surface); }
+.facility-section h2, .facility-head h2, .facility-card h3 { font: 500 clamp(30px,4vw,54px)/1.1 'Playfair Display',Georgia,serif; letter-spacing: -.025em; margin: 12px 0 24px; }
+.facility-modal { color: var(--ink); background: var(--surface); border: 1px solid var(--edge); padding: clamp(16px,2.6vw,34px); width: min(1200px,95vw); max-width: none; border-radius: 22px; max-height: 94dvh; margin: auto; overscroll-behavior: contain; }
+body:has(.facility-modal[open]) { overflow: hidden; }
+.facility-modal::backdrop { background: #071c13a3; }
+.facility-head, .facility-types, .facility-controls, .facilities button, .facility-head button { display: flex; align-items: center; gap: 8px; }
+.facility-head { justify-content: space-between; }
+.facility-head h2 { font-size: clamp(26px,3.5vw,38px); margin: 0 0 18px; }
+.facility-head button, .facilities button, .facility-controls input, .facility-controls select, .facility-admin select { background: var(--surface); color: var(--ink); font-family: inherit; font-size: 14px; border: 1px solid var(--edge); border-radius: 12px; padding: 11px 14px; min-height: 43px; min-width: 0; }
+.facility-head button, .facilities button { cursor: pointer; justify-content: center; }
+.facilities button:hover, .facility-head button:hover { border-color: var(--focus); }
+.facility-head button { padding: 10px; align-self: start; }
+.facility-types, .facility-controls { flex-wrap: wrap; margin-bottom: 12px; }
+.facility-types button { border-radius: 24px; }
+.facility-types button[aria-pressed=true] { color: var(--surface); background: var(--ink); }
+.facility-controls select, .facility-controls input { flex: 1 1 170px; }
+.facility-count, .facility-credit { color: var(--muted-ink); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+.facility-credit { font-size: 12px; }
+.facility-credit a { text-decoration: underline; }
+.facility-layout { display: grid; grid-template-columns: minmax(290px,.74fr) minmax(0,1.55fr); gap: 18px; }
+.facility-sidebar, .facility-map.leaflet-container { height: clamp(430px,59vh,680px); border-radius: 18px; isolation: isolate; border: 1px solid var(--edge); overflow: hidden; }
+.facility-map.leaflet-container { background: #e4ebe0; }
+.facility-sidebar { display: flex; flex-direction: column; }
+.facility-list, .facility-index { overflow-y: auto; overscroll-behavior: contain; padding: 0 10px; }
+.facility-list > p { padding: 8px; }
+.facilities button.facility-row { text-align: left; width: 100%; border: 0; border-radius: 0; border-bottom: 1px solid var(--edge); padding: 15px 7px; gap: 12px; }
+.facility-row[aria-pressed=true], .facilities .facility-row:hover, .facility-admin .facility-index button[aria-pressed=true] { background: color-mix(in srgb,var(--ink) 7%,var(--surface)); }
+.facility-row span { flex: 1; overflow-wrap: anywhere; }
+.facility-row svg, .facility-row > small { flex: none; color: var(--focus); }
+.facility-row span small, .facility-admin .facility-index small { display: block; margin-top: 5px; line-height: 1.45; color: var(--muted-ink); font-size: 12px; font-weight: 400; }
+.facility-card { position: relative; background: color-mix(in srgb,var(--ink) 5%,var(--surface)); padding: 18px; border-bottom: 1px solid var(--edge); font-size: 14px; line-height: 1.4; overflow: auto; flex-shrink: 0; max-height: 86%; overflow-wrap: anywhere; }
+.facility-card h3 { font-size: 24px; margin: 8px 0; padding-right: 20px; }
+.facility-card small { display: block; margin-right: 36px; color: var(--focus); }
+.facility-card p { margin: 8px 0; }
+.facilities .facility-close { position: absolute; right: 7px; top: 7px; padding: 8px; min-height: 36px; }
+.facility-card .button-primary { display: flex; width: 100%; margin-top: 12px; border-radius: 12px; padding: 12px; font-size: 13px; min-height: 42px; background: var(--ink); color: var(--surface); justify-content: center; }
+.facility-card button:disabled { opacity: .5; }
+.facility-map .facility-pin { background: #2d5545; color: white; border: 2px solid white; border-radius: 50%; box-shadow: 0 2px 7px #293d3060; display: grid; place-items: center; font: 700 15px/1 system-ui,sans-serif; }
+.facility-map .is-hotel { background: #755186; }
+.facility-map .is-cafe { background: #995127; }
+.facility-map .is-parking { background: #306486; }
+.facility-map .is-fuel { background: #803b35; font-size: 10px; }
+.facility-map .is-camp { font-size: 21px; }
+button.facility-open { border: none; background: transparent; padding: 10px 0; cursor: pointer; font-family: inherit; }
+.trip-body .trip-visual button.facility-open { padding: 12px 22px; }
+.facility-editor { display: grid; grid-template-columns: minmax(280px,.6fr) minmax(0,1.35fr); gap: 22px; align-items: start; }
+.facility-admin select { width: 100%; }
+.facility-editor section select { margin-top: 10px; }
+.facility-index { max-height: 62vh; }
+.facility-admin .trip-body .facility-index button { width: 100%; padding: 12px; text-align: left; justify-content: start; overflow-wrap: anywhere; border-radius: 8px; }
+.facility-editor form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; align-items: center; }
+.facility-editor form h2, .facility-wide { grid-column: 1 / -1; min-width: 0; }
+.facility-editor label { font-size: 13px; font-weight: 600; min-width: 0; }
+.facility-editor label :is(input,select) { margin-top: 6px; min-width: 0; }
+.facility-editor .coordinate-picker-map { height: 260px; margin-top: 10px; }
+.facility-admin .button-primary { padding: 14px 18px; min-height: 44px; }
+@media(max-width:800px) {
+  .facility-section { padding-inline: 5%; }
+  .facility-layout, .facility-editor { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .facility-map.leaflet-container { grid-row: 1; height: clamp(255px,37vh,370px); }
+  .facility-sidebar { height: 390px; }
+  .facility-index { max-height: 230px; }
+  .facility-types button { font-size: 12px; padding: 9px; gap: 5px; min-height: 40px; }
+  .facility-modal { width: 96vw; padding: 14px; }
+  .facility-controls :is(input,select,button) { flex: 1 1 130px; font-size: 13px; padding: 9px; }
+}
+@media(max-width:520px) {
+  .facility-editor form { grid-template-columns: minmax(0,1fr); }
+  .facility-admin .place-page-header { gap: 10px; }
+  .facility-admin .place-page-header a { font-size: 12px; }
+}

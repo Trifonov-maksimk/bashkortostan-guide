@@ -11,6 +11,8 @@ import { DownloadButton } from './DownloadButton'
 import { RouteNavigation } from './NavigationActions'
 import { TripActions } from './TravelActions'
 import { EventPreview } from './EventFeed'
+import { FacilityPicker } from './FacilityPicker'
+import { activity } from './facilities'
 import { readSharedTrip, type NavigatorId } from './navigation'
 import './trips.css'
 
@@ -142,6 +144,7 @@ function TripList({ initial }: { initial: Loaded['list'] }) {
     <div className="trip-title"><h1>{admin ? 'Маршруты каталога' : 'Мои маршруты'}</h1>
       <a className="button-primary" href={admin ? '/routes/admin/new' : '/routes/new'}><Plus size={17} />Создать маршрут</a></div>
     {!items.length && <p>Здесь появятся ваши сохранённые поездки.</p>}
+    {!admin && <a className="inline-link" href="/journeys">Мои путешествия ↗</a>}
     {error && <p role="alert">{error}</p>}
     <ul className="trip-list">{items.map(item => <li key={item.id}>
       <a href={path + '/' + item.id}><strong>{item.name}</strong>
@@ -252,6 +255,8 @@ function Planner({ data }: { data: Loaded }) {
     {detail && original && <p className="trip-intro">{original.description} · {original.difficulty}
       {original.duration_hours ? ' · Вся программа ≈ ' + original.duration_hours.toLocaleString('ru-RU') + ' ч' : ''}</p>}
     {(detail || personal) && id && <TripActions kind={personal ? 'trips' : 'routes'} id={id} name={plan.name} />}
+    {(detail || personal) && id && <div className="route-entry"><a className="inline-link"
+      href={'/journeys/new?' + (personal ? 'personal' : 'route') + '=' + id}>Создать путешествие по маршруту ↗</a></div>}
     {path === '/routes/new' && <div className="route-entry">
       <a href="/discover" className="inline-link">Подобрать путешествие ↗</a>
       <a href="/discover#nearby" className="inline-link">Рядом со мной ↗</a>
@@ -363,6 +368,15 @@ function Planner({ data }: { data: Loaded }) {
         </div>}
         {picking && <div className="trip-row"><span>{message || 'Нажмите на карту, чтобы добавить точку'}</span><button onClick={() => { setPicking(false); setMessage('') }}>Отмена</button></div>}
         <TripMap visits={visits} result={result} onPick={picking && !full && !saving ? pick : undefined} />
+        {!admin && <FacilityPicker route={result ?? undefined} origin={visits[0]?.point ?? undefined} full={full}
+          existing={visits.flatMap(v => v.point ? [v.point] : [])}
+          onAdd={detail ? undefined : hit => {
+            const facility = activity(hit.item)
+            const updated = [...stops]
+            updated.splice(hit.before ?? stops.length, 0, { ...facility.point!, name: facility.title, visit_minutes: facility.minutes })
+            change({ stops: updated })
+            setPicking(false)
+          }} />}
         {result && !admin && <DownloadButton plan={plan} visits={visits} result={result} routeId={detail ? id : undefined} />}
         {visits.length >= 2 && !invalid && <RouteNavigation
           points={visits.flatMap(v => v.point ? [v.point] : [])}

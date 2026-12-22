@@ -72,6 +72,156 @@ def check_events(admin, guest, regions):
     assert [e["name"] for e in guest.get(public, params=params).raise_for_status().json()] == [data["name"]]
 
 
+def check_facilities(guest, admin, regions):
+    public = PLACES + "/facilities"
+    editor = PLACES + "/admin/facilities"
+    assert guest.get(editor).status_code == 403
+    data = guest.get(public).raise_for_status().json()
+    snapshot = guest.get(public + "/snapshot").raise_for_status().json()
+    assert len(data) == len(snapshot["items"]) and len(data) > 0
+    assert {f["kind"] for f in data} == {"hotel", "cafe", "camp", "parking", "fuel"}
+    assert len({f["region_id"] for f in data}) == 63
+    body = dict(kind="cafe", name="Тестовая кофейня", region_id=regions["г. Бирск"]["id"],
+                latitude=55.42, longitude=55.53, source="https://example.org/", observed="2024-04-01")
+    assert guest.post(editor, json=body).status_code == 403
+    assert admin.post(editor, json=body, headers={"Origin": "https://example.org"}).status_code == 403
+    for patch in (dict(latitude=0), dict(kind="test"), dict(region_id=999999),
+                  dict(source="http://example.org"), dict(observed="2999-01-01"), dict(osm="node/1")):
+        assert admin.post(editor, json=dict(body, **patch)).status_code == 422
+    record = admin.post(editor, json=body).raise_for_status().json()
+    key = "/" + str(record["id"])
+    assert guest.get(public + key).status_code == 404
+    assert guest.patch(editor + key, json=body).status_code == 403
+    admin.patch(editor + key, json=dict(body, active=True)).raise_for_status()
+    filters = dict(kind="cafe", region_id=regions["Бирский район"]["id"])
+    found = guest.get(public, params=filters).raise_for_status().json()
+    assert all(f["kind"] == "cafe" for f in found)
+    assert guest.get(public + key).raise_for_status().json() in found
+    admin.patch(editor + key, json=body).raise_for_status()
+    assert guest.get(public + key).status_code == 404
+
+
+def check_community(writer, reader, visit):
+    root = PLACES + "/community"
+    me, directory, feed = root + "/me", root + "/profiles", root + "/feed"
+    post = root + f"/stories/{visit}"
+    story = {"body": "Прогулка по городу"}
+    assert httpx.get(me).status_code == 401 and httpx.get(feed).status_code == 401
+    assert not writer.get(me).json()["profile"] and not httpx.get(directory).json()
+    assert writer.post(post, json=story).status_code == 403
+    data = dict(name="Следопыт", public=False, about="Люблю прогулки")
+    assert writer.patch(me, json=data, headers={"Origin": "https://example.org"}).status_code == 403
+    writer.patch(me, json=data).raise_for_status()
+    slug = writer.get(me).json()["profile"]["slug"]
+    url, sub = directory + "/" + slug, root + "/subscriptions/" + slug
+    assert httpx.get(url).status_code == 404 and reader.post(sub).status_code == 404
+    writer.patch(me, json=dict(data, public=True)).raise_for_status()
+    assert writer.post(sub).status_code == 422
+    writer.post(post, json=story).raise_for_status()
+    assert not reader.get(feed).json()
+    reader.post(sub).raise_for_status()
+    reader.post(sub).raise_for_status()
+    assert len(reader.get(me).json()["following"]) == 1
+    posts = reader.get(feed).raise_for_status().json()
+    assert len(posts) == 1 and posts[0]["body"] == story["body"]
+    assert set(posts[0]) == {"id", "body", "created_at", "author", "place", "slug"}
+    assert set(posts[0]["author"]) == {"slug", "name", "about"}
+    assert httpx.get(url).json()["stories"] == posts
+    assert reader.delete(post).status_code == 404
+    reader.patch(me, json=dict(name="Читатель", public=True)).raise_for_status()
+    assert reader.post(post, json=story).status_code == 404
+    writer.post(post, json=dict(body="Вечерняя прогулка")).raise_for_status()
+    updated = reader.get(feed).json()
+    assert len(updated) == 1 and updated[0]["id"] == posts[0]["id"] and updated[0]["body"] == "Вечерняя прогулка"
+    assert httpx.get(root + "/stories?offset=1").json() == []
+    writer.patch(me, json=data).raise_for_status()
+    assert httpx.get(url).status_code == 404 and not reader.get(feed).json()
+    assert not httpx.get(root + "/stories").json()
+    writer.patch(me, json=dict(data, public=True)).raise_for_status()
+    assert reader.get(feed).json() == updated
+    reader.delete(sub).raise_for_status()
+    assert not reader.get(feed).json()
+    writer.delete(post).raise_for_status()
+    assert not httpx.get(url).json()["stories"]
+    writer.post(post, json=story).raise_for_status()
+
+
+def check_access(owner, member, link, plan, selection):
+    base = link + "/members"
+    join = PLACES + "/journeys/access/join"
+    invite = owner.post(base, json=dict(role="viewer")).raise_for_status().json()
+    grant = base + "/" + str(invite["id"])
+    form = dict(token=invite["token"], alias="Спутник")
+    assert invite["token"] not in owner.get(base).text
+    assert httpx.post(join, json=form).status_code == 401
+    assert owner.post(join, json=form).status_code == 409
+    assert member.post(join, json=form).raise_for_status().json()["role"] == "viewer"
+    assert member.post(join, json=form).status_code == 404
+    assert member.get(link).json()["role"] == "viewer"
+    assert member.get(PLACES + "/journeys").json()[0]["role"] == "viewer"
+    assert member.post(base, json=dict(role="editor")).status_code == 404
+    assert member.delete(link + "?revision=2").status_code == 404
+    edit = dict(revision=2, plan=plan)
+    assert member.patch(link, json=edit).status_code == 403
+    member.post(link + "/journal", json=dict(selection, notes="Только мне")).raise_for_status()
+    assert any("Только мне" in r["notes"] for r in member.get(PLACES + "/traveler/visits").json())
+    assert "Только мне" not in owner.get(PLACES + "/traveler/visits").text
+    owner.patch(grant, json=dict(role="editor")).raise_for_status()
+    assert member.patch(link, json=edit).raise_for_status().json()["role"] == "editor"
+    assert owner.patch(link, json=edit).status_code == 409
+    owner.patch(grant, json=dict(role="viewer")).raise_for_status()
+    assert member.patch(link, json=dict(edit, revision=3)).status_code == 403
+    owner.delete(grant).raise_for_status()
+    assert member.get(link).status_code == 404
+    for accept in (False, True):
+        new = owner.post(base, json=dict(role="editor")).raise_for_status().json()
+        if accept:
+            member.post(join, json=dict(form, token=new["token"])).raise_for_status()
+            member.delete(link + "/membership").raise_for_status()
+        else:
+            owner.delete(base + "/" + str(new["id"])).raise_for_status()
+            assert member.post(join, json=dict(form, token=new["token"])).status_code == 404
+        assert member.get(link).status_code == 404
+
+
+def check_journeys(guest, admin, place):
+    url = PLACES + "/journeys"
+    stop = dict(title="Музей", minutes=60, place_id=place)
+    day = dict(time="09:00", stops=[stop])
+    data = dict(name="Два дня", start="2025-01-08", people=2, mode="auto", budget=5000, draft=True,
+                days=[day, day], checklist=[dict(title="Вода", done=False)],
+                costs=dict(consumption=8, litre=60, room=1000, meals=500, other=100))
+    assert httpx.get(url).status_code == 401
+    assert guest.post(url, json=data, headers={"Origin": "https://example.org"}).status_code == 403
+    for bad in [dict(user_id=3), dict(days=[]), dict(people=0), dict(budget=-1),
+                dict(days=[dict(day, stops=[dict(stop, place_id=2147483647)])])]:
+        assert guest.post(url, json={**data, **bad}).status_code == 422
+    saved = guest.post(url, json=data).raise_for_status().json()
+    link = url + "/" + str(saved["id"])
+    journal = link + "/journal"
+    assert guest.get(link).json() == saved and saved in guest.get(url).json()
+    assert not admin.get(url).json() and admin.get(link).status_code == 404
+    assert admin.delete(link + "?revision=1").status_code == 404
+    selection = dict(revision=1, visits=[dict(day=1, place_id=place)], notes="Впечатления")
+    assert guest.post(journal, json=selection).status_code == 422
+    edit = dict(revision=1, plan=dict(data, draft=False))
+    assert admin.patch(link, json=edit).status_code == 404
+    assert guest.patch(link, json=edit).raise_for_status().json()["revision"] == 2
+    assert guest.patch(link, json=edit).status_code == 409
+    assert guest.delete(link + "?revision=1").status_code == 409
+    selection["revision"] = 2
+    assert admin.post(journal, json=selection).status_code == 404
+    assert guest.post(journal, json=dict(selection, visits=[dict(day=2, place_id=place)])).status_code == 422
+    assert guest.post(journal, json=selection).raise_for_status().json()["added"] == 1
+    assert guest.post(journal, json=dict(selection, notes="Заменить")).json()["existing"] == 1
+    check_access(guest, admin, link, edit["plan"], selection)
+    guest.delete(link + "?revision=3").raise_for_status()
+    assert not guest.get(url).json()
+    diary = guest.get(PLACES + "/traveler/visits").raise_for_status().json()
+    assert any(row["visited_on"] == "2025-01-09" and row["notes"] == "Два дня\nВпечатления" for row in diary)
+    assert place in guest.get(PLACES + "/traveler").json()["visited"]
+
+
 def check():
     for endpoint in [USERS + "/health/database", PLACES + "/health/database", AI + "/health", MAIL + "/messages"]:
         ready(endpoint)
@@ -112,6 +262,7 @@ def check():
     assert any(p["region"]["name"] == "г. Бирск" for p in birsk)
     routes = guest.get(PLACES + "/routes").raise_for_status().json()
     check_events(admin, guest, by_name)
+    check_facilities(guest, admin, by_name)
     assert len(routes) >= 54
     assert next(p for p in routes if p["slug"] == "ufa-old-town")["travel_mode"] == "pedestrian"
     assert next(p for p in routes if p["slug"] == "shikhans")["travel_mode"] == "auto"
@@ -228,6 +379,7 @@ def check():
         assert guest.post(diary, data={**data, **bad}).status_code == 422
     assert guest.post(diary, data=data, files={"files": ("bad.png", b"bad", "image/png")}).status_code == 422
     first = guest.post(diary, data=data, files=files).raise_for_status().json()["id"]
+    check_community(guest, admin, first)
     assert guest.post(diary, data=data).status_code == 409
     edit_visit = f"{diary}/{first}"
     snapshot = guest.get(passport).raise_for_status().json()
@@ -286,10 +438,12 @@ def check():
     assert guest.get(f"{PLACES}/attractions/{saved['id']}").status_code == 404
     answer = guest.post(AI + "/chat", json={"question": "Торатау"}).raise_for_status().json()
     assert "Модель недоступна" in answer["answer"] and answer["sources"][0]["slug"] == "toratau"
+    assert not httpx.get(PLACES + "/community/stories").json()
+    check_journeys(guest, admin, point["id"])
     assert guest.post(USERS + "/auth/logout").status_code == 204
     assert httpx.get(USERS + "/users/me", headers={"Authorization": "Bearer " + token}).status_code == 401
     assert guest.get(PLACES + "/submissions/mine").status_code == 401
-    print("OK: PostgreSQL, email, sessions, roles, events, routes, moderation, ratings, archive, catalog fallback")
+    print("OK: PostgreSQL, community, invitations, sessions, roles, facilities, journeys, events, routes, moderation, ratings, archive, catalog fallback")
 
 
 if __name__ == "__main__":

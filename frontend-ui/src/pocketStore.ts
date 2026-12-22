@@ -1,5 +1,6 @@
 import type { Attraction } from './tourismApi'
 import type { Directions, Mode, Visit } from './trips'
+import type { Journey, Summary } from './journeys'
 
 export type Snapshot = {
   key: string
@@ -10,6 +11,7 @@ export type Snapshot = {
 } & (
   { kind: 'place'; place: Attraction; photo?: Blob }
   | { kind: 'route'; mode: Mode; visits: Visit[]; result: Directions }
+  | { kind: 'journey'; plan: Journey; summary: Summary }
 )
 
 const storeName = 'downloads'

@@ -95,7 +95,8 @@ export function ExportTrack({ name, visits, result }: { name: string; visits: Vi
     const file = new Blob([gpx(name, visits, result)], { type: 'application/gpx+xml' })
     const link = document.createElement('a')
     link.href = URL.createObjectURL(file)
-    link.download = 'bashgid.gpx'
+    const date = name.match(/\d{4}-\d{2}-\d{2}$/)?.[0]
+    link.download = date ? 'bashgid-' + date + '.gpx' : 'bashgid.gpx'
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 30000)
   }

@@ -89,6 +89,7 @@ function Detail({ id }: { id: string }) {
         <dt>Вход</dt><dd>{item.price || 'Уточняйте у организатора'}</dd></dl>
       <div className="trip-actions">
         <a className="button-primary" href={item.source} target="_blank" rel="noreferrer">Анонс организатора <ArrowUpRight size={17} /></a>
+        {!cancelled && item.end_date >= today() && <a className="inline-link" href={'/journeys?event=' + item.id}>Добавить в путешествие ↗</a>}
         {!cancelled && place?.latitude != null && place.longitude != null &&
           <a className="inline-link" href={'/routes/new?place=' + place.id}><Route size={16} />Создать маршрут</a>}
       </div>
