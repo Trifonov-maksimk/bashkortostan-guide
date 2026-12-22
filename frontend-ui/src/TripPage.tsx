@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, Car, Check, Footprints, MapPin, Mountain, Plus, Search, Trash2, X } from 'lucide-react'
 import { ThemeToggle } from './ThemeToggle'
 import { fetchAllPlaces, fetchRoutes, USER_API, type Attraction, type TouristRoute } from './tourismApi'
-import { distance, duration, fromCatalog, locationOf, resolveStops, tripRequest,
+import { destination, inRegion, resolveStops, tripTime } from './planning'
+import { ExportTrack, Optimize, StartHere } from './TripTools'
+import { distance, duration, fromCatalog, tripRequest,
   type Directions, type Plan, type Point, type SavedTrip, type Stop, type Visit } from './trips'
 import { TripMap } from './TripMap'
 import { RouteNavigation } from './NavigationActions'
@@ -66,7 +68,10 @@ async function load(signal: AbortSignal, sharedHash: string): Promise<Loaded> {
     if (draft) data.plan = JSON.parse(draft)
   } else if (path === '/routes/new' && query.has('place')) {
     const place = data.places.find(p => p.id === Number(query.get('place')))
-    if (place && locationOf(place)) data.plan = { ...blank, stops: [{ attraction_id: place.id }] }
+    if (place && (destination(place, 'auto').point || destination(place, 'pedestrian').point)) {
+      data.plan = { ...blank, travel_mode: destination(place, 'auto').point ? 'auto' : 'pedestrian',
+        stops: [{ attraction_id: place.id }] }
+    }
   }
   return data
 }
@@ -146,7 +151,7 @@ function useDirections(visits: Visit[], mode: Plan['travel_mode']) {
   const [answer, setAnswer] = useState<{ key: string; result?: Directions; error?: string }>()
   const points = visits.map(v => v.point)
   const body = JSON.stringify({ travel_mode: mode, points })
-  const invalid = points.some(p => !p) ? 'Удалите недоступные места или замените их.'
+  const invalid = points.some(p => !p) ? 'Для части остановок нет координат. Смените способ передвижения или замените их.'
     : points.some((p, i) => i && p?.latitude === points[i - 1]?.latitude && p?.longitude === points[i - 1]?.longitude)
       ? 'Две соседние остановки совпадают. Измените порядок.' : ''
   const key = body + ':' + retry
@@ -177,12 +182,13 @@ function Planner({ data }: { data: Loaded }) {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState(query.has('saved') ? 'Маршрут сохранён' : '')
   const mapBlock = useRef<HTMLDivElement>(null)
-  const visits = useMemo(() => resolveStops(plan.stops, places), [plan.stops, places])
-  const { result, error, retry, invalid, pending } = useDirections(visits, plan.travel_mode)
   const { stops, travel_mode: mode } = plan
+  const visits = useMemo(() => resolveStops(stops, places, mode), [stops, places, mode])
+  const { result, error, retry, invalid, pending } = useDirections(visits, mode)
+  const time = tripTime(visits, result?.route.duration ?? 0)
   const full = stops.length >= limit
   const term = search.trim().toLocaleLowerCase('ru-RU')
-  const matches = places.filter(p => locationOf(p) && (p.name + ' ' + p.region.name).toLocaleLowerCase('ru-RU').includes(term))
+  const matches = places.filter(p => destination(p, mode).point && (p.name + ' ' + p.region.name).toLocaleLowerCase('ru-RU').includes(term))
   const change = (patch: Partial<Plan>) => { setMessage(''); setPlan(prev => ({ ...prev, ...patch })) }
   const add = (stop: Stop) => {
     if (full) return
@@ -191,7 +197,7 @@ function Planner({ data }: { data: Loaded }) {
     setPicking(false)
   }
   const pick = (point: Point) => {
-    if (point.latitude < 51.5 || point.latitude > 56.6 || point.longitude < 53 || point.longitude > 60.01) {
+    if (!inRegion(point)) {
       setMessage('Выберите точку в пределах Башкортостана.')
       return
     }
@@ -258,9 +264,14 @@ function Planner({ data }: { data: Loaded }) {
         <button className="trip-jump" onClick={() => mapBlock.current?.scrollIntoView({ block: 'center' })}>
           <MapPin size={15} />{result ? distance(result.route.distance) + ' · ' + duration(result.route.duration) + ' · На карте' : 'К карте'}
         </button>
+        {!detail && !admin && <StartHere key={JSON.stringify(stops)} full={full} stops={stops}
+          onChange={next => { setPicking(false); change({ stops: next }) }} />}
+        {!detail && stops.length >= 4 && result && <Optimize
+          visits={visits} mode={mode} seconds={result.route.duration}
+          apply={order => change({ stops: order.map(i => stops[i]) })} />}
         <div className="trip-row"><h2>Остановки · {stops.length}</h2>
           {!detail && stops.length > 1 && <button onClick={() => change({ stops: [...stops].reverse() })}><ArrowUpDown size={15} />В обратном порядке</button>}</div>
-        <ol className="trip-stops">{visits.map(({ name, place, point }, i) => {
+        <ol className="trip-stops">{visits.map(({ name, place, point, access, minutes }, i) => {
           const stop = stops[i]
           const leg = result?.route.legs[i - 1]
           const offset = result?.waypoints[i]?.distance
@@ -271,10 +282,24 @@ function Planner({ data }: { data: Loaded }) {
               <div className="trip-stop-text">
                 {place ? <a href={'/places/' + place.slug} target="_blank" rel="noreferrer">{name} ↗</a>
                   : point ? <input value={name} maxLength={200} aria-label={'Название точки ' + (i + 1)}
-                    onChange={e => change({ stops: stops.map((s, j) => j === i ? { ...point, name: e.target.value } : s) })} />
+                    onChange={e => change({ stops: stops.map((s, j) => j === i ? { ...stop, name: e.target.value } : s) })} />
                   : <strong>{name}</strong>}
                 {place && <small>{place.region.name}</small>}
+                {access && point && <small><b>{access}</b> · {point.latitude}, {point.longitude}</small>}
+                {!point && <small className="trip-warning">Нет координат для этого режима</small>}
                 {!place && point && <small>{point.latitude}, {point.longitude}</small>}
+                {detail ? minutes != null && <small>На месте · {duration(minutes * 60)}</small>
+                  : <label className="trip-visit">На месте, мин
+                    <input type="number" min="0" max="1440" step="1" aria-label={'Минут на месте · ' + (i + 1)}
+                      placeholder={String(place?.duration_minutes ?? '—')} value={stop.visit_minutes ?? ''}
+                      onChange={e => {
+                        const field = e.currentTarget
+                        if (field.reportValidity()) {
+                          const visit_minutes = field.value === '' ? null : field.valueAsNumber
+                          change({ stops: stops.map((s, j) => i === j ? { ...s, visit_minutes } : s) })
+                        }
+                      }} />
+                  </label>}
                 {offset != null && offset > 75 && <small className="trip-warning">До точки на дороге {distance(offset)} по прямой</small>}
                 {'attraction_id' in stop && (admin
                   ? <textarea aria-label={'Заметка к остановке ' + (i + 1)} placeholder="Заметка" maxLength={1000} value={stop.notes ?? ''}
@@ -316,15 +341,23 @@ function Planner({ data }: { data: Loaded }) {
           {result ? <>
             <div><span>Расстояние</span><strong>{distance(result.route.distance)}</strong></div>
             <div><span>В пути</span><strong>≈ {duration(result.route.duration)}</strong></div>
+            <div><span>На месте</span><strong>{time.missing === visits.length ? '—' : duration(time.visiting)}</strong></div>
+            <div><span>Всего</span><strong>{time.missing ? 'от ' : '≈ '}{duration(time.total)}</strong></div>
           </> : error ? <div role="alert">{error} {!invalid && <button onClick={retry}>Повторить</button>}</div>
             : <p>{pending ? 'Строим путь по дорогам…' : stops.length ? 'Добавьте следующую остановку.' : 'Выберите минимум две остановки.'}</p>}
         </div>
+        {result && <div className="trip-row trip-export">
+          <small>{time.missing ? 'Не задано время на месте для ' + time.missing + ' из ' + visits.length + ' остановок.'
+            : 'Включено время на всех остановках.'}</small>
+          <ExportTrack name={plan.name} visits={visits} result={result} />
+        </div>}
         {picking && <div className="trip-row"><span>{message || 'Нажмите на карту, чтобы добавить точку'}</span><button onClick={() => { setPicking(false); setMessage('') }}>Отмена</button></div>}
         <TripMap visits={visits} result={result} onPick={picking && !full && !saving ? pick : undefined} />
         {visits.length >= 2 && !invalid && <RouteNavigation
           points={visits.flatMap(v => v.point ? [v.point] : [])}
           plan={plan} preferred={viewer?.preferred_navigator} />}
-        <p className="trip-footnote">Расчёт по данным OpenStreetMap без пробок и времени на осмотр.
+        <p className="trip-footnote">Расчёт по данным OpenStreetMap без пробок. В итог входят дорога и указанное время на месте.
+          {visits.some(v => v.access) && ' Путь от парковки или начала тропы до самого объекта учитывайте отдельно.'}
           {result?.waypoints.some(w => w.distance > 75) && ' Оранжевые точки показывают ближайшие участки пути. Расстояние от дороги до места в расчёт не входит.'}
           {' '}Проверьте доступность дорог и троп перед выездом.</p>
       </section>

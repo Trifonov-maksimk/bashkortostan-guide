@@ -57,22 +57,28 @@ export function destinations(points: Point[], mode: Mode, preferred?: NavigatorI
 
 // A shared copy carries no account ID, private plan ID, custom labels or notes.
 export function sharedTrip(origin: string, mode: Mode, stops: Stop[]) {
-  const tokens = stops.map(stop => 'attraction_id' in stop ? String(stop.attraction_id) : latLon(stop))
+  const tokens = stops.map(stop => {
+    const point = 'attraction_id' in stop ? String(stop.attraction_id) : latLon(stop)
+    return stop.visit_minutes == null ? point : point + '@' + stop.visit_minutes
+  })
   return origin + '/routes/new#v1:' + mode + ':' + tokens.join(';')
 }
 
 export function readSharedTrip(hash: string): Plan {
   const invalid = new Error('Ссылка на маршрут повреждена или устарела.')
-  const match = /^#v1:(auto|pedestrian):([0-9.,;-]+)$/.exec(hash)
+  const match = /^#v1:(auto|pedestrian):([0-9.,;@-]+)$/.exec(hash)
   if (!match || hash.length > 1000) throw invalid
   const tokens = match[2].split(';')
   if (tokens.length < 2 || tokens.length > 15) throw invalid
-  const stops: Stop[] = tokens.map((token, i) => {
-    if (/^[1-9]\d*$/.test(token) && Number.isSafeInteger(Number(token))) return { attraction_id: Number(token) }
+  const stops: Stop[] = tokens.map((entry, i) => {
+    const [token, minutes, extra] = entry.split('@')
+    if (extra !== undefined || (minutes !== undefined && (!/^\d{1,4}$/.test(minutes) || Number(minutes) > 1440))) throw invalid
+    const timing = minutes === undefined ? {} : { visit_minutes: Number(minutes) }
+    if (/^[1-9]\d*$/.test(token) && Number.isSafeInteger(Number(token))) return { attraction_id: Number(token), ...timing }
     if (!/^\d+(?:\.\d+)?,\d+(?:\.\d+)?$/.test(token)) throw invalid
     const [latitude, longitude] = token.split(',').map(Number)
     if (latitude < 51.5 || latitude > 56.6 || longitude < 53 || longitude > 60.01) throw invalid
-    return { latitude, longitude, name: 'Точка ' + (i + 1) }
+    return { latitude, longitude, name: 'Точка ' + (i + 1), ...timing }
   })
   return { name: 'Маршрут по ссылке', travel_mode: match[1] as Mode, stops }
 }

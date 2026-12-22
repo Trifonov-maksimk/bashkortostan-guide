@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Car, Copy, Footprints, Navigation, QrCode, Share2, X } from 'lucide-react'
-import { USER_API } from './tourismApi'
+import { USER_API, type Attraction } from './tourismApi'
+import { destination } from './planning'
 import { destinations, sharedTrip, type Destination, type NavigatorId } from './navigation'
 import type { Mode, Plan, Point } from './trips'
 import './navigation.css'
@@ -69,7 +70,7 @@ function Transfer({ choices, initial, onClose }: {
           <button type="button" onClick={send}><Share2 size={16} />Отправить</button>}
       </div>
       <small role="status">{status}</small>
-      <p>Получатель увидит точки по порядку, включая заданные вручную. Ваши заметки и личный кабинет останутся закрыты.</p>
+      <p>Получатель увидит все точки, включая старт по геолокации. Копия БашГида также содержит время остановок. Заметки останутся у вас.</p>
     </div>
   </dialog>
 }
@@ -136,9 +137,11 @@ export function RouteNavigation({ points, plan, preferred }: {
   </div>
 }
 
-export function PlaceNavigation({ latitude, longitude }: Point) {
+export function PlaceNavigation({ place, mode, setMode }: {
+  place: Attraction; mode: Mode; setMode: (mode: Mode) => void
+}) {
   const [open, setOpen] = useState(false)
-  const [mode, setMode] = useState<Mode>('auto')
+  const { point, access } = destination(place, mode)
   const [preferred, setPreferred] = useState<NavigatorId | null>(null)
   useEffect(() => {
     if (!open) return
@@ -150,7 +153,10 @@ export function PlaceNavigation({ latitude, longitude }: Point) {
     return () => controller.abort()
   }, [open])
   return <div className="nav-tools nav-place">
-    <button className="button-primary" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <button className="button-primary" type="button" aria-expanded={open} onClick={() => {
+      if (!open) setMode(mode)
+      setOpen(!open)
+    }}>
       <Navigation size={16} /> Как добраться
     </button>
     {open && <>
@@ -158,8 +164,10 @@ export function PlaceNavigation({ latitude, longitude }: Point) {
         <button type="button" aria-pressed={mode === 'auto'} onClick={() => setMode('auto')}><Car size={16} />На машине</button>
         <button type="button" aria-pressed={mode === 'pedestrian'} onClick={() => setMode('pedestrian')}><Footprints size={16} />Пешком</button>
       </div>
-      <small>Маршрут от вашего местоположения построит выбранное приложение.</small>
-      <NavigationTools points={[{ latitude, longitude }]} mode={mode} preferred={preferred} />
+      {point ? <>
+        <small>{access && <>{access} · {point.latitude}, {point.longitude}<br /></>}Маршрут от вашего местоположения построит выбранное приложение.</small>
+        <NavigationTools points={[point]} mode={mode} preferred={preferred} />
+      </> : <small>Для этого способа передвижения нет координат.</small>}
     </>}
   </div>
 }

@@ -62,12 +62,13 @@ export function TripMap({ visits, result, onPick }: Props) {
       L.polyline(path, { color: '#125f51', weight: 5, opacity: 1, interactive: false,
         className: 'trip-road', attribution: OSM_CREDIT }).addTo(layers)
     }
-    visits.forEach(({ name, point }, i) => {
+    visits.forEach(({ name, point, access }, i) => {
       if (!point) return
       const position = L.latLng(point.latitude, point.longitude)
       bounds.extend(position)
       const label = document.createElement('strong')
       label.textContent = (i + 1) + '. ' + name
+      if (access) label.append(' · ' + access)
       const waypoint = result?.waypoints[i]
       if (waypoint && waypoint.distance > 75) {
         const [lng, lat] = waypoint.location

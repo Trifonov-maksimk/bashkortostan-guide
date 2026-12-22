@@ -26,6 +26,30 @@ class DirectionsTests(unittest.TestCase):
         self.assertEqual(self.calculate(self.points, "fly").status_code, 422)
 
     @patch("app.itineraries.httpx.AsyncClient.post")
+    def test_optimization_validates_permutation_and_checks_real_route(self, post):
+        data = {"travel_mode": "auto", "points": [{"latitude": 54.7, "longitude": 56 + i / 10} for i in range(4)]}
+        url = "/directions/optimize"
+        request = httpx.Request("POST", "http://routing/optimized_route")
+
+        def suggestion(order):
+            return httpx.Response(200, request=request, json={"trip": {
+                "locations": [{"original_index": i} for i in order]}})
+
+        self.assertEqual(self.client.post(url, json={**data, "points": self.points}).status_code, 422)
+        for bad in ([1, 0, 2, 3], [0, 1, 3, 2], [0, 1, 1, 3], [0, 2, 3]):
+            post.return_value = suggestion(bad)
+            self.assertEqual(self.client.post(url, json=data).status_code, 503)
+        order = [0, 2, 1, 3]
+        coords = [[56 + i / 10, 54.7] for i in order]
+        route = dict(distance=300, duration=60, legs=[dict(distance=100, duration=20)] * 3,
+                     geometry={"type": "LineString", "coordinates": coords})
+        post.side_effect = [suggestion(order), httpx.Response(200, request=request, json={
+            "routes": [route], "waypoints": [{"location": pt, "distance": 0} for pt in coords],
+        })]
+        self.assertEqual(self.client.post(url, json=data).json(), {"order": order, "duration": 60})
+        self.assertEqual([p["lon"] for p in post.call_args.kwargs["json"]["locations"]], [p[0] for p in coords])
+
+    @patch("app.itineraries.httpx.AsyncClient.post")
     def test_geojson_order_and_mode(self, post):
         coords = [[56.1, 54.7], [56.06, 54.73], [56.0, 54.72]]
         leg = {"distance": 9000, "duration": 6800}

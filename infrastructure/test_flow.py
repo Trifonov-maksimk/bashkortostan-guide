@@ -92,14 +92,19 @@ def check():
     route = routes[0]
     assert guest.get(f"{PLACES}/routes/{route['id']}").json() == route
     stops = [{"attraction_id": s["attraction"]["id"]} for s in route["stops"]]
-    pin = {"latitude": 54.71, "longitude": 55.95, "name": "Старт"}
+    stops[0]["visit_minutes"] = 45
+    pin = {"latitude": 54.71, "longitude": 55.95, "name": "Старт", "visit_minutes": 0, "source": "geolocation"}
     private = {"name": "Выходные", "travel_mode": "auto", "stops": [pin, stops[0]]}
     trips = PLACES + "/my-routes"
     assert httpx.get(trips).status_code == 401
     assert guest.post(trips, json={**private, "user_id": 1}).status_code == 422
     assert guest.post(trips, json={**private, "stops": [pin, pin]}).status_code == 422
     assert guest.post(trips, json={**private, "stops": [pin, {"attraction_id": 999999}]}).status_code == 422
+    for value in (-1, 1441, 1.5):
+        assert guest.post(trips, json={**private, "stops": [{**pin, "visit_minutes": value}, stops[0]]}).status_code == 422
     trip = guest.post(trips, json=private).raise_for_status().json()
+    assert [s["visit_minutes"] for s in trip["stops"]] == [0, 45]
+    assert trip["stops"][0]["source"] == "geolocation"
     url = f"{trips}/{trip['id']}"
     assert guest.get(trips).json() == [trip] and guest.get(url).json() == trip
     assert admin.get(trips).json() == [] and admin.get(url).status_code == 404
@@ -124,6 +129,7 @@ def check():
     assert guest.patch(f"{publish}/{new_id}", json=public).status_code == 403
     admin.patch(f"{publish}/{new_id}", json={**public, "stops": stops}).raise_for_status()
     published = guest.get(f"{PLACES}/routes/{new_id}").raise_for_status().json()
+    assert published["stops"][0]["visit_minutes"] == 45
     assert [s["attraction"]["id"] for s in published["stops"]] == [s["attraction_id"] for s in stops]
     payload = {"name": "Новое место", "content": "Красивое место", "latitude": 54, "longitude": 56,
                "region_id": place["region_id"], "category_id": place["category_id"],
@@ -145,8 +151,18 @@ def check():
     assert Image.open(io.BytesIO(image.content)).size == (120, 80)
     fields = {key: saved[key] for key in ("name", "slug", "short_description", "region_id", "category_id")}
     fields.update(image_url=url, photos=[*saved["photos"], url])
+    edit_place = f"{PLACES}/admin/attractions/{saved['id']}"
+    assert admin.patch(edit_place, json={**fields, "parking_latitude": 54}).status_code == 422
+    access = dict(parking_latitude=54.01, parking_longitude=56.02, trailhead_latitude=54.03, trailhead_longitude=56.04)
+    admin.patch(edit_place, json={**fields, **access}).raise_for_status()
+    assert admin.patch(edit_place, json={**fields, "trailhead_longitude": None}).status_code == 422
+    for mode, kind in (("auto", "parking"), ("pedestrian", "trailhead")):
+        point = dict(pin, latitude=access[kind + "_latitude"], longitude=access[kind + "_longitude"])
+        test_plan = dict(private, travel_mode=mode, stops=[point, {"attraction_id": saved["id"]}])
+        assert guest.post(trips, json=test_plan).status_code == 422
     admin.patch(f"{PLACES}/admin/attractions/{saved['id']}", json=fields).raise_for_status()
     published = guest.get(f"{PLACES}/attractions/{saved['id']}").raise_for_status().json()
+    assert all(published[k] == v for k, v in access.items())
     assert published["image_url"] == url and published["photos"] == fields["photos"]
     assert published["photo_credit"] is None
     reviews = f"{PLACES}/attractions/{saved['id']}/reviews"

@@ -73,6 +73,10 @@ class Attraction(Base):
     parking_info: Mapped[str | None] = mapped_column(String(500))
     access_info: Mapped[str | None] = mapped_column(Text)
     duration_minutes: Mapped[int | None] = mapped_column(Integer)
+    parking_latitude: Mapped[float | None] = mapped_column(Float)
+    parking_longitude: Mapped[float | None] = mapped_column(Float)
+    trailhead_latitude: Mapped[float | None] = mapped_column(Float)
+    trailhead_longitude: Mapped[float | None] = mapped_column(Float)
     best_season: Mapped[str | None] = mapped_column(String(150))
 
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
@@ -165,6 +169,7 @@ class RouteStop(Base):
     position: Mapped[int] = mapped_column(Integer, nullable=False)
     notes: Mapped[str | None] = mapped_column(Text)
     travel_minutes_from_previous: Mapped[int | None] = mapped_column(Integer)
+    visit_minutes: Mapped[int | None] = mapped_column(Integer)
 
     route: Mapped["TouristRoute"] = relationship(back_populates="stops")
     attraction: Mapped["Attraction"] = relationship(back_populates="route_stops")

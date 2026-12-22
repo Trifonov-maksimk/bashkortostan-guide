@@ -121,6 +121,10 @@ class AttractionResponse(BaseModel):
     parking_info: str | None = None
     access_info: str | None = None
     duration_minutes: int | None = None
+    parking_latitude: float | None = None
+    parking_longitude: float | None = None
+    trailhead_latitude: float | None = None
+    trailhead_longitude: float | None = None
     best_season: str | None = None
     created_at: datetime
 
@@ -135,6 +139,7 @@ class RouteStopResponse(BaseModel):
     position: int
     notes: str | None = None
     travel_minutes_from_previous: int | None = None
+    visit_minutes: int | None = None
     attraction: AttractionResponse
 
 
@@ -161,6 +166,20 @@ AdminPhoto = Annotated[str, Field(max_length=500), AfterValidator(admin_photo)]
 
 
 class AttractionCreate(WriteModel):
+    parking_latitude: float | None = Field(None, ge=51.5, le=56.6)
+    parking_longitude: float | None = Field(None, ge=53, le=60.01)
+    trailhead_latitude: float | None = Field(None, ge=51.5, le=56.6)
+    trailhead_longitude: float | None = Field(None, ge=53, le=60.01)
+
+    @model_validator(mode="after")
+    def paired_coordinates(self):
+        for kind in ("parking", "trailhead"):
+            lat, lon = f"{kind}_latitude", f"{kind}_longitude"
+            if ((lat in self.model_fields_set) != (lon in self.model_fields_set)
+                    or (getattr(self, lat) is None) != (getattr(self, lon) is None)):
+                raise ValueError("Укажите или очистите обе координаты точки доступа")
+        return self
+
     photos: list[AdminPhoto] | None = Field(None, max_length=8)
     facts: list[Fact] | None = Field(None, max_length=10)
 

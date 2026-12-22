@@ -51,9 +51,16 @@ html[data-theme="dark"] .trip-page :is(.trip-panel, .trip-visual, .trip-list li)
 .trip-save .button-primary { width: 100%; margin-bottom: 10px; justify-content: center; }
 .trip-visual { position: sticky; top: 15px; overflow: hidden; }
 .trip-visual .trip-row { padding: 6px 18px; font-size: 13px; }
-.trip-metrics { padding: 18px 24px; min-height: 100px; gap: 12%; font-size: 14px; }
+.trip-metrics { padding: 18px 22px 10px; gap: 12px; flex-wrap: wrap; justify-content: space-between; font-size: 14px; }
+.trip-tool { display: grid; justify-items: start; gap: 4px; margin: 0 0 16px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 5%, transparent); overflow-wrap: anywhere; }
+.trip-tool small { font-size: 12px; }
+.trip-panel .trip-tool button { padding: 4px 0; }
+.trip-visit { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--muted-ink); margin-top: 6px; }
+.trip-panel .trip-visit input:not([type=checkbox]) { width: 78px; min-height: 34px; padding: 5px 7px; border-radius: 8px; }
+.trip-visual .trip-export { padding-bottom: 12px; flex-wrap: wrap; }
+.trip-export small { flex: 1 1 170px; }
 .trip-metrics span { display: block; font-size: 12px; margin-bottom: 5px; color: var(--muted-ink); }
-.trip-metrics strong { font-size: clamp(23px, 2.1vw, 31px); }
+.trip-metrics strong { font-size: clamp(18px, 1.65vw, 26px); }
 .trip-map { height: clamp(320px, 100vh - 352px, 630px); isolation: isolate; background: #e6eddc; }
 @media (min-width: 881px) {
   .trip-visual:has(.nav-tools) { display: flex; flex-direction: column; max-height: calc(100vh - 30px); overflow-y: auto; }
@@ -80,6 +87,7 @@ html[data-theme="dark"] .trip-page :is(.trip-panel, .trip-visual, .trip-list li)
   .trip-panel input:not([type=checkbox]), .trip-panel textarea { font-size: 16px; }
 }
 @media (max-width: 520px) {
+  .trip-metrics > div:not(:only-child) { flex: 1 1 42%; }
   .trip-stop { display: grid; grid-template-columns: 32px minmax(0, 1fr); row-gap: 4px; }
   .trip-actions { grid-column: 2; justify-self: start; }
   .trip-actions button { min-width: 40px; min-height: 36px; }

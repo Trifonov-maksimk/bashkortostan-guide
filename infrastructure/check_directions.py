@@ -11,8 +11,14 @@ def check():
     assert plans
     counts = {"auto": 0, "pedestrian": 0}
     for plan in plans:
-        points = [{k: stop["attraction"][k] for k in ("latitude", "longitude")} for stop in plan["stops"]]
         for mode in counts:
+            points = []
+            for stop in plan["stops"]:
+                place = stop["attraction"]
+                prefix = "parking_" if mode == "auto" else "trailhead_"
+                if place.get(prefix + "latitude") is None:
+                    prefix = ""
+                points.append({k: place[prefix + k] for k in ("latitude", "longitude")})
             data = json.dumps({"points": points, "travel_mode": mode}).encode()
             request = Request("http://127.0.0.1:5173/tourism-api/directions", data,
                               {"Content-Type": "application/json"})

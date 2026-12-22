@@ -2,10 +2,14 @@ import { TOURISM_API, type Attraction, type TouristRoute } from './tourismApi'
 
 export type Mode = TouristRoute['travel_mode']
 export type Point = { latitude: number; longitude: number }
-export type Stop = { attraction_id: number; notes?: string | null } | (Point & { name: string })
+export type Stop = ({ attraction_id: number; notes?: string | null } | (Point & {
+  name: string; source?: 'geolocation' | null
+})) & {
+  visit_minutes?: number | null
+}
 export type Plan = { name: string; travel_mode: Mode; stops: Stop[] }
 export type SavedTrip = Plan & { id: number }
-export type Visit = { name: string; point: Point | null; place?: Attraction }
+export type Visit = { name: string; point: Point | null; place?: Attraction; access?: string; minutes?: number | null }
 export type Leg = { distance: number; duration: number }
 export type Directions = {
   route: Leg & { legs: Leg[]; geometry: { type: 'LineString'; coordinates: [number, number][] } }
@@ -18,6 +22,7 @@ export function distance(metres: number) {
 }
 
 export function duration(seconds: number) {
+  if (seconds === 0) return '0 мин'
   const minutes = Math.max(1, Math.round(seconds / 60))
   const hours = Math.floor(minutes / 60)
   return hours ? hours + ' ч' + (minutes % 60 ? ' ' + minutes % 60 + ' мин' : '') : minutes + ' мин'
@@ -40,21 +45,6 @@ export function fromCatalog(route: TouristRoute): Plan {
   return {
     name: route.name,
     travel_mode: route.travel_mode,
-    stops: route.stops.map(s => ({ attraction_id: s.attraction.id, notes: s.notes })),
+    stops: route.stops.map(s => ({ attraction_id: s.attraction.id, notes: s.notes, visit_minutes: s.visit_minutes })),
   }
-}
-
-export function locationOf(place?: Attraction): Point | null {
-  return place?.latitude != null && place.longitude != null
-    ? { latitude: place.latitude, longitude: place.longitude } : null
-}
-
-export function resolveStops(stops: Stop[], places: Attraction[]): Visit[] {
-  return stops.map(stop => {
-    if (!('attraction_id' in stop)) {
-      return { name: stop.name, point: { latitude: stop.latitude, longitude: stop.longitude } }
-    }
-    const place = places.find(p => p.id === stop.attraction_id)
-    return { name: place?.name ?? 'Место недоступно', point: locationOf(place), place }
-  })
 }

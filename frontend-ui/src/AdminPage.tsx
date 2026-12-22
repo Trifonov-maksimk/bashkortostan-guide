@@ -29,6 +29,18 @@ import { emptyPhotos, savePhotos } from './photoDraft'
 
 const CoordinatePickerMap = lazy(() => import('./CoordinatePickerMap').then((module) => ({ default: module.CoordinatePickerMap })))
 
+function AccessPoint({ title, hint, map, children }: {
+  title: string; hint: string; map: React.ReactNode; children: React.ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  return <details className="admin-form-wide admin-access" onToggle={e => setOpen(e.currentTarget.open)}>
+    <summary>{title}</summary>
+    <small>{hint}</small>
+    {open && <Suspense fallback={<small>Загружаем карту…</small>}>{map}</Suspense>}
+    {children}
+  </details>
+}
+
 type AdminUser = {
   id: number
   username: string
@@ -48,6 +60,10 @@ const emptyForm = {
   address: '',
   latitude: '',
   longitude: '',
+  parking_latitude: '',
+  parking_longitude: '',
+  trailhead_latitude: '',
+  trailhead_longitude: '',
   ...emptyPhotos,
   facts: '',
   opening_hours: '',
@@ -228,6 +244,10 @@ function AdminPage() {
         address: form.address.trim() || null,
         latitude: numeric(form.latitude),
         longitude: numeric(form.longitude),
+        parking_latitude: numeric(form.parking_latitude),
+        parking_longitude: numeric(form.parking_longitude),
+        trailhead_latitude: numeric(form.trailhead_latitude),
+        trailhead_longitude: numeric(form.trailhead_longitude),
         ...await savePhotos(form, setUploadStatus),
         facts: form.facts.split('\n').map(value => value.trim()).filter(Boolean),
         opening_hours: form.opening_hours.trim() || null,
@@ -276,6 +296,10 @@ function AdminPage() {
       address: attraction.address ?? '',
       latitude: attraction.latitude == null ? '' : String(attraction.latitude),
       longitude: attraction.longitude == null ? '' : String(attraction.longitude),
+      parking_latitude: String(attraction.parking_latitude ?? ''),
+      parking_longitude: String(attraction.parking_longitude ?? ''),
+      trailhead_latitude: String(attraction.trailhead_latitude ?? ''),
+      trailhead_longitude: String(attraction.trailhead_longitude ?? ''),
       ...emptyPhotos,
       image_url: attraction.image_url ?? '',
       photos: attraction.photos?.join('\n') ?? '',
@@ -469,6 +493,32 @@ function AdminPage() {
                   <label className="admin-form-wide">Подробное описание<textarea rows={5} value={form.description} onChange={(event) => updateForm('description', event.target.value)} placeholder="История, особенности и советы для посещения" /></label>
                   <label>Широта<input type="number" min="-90" max="90" step="any" value={form.latitude} onChange={(event) => updateForm('latitude', event.target.value)} placeholder="53.5500" /></label>
                   <label>Долгота<input type="number" min="-180" max="180" step="any" value={form.longitude} onChange={(event) => updateForm('longitude', event.target.value)} placeholder="56.0800" /></label>
+                  {(['parking', 'trailhead'] as const).map(kind => {
+                    const title = kind === 'parking' ? 'Парковка' : 'Начало тропы'
+                    const lat = `${kind}_latitude` as const
+                    const lon = `${kind}_longitude` as const
+                    return <AccessPoint key={kind + editingAttractionId}
+                      title={title + ' · ' + (form[lat] && form[lon] ? form[lat] + ', ' + form[lon] : 'добавить точку')}
+                      hint={`Для ${kind === 'parking' ? 'автомобильного' : 'пешего'} маршрута. Указывайте только проверенные координаты.`}
+                      map={<CoordinatePickerMap
+                          center={form.latitude && form.longitude ? { latitude: Number(form.latitude), longitude: Number(form.longitude) } : undefined}
+                          value={{ latitude: form[lat] ? Number(form[lat]) : null, longitude: form[lon] ? Number(form[lon]) : null }}
+                          onChange={point => {
+                            updateForm(lat, point.latitude.toFixed(6))
+                            updateForm(lon, point.longitude.toFixed(6))
+                          }} />}>
+                      <div>
+                        <label>Широта<input type="number" step="any" min="51.5" max="56.6" value={form[lat]}
+                          required={!!form[lon]} onChange={e => updateForm(lat, e.target.value)} /></label>
+                        <label>Долгота<input type="number" step="any" min="53" max="60.01" value={form[lon]}
+                          required={!!form[lat]} onChange={e => updateForm(lon, e.target.value)} /></label>
+                        <button className="inline-link" type="button" onClick={() => {
+                          updateForm(lat, '')
+                          updateForm(lon, '')
+                        }}>Убрать точку</button>
+                      </div>
+                    </AccessPoint>
+                  })}
                   <label className="admin-form-wide">Адрес<input maxLength={300} value={form.address} onChange={(event) => updateForm('address', event.target.value)} placeholder="Адрес или ориентир" /></label>
                   <PhotoEditor key={editingAttractionId ?? 'new'} draft={form} change={patch => {
                     setForm(current => ({ ...current, ...patch }))

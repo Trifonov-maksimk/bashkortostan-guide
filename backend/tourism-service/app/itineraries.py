@@ -69,11 +69,15 @@ class Result(BaseModel):
     waypoints: list[Waypoint]
 
 
+def locations(data: Directions):
+    return [{"lat": p.latitude, "lon": p.longitude, "type": "break", "search_cutoff": 10000}
+            for p in data.points]
+
+
 async def request_path(client: httpx.AsyncClient, data: Directions) -> Result:
     # Valhalla's OSRM-compatible format exposes GeoJSON and offsets to the road.
     payload = {
-        "locations": [{"lat": p.latitude, "lon": p.longitude, "type": "break", "search_cutoff": 10000}
-                      for p in data.points],
+        "locations": locations(data),
         "costing": data.travel_mode, "format": "osrm", "shape_format": "geojson",
         "units": "kilometers", "directions_type": "none", "generalize": 3,
     }
@@ -119,13 +123,50 @@ async def directions(data: Directions) -> Result:
         raise HTTPException(503, "Расчёт пути временно недоступен. Попробуйте позже.") from exc
 
 
+class Suggestion(BaseModel):
+    order: list[int]
+    duration: Distance
+
+
+async def optimize(data: Directions) -> Suggestion:
+    if len(data.points) < 4:
+        raise HTTPException(422, "Нужны хотя бы две промежуточные остановки.")
+    try:
+        async with asyncio.timeout(18), httpx.AsyncClient(timeout=15, trust_env=False) as client:
+            response = await client.post(f"{ROUTING_URL}/optimized_route", json={
+                "locations": locations(data), "costing": data.travel_mode, "directions_type": "none",
+            })
+            if response.status_code in (400, 404, 422):
+                raise HTTPException(422, "Не удалось подобрать порядок. Попробуйте сократить маршрут.")
+            response.raise_for_status()
+            order = [item["original_index"] for item in response.json()["trip"]["locations"]]
+            last = len(data.points) - 1
+            if (any(type(i) is not int for i in order) or sorted(order) != list(range(last + 1))
+                    or order[0] != 0 or order[-1] != last):
+                raise ValueError("Invalid order")
+            points = [data.points[i] for i in order]
+            if any(a == b for a, b in zip(points, points[1:])):
+                raise HTTPException(422, "Не удалось переставить повторяющиеся остановки.")
+            # Use the same routing settings and road checks as the planner.
+            result = await request_path(client, Directions(points=points, travel_mode=data.travel_mode))
+            return Suggestion(order=order, duration=result.route.duration)
+    except (TimeoutError, httpx.HTTPError, ValueError, TypeError, KeyError, IndexError) as exc:
+        raise HTTPException(503, "Оптимизация временно недоступна. Попробуйте позже.") from exc
+
+
+VisitMinutes = Annotated[int, Field(ge=0, le=1440)]
+
+
 class PlaceStop(Input):
     attraction_id: int = Field(gt=0)
+    visit_minutes: VisitMinutes | None = None
     notes: str | None = Field(None, max_length=1000)
 
 
 class Pin(Point):
     name: Name
+    source: Literal["geolocation"] | None = None
+    visit_minutes: VisitMinutes | None = None
 
 
 class Plan(Input):
@@ -146,6 +187,15 @@ class Publication(Plan):
     stops: list[PlaceStop] = Field(min_length=2, max_length=MAX_STOPS)
 
 
+def destination(stop: Attraction | Pin, mode: Mode) -> Point:
+    if isinstance(stop, Attraction):
+        if mode == "auto" and stop.parking_latitude is not None:
+            return Point(latitude=stop.parking_latitude, longitude=stop.parking_longitude)
+        if mode == "pedestrian" and stop.trailhead_latitude is not None:
+            return Point(latitude=stop.trailhead_latitude, longitude=stop.trailhead_longitude)
+    return Point(latitude=stop.latitude, longitude=stop.longitude)
+
+
 def validate_stops(db: Session, plan: Plan):
     ids = {s.attraction_id for s in plan.stops if isinstance(s, PlaceStop)}
     places = {p.id: p for p in db.scalars(select(Attraction).where(
@@ -156,7 +206,7 @@ def validate_stops(db: Session, plan: Plan):
     try:
         stops = [places[s.attraction_id] if isinstance(s, PlaceStop) else s for s in plan.stops]
         Directions(travel_mode=plan.travel_mode, points=[
-            Point(latitude=p.latitude, longitude=p.longitude) for p in stops
+            destination(p, plan.travel_mode) for p in stops
         ])
     except ValidationError as exc:
         raise HTTPException(422, "Проверьте координаты и уберите совпадающие соседние остановки.") from exc
@@ -190,7 +240,7 @@ def publish(db: Session, item: TouristRoute, data: Publication):
     if item.id is not None:
         item.stops.clear()
         db.flush()  # release unique positions before inserting reordered stops
-    item.stops = [RouteStop(attraction_id=s.attraction_id, position=i, notes=s.notes)
+    item.stops = [RouteStop(attraction_id=s.attraction_id, position=i, notes=s.notes, visit_minutes=s.visit_minutes)
                   for i, s in enumerate(data.stops, 1)]
     db.add(item)
     db.commit()
@@ -200,6 +250,7 @@ def publish(db: Session, item: TouristRoute, data: Publication):
 def router(authenticate, require_admin):
     api = APIRouter(tags=["Планирование поездки"])
     api.add_api_route("/directions", directions, methods=["POST"], response_model=Result)
+    api.add_api_route("/directions/optimize", optimize, methods=["POST"], response_model=Suggestion)
 
     @api.get("/my-routes", response_model=list[SavedPlan])
     def mine(user=Depends(authenticate), db: Session = Depends(get_db)):

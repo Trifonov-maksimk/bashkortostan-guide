@@ -42,6 +42,10 @@ export type Attraction = {
   address?: string | null
   latitude?: number | null
   longitude?: number | null
+  parking_latitude?: number | null
+  parking_longitude?: number | null
+  trailhead_latitude?: number | null
+  trailhead_longitude?: number | null
   photos?: string[] | null
   facts?: string[] | null
   is_active?: boolean
@@ -85,6 +89,7 @@ export type TouristRouteStop = {
   position: number
   notes: string | null
   travel_minutes_from_previous: number | null
+  visit_minutes?: number | null
   attraction: Attraction
 }
 

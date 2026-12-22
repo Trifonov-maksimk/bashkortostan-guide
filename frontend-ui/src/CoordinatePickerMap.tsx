@@ -7,15 +7,16 @@ export type MapCoordinates = { latitude: number | null; longitude: number | null
 
 const MAP_CENTER: L.LatLngExpression = [54.735, 56.0]
 
-function CoordinatePickerMap({ value, onChange }: {
+function CoordinatePickerMap({ value, onChange, center }: {
   value: MapCoordinates
+  center?: { latitude: number; longitude: number }
   onChange?: (coordinates: { latitude: number; longitude: number }) => void
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const markerRef = useRef<L.Marker | null>(null)
   const onChangeRef = useRef(onChange)
-  const initialValue = useRef(value)
+  const initialValue = useRef(value.latitude != null && value.longitude != null ? value : center ?? value)
 
   useEffect(() => {
     onChangeRef.current = onChange
@@ -41,6 +42,7 @@ function CoordinatePickerMap({ value, onChange }: {
     const removeBasemap = addOsmBasemap(map, () => {
       const marker = markerRef.current
       if (marker && map.hasLayer(marker)) map.setView(marker.getLatLng(), PLACE_ZOOM)
+      else if (point) map.setView(point, PLACE_ZOOM)
       else map.fitBounds(BASHKORTOSTAN_BOUNDS)
     })
 

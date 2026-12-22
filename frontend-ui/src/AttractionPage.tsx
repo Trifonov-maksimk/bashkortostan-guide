@@ -28,8 +28,41 @@ import {
 } from './tourismApi'
 import { ThemeToggle } from './ThemeToggle'
 import { PlaceNavigation } from './NavigationActions'
+import { destination } from './planning'
+import type { Mode, Point } from './trips'
 
 const MiniMap = lazy(() => import('./CoordinatePickerMap').then(m => ({ default: m.CoordinatePickerMap })))
+
+function PlaceMap({ place }: { place: Attraction }) {
+  const [selected, setSelected] = useState<Mode | 'place'>('place')
+  const points: (Point & { label: string; id: Mode | 'place' })[] = []
+  if (place.latitude != null && place.longitude != null) {
+    points.push({ id: 'place', label: 'Место', latitude: place.latitude, longitude: place.longitude })
+  }
+  for (const mode of ['auto', 'pedestrian'] as const) {
+    const { access, point } = destination(place, mode)
+    if (access && point) points.push({ id: mode, label: access, ...point })
+  }
+  const current = points.find(item => item.id === selected) ?? points[0]
+  if (!current) return null
+  const { latitude, longitude } = current
+  return <>
+    {points.length > 1 && <div className="nav-tools nav-place">
+      <div className="nav-row" role="group" aria-label="Показать на карте">
+        {points.map(item => <button type="button" key={item.id} aria-pressed={item === current}
+          onClick={() => setSelected(item.id)}>{item.label}</button>)}
+      </div>
+    </div>}
+    <p>{current.label} · {latitude}, {longitude} · <a className="inline-link" target="_blank" rel="noreferrer"
+      href={`https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${latitude}/${longitude}`}>OpenStreetMap ↗</a>
+      {current.id === 'place' && place.coordinate_source && <> · <a className="inline-link" href={place.coordinate_source}
+        target="_blank" rel="noreferrer">Сверить координаты ↗</a></>}
+    </p>
+    <Suspense fallback={<p>Загружаем карту…</p>}><MiniMap value={current} /></Suspense>
+    <PlaceNavigation place={place} mode={selected === 'place' ? (current.id === 'pedestrian' ? 'pedestrian' : 'auto') : selected}
+      setMode={setSelected} />
+  </>
+}
 
 function formatDuration(minutes: number | null | undefined): string | null {
   if (!minutes || minutes <= 0) return null
@@ -323,17 +356,10 @@ export function AttractionPage({ slug }: { slug: string }) {
           <p>{description}</p>
           <a className="inline-link" href={`/regions/${attraction.region_id}`}>{attraction.region.name} ↗</a>
           {!!attraction.facts?.length && <><h3>Интересные факты</h3><ul>{attraction.facts.map((fact, i) => <li key={i}>{fact}</li>)}</ul></>}
-          {attraction.latitude != null && attraction.longitude != null && <>
-            {attraction.coordinate_note && <p>{attraction.coordinate_note}
-              {attraction.location_source && <> <a className="inline-link" href={attraction.location_source} target="_blank" rel="noreferrer">Об источнике ↗</a></>}
-            </p>}
-            <p>{attraction.latitude}, {attraction.longitude} · <a className="inline-link" target="_blank" rel="noreferrer"
-              href={`https://www.openstreetmap.org/?mlat=${attraction.latitude}&mlon=${attraction.longitude}#map=14/${attraction.latitude}/${attraction.longitude}`}>OpenStreetMap ↗</a>
-              {attraction.coordinate_source && <> · <a className="inline-link" href={attraction.coordinate_source} target="_blank" rel="noreferrer">Сверить координаты ↗</a></>}
-            </p>
-            <Suspense fallback={<p>Загружаем карту…</p>}><MiniMap value={{ latitude: attraction.latitude, longitude: attraction.longitude }} /></Suspense>
-            <PlaceNavigation latitude={attraction.latitude} longitude={attraction.longitude} />
-          </>}
+          {attraction.coordinate_note && <p>{attraction.coordinate_note}
+            {attraction.location_source && <> <a className="inline-link" href={attraction.location_source} target="_blank" rel="noreferrer">Об источнике ↗</a></>}
+          </p>}
+          <PlaceMap key={attraction.id} place={attraction} />
           {attraction.address && (
             <p className="place-detail-address"><MapPin size={17} />{attraction.address}</p>
           )}
@@ -342,7 +368,7 @@ export function AttractionPage({ slug }: { slug: string }) {
               Открыть на карте БашГида <ArrowUpRight size={16} />
             </a>
           )}
-          {attraction.latitude != null && attraction.longitude != null && (
+          {(destination(attraction, 'auto').point || destination(attraction, 'pedestrian').point) && (
             <div className="route-entry"><a className="button-primary" href={`/routes/new?place=${attraction.id}`}>
               Создать маршрут отсюда <ArrowUpRight size={16} />
             </a></div>
