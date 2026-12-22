@@ -40,6 +40,38 @@ def account(name, admin=False):
     return client, login.json()["access_token"]
 
 
+def check_events(admin, guest, regions):
+    public = PLACES + "/events"
+    editor = PLACES + "/admin/events"
+    assert guest.get(editor).status_code == 403
+    initial = admin.get(editor).raise_for_status().json()
+    assert len(initial) == 7 and sum(bool(e["attraction"]) for e in initial) == 6
+    museum = next(e for e in initial if e["category"] == "exhibition")
+    filters = {"region_id": museum["region_id"], "attraction_id": museum["attraction_id"], "category": "exhibition"}
+    for day, count in [("2026-10-27", 1), ("2026-12-28", 0), ("2027-02-21", 1), ("2027-02-22", 0)]:
+        assert len(guest.get(public, params=dict(filters, day=day)).raise_for_status().json()) == count
+    data = {k: v for k, v in museum.items() if k not in ("id", "attraction", "region")}
+    data.update(name="Тест выставки", status="draft", checked="2020-01-01")
+    assert guest.post(editor, json=data).status_code == 403
+    assert admin.post(editor, json=data, headers={"Origin": "https://example.com"}).status_code == 403
+    for change in (dict(end_date="2026-10-26"), dict(source="http://example.com"),
+                   dict(region_id=regions["г. Бирск"]["id"]), dict(checked="2099-01-01")):
+        assert admin.post(editor, json=dict(data, **change)).status_code == 422
+    key = "/" + str(admin.post(editor, json=data).raise_for_status().json()["id"])
+    assert guest.get(public + key).status_code == 404
+    for status in ("published", "cancelled", "draft"):
+        admin.patch(editor + key, json=dict(data, status=status)).raise_for_status()
+        result = guest.get(public + key)
+        if status == "draft":
+            assert result.status_code == 404
+        else:
+            assert result.raise_for_status().json()["status"] == status
+    birsk = dict(data, status="published", region_id=regions["г. Бирск"]["id"], attraction_id=None)
+    admin.patch(editor + key, json=birsk).raise_for_status()
+    params = dict(day="2026-10-27", region_id=regions["Бирский район"]["id"])
+    assert [e["name"] for e in guest.get(public, params=params).raise_for_status().json()] == [data["name"]]
+
+
 def check():
     for endpoint in [USERS + "/health/database", PLACES + "/health/database", AI + "/health", MAIL + "/messages"]:
         ready(endpoint)
@@ -79,6 +111,7 @@ def check():
     birsk = guest.get(PLACES + "/attractions", params={"region_id": district}).raise_for_status().json()
     assert any(p["region"]["name"] == "г. Бирск" for p in birsk)
     routes = guest.get(PLACES + "/routes").raise_for_status().json()
+    check_events(admin, guest, by_name)
     assert len(routes) >= 54
     assert next(p for p in routes if p["slug"] == "ufa-old-town")["travel_mode"] == "pedestrian"
     assert next(p for p in routes if p["slug"] == "shikhans")["travel_mode"] == "auto"
@@ -152,6 +185,10 @@ def check():
     fields = {key: saved[key] for key in ("name", "slug", "short_description", "region_id", "category_id")}
     fields.update(image_url=url, photos=[*saved["photos"], url])
     edit_place = f"{PLACES}/admin/attractions/{saved['id']}"
+    for invalid in ({"closed_months": [13]}, {"children": "maybe"}, {"source": "javascript:alert()"},
+                    {"checked": "2026-02-30"}, {"checked": "2099-01-01"}, {"closed_days": [-1]}):
+        assert admin.patch(edit_place, json={**fields, "visit_info": invalid}).status_code == 422
+    fields["visit_info"] = dict(children="limited", closed_days=[0], equipment="Фонарь", difficulty="easy")
     assert admin.patch(edit_place, json={**fields, "parking_latitude": 54}).status_code == 422
     access = dict(parking_latitude=54.01, parking_longitude=56.02, trailhead_latitude=54.03, trailhead_longitude=56.04)
     admin.patch(edit_place, json={**fields, **access}).raise_for_status()
@@ -163,6 +200,7 @@ def check():
     admin.patch(f"{PLACES}/admin/attractions/{saved['id']}", json=fields).raise_for_status()
     published = guest.get(f"{PLACES}/attractions/{saved['id']}").raise_for_status().json()
     assert all(published[k] == v for k, v in access.items())
+    assert all(published["visit_info"][k] == v for k, v in fields["visit_info"].items())
     assert published["image_url"] == url and published["photos"] == fields["photos"]
     assert published["photo_credit"] is None
     reviews = f"{PLACES}/attractions/{saved['id']}/reviews"
@@ -251,7 +289,7 @@ def check():
     assert guest.post(USERS + "/auth/logout").status_code == 204
     assert httpx.get(USERS + "/users/me", headers={"Authorization": "Bearer " + token}).status_code == 401
     assert guest.get(PLACES + "/submissions/mine").status_code == 401
-    print("OK: PostgreSQL, email, sessions, roles, routes, moderation, ratings, archive, catalog fallback")
+    print("OK: PostgreSQL, email, sessions, roles, events, routes, moderation, ratings, archive, catalog fallback")
 
 
 if __name__ == "__main__":

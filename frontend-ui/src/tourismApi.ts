@@ -31,7 +31,23 @@ export type PhotoCredit = {
   license_url: string
 }
 
+export type Access = 'yes' | 'no' | 'limited'
+export type VisitInfo = {
+  children?: Access | null
+  pets?: Access | null
+  mobility?: Access | null
+  difficulty?: 'easy' | 'moderate' | 'hard' | null
+  equipment?: string | null
+  restrictions?: string | null
+  signal?: string | null
+  source?: string | null
+  checked?: string | null
+  closed_months?: number[]
+  closed_days?: number[]
+}
+
 export type Attraction = {
+  visit_info?: VisitInfo | null
   id: number
   name: string
   slug: string
@@ -151,7 +167,7 @@ export type AdminManagedUser = {
   created_at: string
 }
 
-async function sendJson<T>(path: string, method: 'POST' | 'PATCH', body: unknown): Promise<T> {
+export async function sendJson<T>(path: string, method: 'POST' | 'PATCH', body: unknown): Promise<T> {
   const response = await fetch(TOURISM_API + path, {
     method,
     credentials: 'include',

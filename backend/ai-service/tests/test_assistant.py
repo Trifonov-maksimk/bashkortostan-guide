@@ -27,3 +27,10 @@ class AssistantTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as raised:
             chat(Question(question="Торатау"))
         self.assertEqual(raised.exception.status_code, 503)
+
+    @patch("app.assistant.read_json")
+    def test_direct_facts_without_model(self, read):
+        read.return_value = [dict(self.places[0], visit_info={"pets": "no"})]
+        self.assertIn("С животными — нет", chat(Question(question="Торатау с собакой?")).answer)
+        self.assertIn("нет сведений", chat(Question(question="Сколько стоит билет на Торатау?")).answer)
+        self.assertEqual(read.call_count, 2)

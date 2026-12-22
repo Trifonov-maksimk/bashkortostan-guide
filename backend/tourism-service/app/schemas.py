@@ -1,6 +1,7 @@
 ﻿from datetime import datetime
 
 import json
+from datetime import date, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -72,7 +73,34 @@ class PhotoCredit(BaseModel):
     license_url: str
 
 
+class VisitInfo(WriteModel, extra="forbid"):
+    difficulty: Literal["easy", "moderate", "hard"] | None = None
+    children: Literal["yes", "no", "limited"] | None = None
+    pets: Literal["yes", "no", "limited"] | None = None
+    mobility: Literal["yes", "no", "limited"] | None = None
+    equipment: str | None = Field(None, max_length=500)
+    signal: str | None = Field(None, max_length=250)
+    restrictions: str | None = Field(None, max_length=500)
+    closed_months: list[Annotated[int, Field(strict=True, ge=1, le=12)]] = Field(default_factory=list, max_length=12)
+    closed_days: list[Annotated[int, Field(strict=True, ge=0, le=6)]] = Field(default_factory=list, max_length=7)
+    source: str | None = Field(None, max_length=1000)
+    checked: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+    @field_validator("source")
+    @classmethod
+    def check_source(cls, value):
+        return photo_url(value) if value is not None else None
+
+    @field_validator("checked")
+    @classmethod
+    def check_date(cls, value):
+        if value is not None and date.fromisoformat(value) > datetime.now(timezone(timedelta(hours=5))).date():
+            raise ValueError("Дата проверки не может быть в будущем")
+        return value
+
+
 class AttractionResponse(BaseModel):
+    visit_info: VisitInfo | None = None
     photo_credit: PhotoCredit | None = None
     gallery_credits: list[PhotoCredit] = Field(default_factory=list)
     coordinate_source: str | None = None
@@ -166,6 +194,7 @@ AdminPhoto = Annotated[str, Field(max_length=500), AfterValidator(admin_photo)]
 
 
 class AttractionCreate(WriteModel):
+    visit_info: VisitInfo | None = None
     parking_latitude: float | None = Field(None, ge=51.5, le=56.6)
     parking_longitude: float | None = Field(None, ge=53, le=60.01)
     trailhead_latitude: float | None = Field(None, ge=51.5, le=56.6)

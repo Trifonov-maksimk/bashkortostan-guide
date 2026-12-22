@@ -1,9 +1,12 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { pocketPlugin } from './pocketPlugin.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), pocketPlugin()],
+  // The route viewer and the lazy cluster map must use the same Leaflet module.
+  optimizeDeps: { include: ['leaflet', 'leaflet.markercluster'] },
   server: {
     host: "127.0.0.1",
     strictPort: true,

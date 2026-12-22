@@ -7,10 +7,11 @@ import { distance, type Directions, type Point, type Visit } from './trips'
 type Props = {
   visits: Visit[]
   result: Directions | null
+  offline?: boolean
   onPick?: (point: Point) => void
 }
 
-export function TripMap({ visits, result, onPick }: Props) {
+export function TripMap({ visits, result, onPick, offline }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const boundsRef = useRef(BASHKORTOSTAN_BOUNDS)
@@ -26,7 +27,11 @@ export function TripMap({ visits, result, onPick }: Props) {
     const fit = () => map.fitBounds(boundsRef.current, { padding: [48, 60], maxZoom: 15, animate: false })
     fit()
     L.control.zoom({ position: 'bottomright' }).addTo(map)
-    const removeBase = addOsmBasemap(map, fit, 'Показать весь маршрут')
+    const removeBase = offline ? undefined : addOsmBasemap(map, fit, 'Показать весь маршрут')
+    if (offline) {
+      map.attributionControl.setPrefix(false)
+      L.control.scale({ imperial: false }).addTo(map)
+    }
     const observer = new ResizeObserver(() => {
       map.invalidateSize({ animate: false })
       fit()
@@ -34,11 +39,11 @@ export function TripMap({ visits, result, onPick }: Props) {
     observer.observe(element)
     return () => {
       observer.disconnect()
-      removeBase()
+      removeBase?.()
       map.remove()
       mapRef.current = null
     }
-  }, [])
+  }, [offline])
 
   useEffect(() => {
     const map = mapRef.current

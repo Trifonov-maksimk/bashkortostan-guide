@@ -25,6 +25,8 @@ import {
 import { ThemeToggle } from './ThemeToggle'
 import { PhotoEditor, ReviewPhotos } from './PhotoEditor'
 import { WeatherControls } from './WeatherScene'
+import type { VisitInfo } from './tourismApi'
+import { VisitorEditor } from './VisitorInfo'
 import { emptyPhotos, savePhotos } from './photoDraft'
 
 const CoordinatePickerMap = lazy(() => import('./CoordinatePickerMap').then((module) => ({ default: module.CoordinatePickerMap })))
@@ -70,6 +72,7 @@ const emptyForm = {
   ticket_price: '',
   duration_minutes: '',
   best_season: '',
+  visit_info: {} as VisitInfo,
   phone: '',
   website_url: '',
   social_links: '',
@@ -254,6 +257,7 @@ function AdminPage() {
         ticket_price: form.ticket_price.trim() || null,
         duration_minutes: numeric(form.duration_minutes),
         best_season: form.best_season.trim() || null,
+        visit_info: form.visit_info,
         phone: form.phone.trim() || null,
         website_url: form.website_url.trim() || null,
         social_links: form.social_links.split(/\r?\n/).map((link) => link.trim()).filter(Boolean),
@@ -308,6 +312,7 @@ function AdminPage() {
       ticket_price: attraction.ticket_price ?? '',
       duration_minutes: attraction.duration_minutes == null ? '' : String(attraction.duration_minutes),
       best_season: attraction.best_season ?? '',
+      visit_info: attraction.visit_info ?? {},
       phone: attraction.phone ?? '',
       website_url: attraction.website_url ?? '',
       social_links: attraction.social_links?.join('\n') ?? '',
@@ -452,6 +457,7 @@ function AdminPage() {
           <>
             <WeatherControls adminId={user.id} />
             <div className="route-entry"><a className="admin-primary-link" href="/routes/admin">Управление маршрутами</a></div>
+            <div className="route-entry"><a className="admin-primary-link" href="/events/admin">Управление афишей</a></div>
             <div className="admin-tabs" role="tablist" aria-label="Разделы панели администратора" inert={formBusy}>
               <button className={tab === 'create' ? 'active' : ''} onClick={() => { setEditingAttractionId(null); setForm(emptyForm); setFormMessage(''); setFormError(''); setTab('create') }} role="tab" aria-selected={tab === 'create'}><Plus size={16} /> Новое место</button>
               <button className={tab === 'catalog' ? 'active' : ''} onClick={openCatalog} role="tab" aria-selected={tab === 'catalog'}>Каталог мест</button>
@@ -530,6 +536,7 @@ function AdminPage() {
                   <label>Стоимость билета<input maxLength={100} value={form.ticket_price} onChange={(event) => updateForm('ticket_price', event.target.value)} placeholder="Бесплатно" /></label>
                   <label>Время на посещение, минут<input type="number" min="1" value={form.duration_minutes} onChange={(event) => updateForm('duration_minutes', event.target.value)} placeholder="180" /></label>
                   <label>Лучший сезон<input maxLength={150} value={form.best_season} onChange={(event) => updateForm('best_season', event.target.value)} placeholder="Весна, лето, осень" /></label>
+                  <VisitorEditor info={form.visit_info} update={visit_info => setForm(current => ({ ...current, visit_info }))} />
                   <label>Телефон<input maxLength={200} value={form.phone} onChange={(event) => updateForm('phone', event.target.value)} placeholder="+7 …" /></label>
                   <label>Официальный сайт<input type="url" maxLength={1000} value={form.website_url} onChange={(event) => updateForm('website_url', event.target.value)} placeholder="https://…" /></label>
                   <label>Общественный транспорт<input maxLength={500} value={form.public_transport} onChange={(event) => updateForm('public_transport', event.target.value)} placeholder="Автобус, остановка…" /></label>

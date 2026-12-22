@@ -115,17 +115,22 @@ html[data-time="night"] .hero-mist { opacity: .13; }
 html[data-theme="dark"] .hero-stats span { color: #e0e6d6; }
 @keyframes mist-pass { from { transform: translateX(-9%); } to { transform: translateX(8%); } }
 
-@media (max-width: 1280px) {
+@media (max-width: 1800px) {
+  .header { padding-inline: 4%; }
+  .header .nav { gap: 20px; }
+}
+@media (max-width: 1470px) {
   .header { gap: 12px; padding-inline: 4%; }
   .header-user-name { display: none; }
   .header .nav { gap: 18px; }
 }
-@media (min-width: 651px) and (max-width: 1150px) {
+@media (min-width: 651px) and (max-width: 1320px) {
   .header .header-auth span, .header .logo small { display: none; }
   .header .header-auth, .header .header-ai { padding: 11px; }
   .header .nav { gap: 12px; font-size: 12px; }
 }
 @media (max-width: 700px) {
+  .header .header-ai { font-size: 0; }
   .header { gap: 6px; padding-inline: 12px; }
   .header .logo { gap: 7px; margin-right: auto; }
   .header .logo-icon { width: 32px; height: 32px; flex: none; }

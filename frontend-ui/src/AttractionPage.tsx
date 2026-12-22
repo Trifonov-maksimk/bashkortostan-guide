@@ -28,6 +28,9 @@ import {
 } from './tourismApi'
 import { ThemeToggle } from './ThemeToggle'
 import { PlaceNavigation } from './NavigationActions'
+import { EventPreview } from './EventFeed'
+import { VisitorDetails } from './VisitorInfo'
+import { DownloadButton } from './DownloadButton'
 import { destination } from './planning'
 import type { Mode, Point } from './trips'
 
@@ -343,6 +346,7 @@ export function AttractionPage({ slug }: { slug: string }) {
             <span>{reviewSummary?.rating_count ?? 0} оценок</span>
           </div>
           <PlaceActions place={attraction} />
+          <DownloadButton place={attraction} />
           <a className="button-primary" href="#about-place">
             Об объекте <ArrowUpRight size={17} />
           </a>
@@ -360,6 +364,7 @@ export function AttractionPage({ slug }: { slug: string }) {
             {attraction.location_source && <> <a className="inline-link" href={attraction.location_source} target="_blank" rel="noreferrer">Об источнике ↗</a></>}
           </p>}
           <PlaceMap key={attraction.id} place={attraction} />
+          <EventPreview key={attraction.id} placeIds={[attraction.id]} />
           {attraction.address && (
             <p className="place-detail-address"><MapPin size={17} />{attraction.address}</p>
           )}
@@ -379,6 +384,7 @@ export function AttractionPage({ slug }: { slug: string }) {
           <span className="section-label">ПЛАНИРУЙТЕ ПОЕЗДКУ</span>
           <h2>Перед визитом</h2>
           <dl>
+            {attraction.visit_info && <VisitorDetails info={attraction.visit_info} />}
             {duration && (
               <div><dt><Clock3 size={16} /> Время на посещение</dt><dd>{duration}</dd></div>
             )}
@@ -416,7 +422,7 @@ export function AttractionPage({ slug }: { slug: string }) {
               </div>
             )}
           </dl>
-          {!duration && !attraction.best_season && !attraction.opening_hours
+          {!duration && !attraction.best_season && !attraction.opening_hours && !attraction.visit_info
             && !attraction.ticket_price && !attraction.phone && !attraction.website_url
             && !attraction.social_links?.length && !attraction.public_transport
             && !attraction.parking_info && !attraction.access_info

@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "БашГид — путеводитель по Башкортостану",
+  "short_name": "БашГид",
+  "description": "Места и маршруты Башкортостана. Сохраните поездку для просмотра без сети.",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f5ee",
+  "theme_color": "#294635",
+  "icons": [
+    { "src": "/guide-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/guide-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "/guide-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Загрузки", "url": "/pocket.html" },
+    { "name": "Рядом со мной", "url": "/discover#nearby" }
+  ]
+}

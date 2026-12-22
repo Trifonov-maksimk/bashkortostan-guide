@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { SmartResults, type Suggestions } from './SmartResults'
+import { smartApi } from './smart'
 
 type Turn = {
   question: string
   answer: string
+  trip?: Suggestions | null
   sources: { name: string; slug: string }[]
 }
 
-const api = (import.meta.env.VITE_AI_API_URL ?? '/ai-api').replace(/\/$/, '')
-const examples = ['Какие озёра посетить?', 'Расскажи о Торатау', 'Какие музеи посмотреть?']
+const examples = ['Маршрут из Уфы на природу на 8 часов', 'Расскажи о Торатау', 'Какие музеи посмотреть?']
 
 export function AssistantChat() {
   const [question, setQuestion] = useState('')
@@ -34,7 +36,7 @@ export function AssistantChat() {
     setError('')
     try {
       const previous = turns.at(-1)
-      const response = await fetch(api + '/chat', {
+      const response = await fetch(smartApi + '/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -73,6 +75,7 @@ export function AssistantChat() {
       {turns.map((turn, index) => <div key={index} ref={index === turns.length - 1 ? lastReply : undefined}>
         <strong>{turn.question}</strong>
         <p className="assistant-answer">{turn.answer}</p>
+        {turn.trip && <SmartResults trip={turn.trip} />}
         {turn.sources.length > 0 && <details>
           <summary>Карточки из каталога</summary>
           <div className="assistant-results">{turn.sources.map((source) =>
@@ -82,6 +85,7 @@ export function AssistantChat() {
         </details>}
       </div>)}
     </div>
+    <a className="assistant-catalog-link" href="/discover">Подобрать путешествие по параметрам ↗</a>
     <form className="assistant-form" onSubmit={submit}>
       <label htmlFor="assistant-question">Ваш вопрос</label>
       <input id="assistant-question" ref={input} value={question} maxLength={800} readOnly={pending}

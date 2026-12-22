@@ -56,6 +56,8 @@ function PassportView({ name, data }: { name: string; data: Travel }) {
         <span><Compass size={19} /> Паспорт путешественника</span>
         <h2>{name}</h2>
         <p>Посещено {data.visited.length} из {p.places} мест каталога</p>
+        <a className="travel-btn" href="/discover">Подобрать путешествие</a>
+        <a className="travel-btn" href="/pocket.html">Загрузки</a>
       </div>
       <div className="passport-stamp"><Mountain size={30} strokeWidth={1.3} /><strong>{percent.toLocaleString('ru-RU')}%</strong>исследовано</div>
     </div>

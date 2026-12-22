@@ -6,7 +6,7 @@ import { today, TravelContext, TravelLoginRequired, travelRequest, useTravel, ty
 import './travel.css'
 
 const account = /^\/account\/?$/.test(location.pathname)
-const enabled = account || location.pathname === '/' || /^\/(places|routes)\//.test(location.pathname)
+const enabled = account || location.pathname === '/' || /^\/(places|routes)\//.test(location.pathname) || /^\/discover\/?$/.test(location.pathname)
 type Draft = { place?: PlaceRef; visit?: Visit }
 
 export function TravelProvider({ children }: { children: ReactNode }) {

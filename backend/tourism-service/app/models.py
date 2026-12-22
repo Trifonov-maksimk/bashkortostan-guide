@@ -1,4 +1,4 @@
-﻿from datetime import date, datetime
+﻿from datetime import date, datetime, time
 
 from sqlalchemy import (
     Boolean,
@@ -12,6 +12,7 @@ from sqlalchemy import (
     SmallInteger,
     String,
     Text,
+    Time,
     UniqueConstraint,
     func,
     text,
@@ -73,6 +74,7 @@ class Attraction(Base):
     parking_info: Mapped[str | None] = mapped_column(String(500))
     access_info: Mapped[str | None] = mapped_column(Text)
     duration_minutes: Mapped[int | None] = mapped_column(Integer)
+    visit_info: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     parking_latitude: Mapped[float | None] = mapped_column(Float)
     parking_longitude: Mapped[float | None] = mapped_column(Float)
     trailhead_latitude: Mapped[float | None] = mapped_column(Float)
@@ -134,6 +136,29 @@ class CommunitySubmission(Base):
             postgresql_where=text("kind = 'comment' AND rating IS NOT NULL"),
         ),
     )
+
+
+class Event(Base):
+    __tablename__ = "events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    import_key: Mapped[str | None] = mapped_column(String(100), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(24))
+    description: Mapped[str] = mapped_column(Text)
+    venue: Mapped[str] = mapped_column(String(300))
+    region_id: Mapped[int] = mapped_column(ForeignKey("regions.id"))
+    attraction_id: Mapped[int | None] = mapped_column(ForeignKey("attractions.id"))
+    start_date: Mapped[date] = mapped_column(Date)
+    end_date: Mapped[date] = mapped_column(Date, index=True)
+    start_time: Mapped[time | None] = mapped_column(Time)
+    closed_days: Mapped[list[int]] = mapped_column(JSON)
+    price: Mapped[str | None] = mapped_column(String(150))
+    source: Mapped[str] = mapped_column(String(1000))
+    checked: Mapped[date] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(16))
+    region: Mapped[Region] = relationship()
+    attraction: Mapped[Attraction | None] = relationship()
 
 
 class TouristRoute(Base):

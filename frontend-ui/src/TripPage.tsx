@@ -7,8 +7,10 @@ import { ExportTrack, Optimize, StartHere } from './TripTools'
 import { distance, duration, fromCatalog, tripRequest,
   type Directions, type Plan, type Point, type SavedTrip, type Stop, type Visit } from './trips'
 import { TripMap } from './TripMap'
+import { DownloadButton } from './DownloadButton'
 import { RouteNavigation } from './NavigationActions'
 import { TripActions } from './TravelActions'
+import { EventPreview } from './EventFeed'
 import { readSharedTrip, type NavigatorId } from './navigation'
 import './trips.css'
 
@@ -63,6 +65,10 @@ async function load(signal: AbortSignal, sharedHash: string): Promise<Loaded> {
   } else if (personal && id) {
     const { name, travel_mode, stops } = await tripRequest<SavedTrip>('/my-routes/' + id, { signal })
     data.plan = { name, travel_mode, stops }
+  } else if (path === '/routes/new' && query.has('suggested')) {
+    const draft = sessionStorage.getItem('bashgid-suggestion')
+    if (!draft) throw new Error('Поездка доступна в исходной вкладке. Подберите маршрут заново.')
+    data.plan = JSON.parse(draft)
   } else if (path === '/routes/new' && query.has('draft')) {
     const draft = sessionStorage.getItem(draftKey)
     if (draft) data.plan = JSON.parse(draft)
@@ -246,6 +252,10 @@ function Planner({ data }: { data: Loaded }) {
     {detail && original && <p className="trip-intro">{original.description} · {original.difficulty}
       {original.duration_hours ? ' · Вся программа ≈ ' + original.duration_hours.toLocaleString('ru-RU') + ' ч' : ''}</p>}
     {(detail || personal) && id && <TripActions kind={personal ? 'trips' : 'routes'} id={id} name={plan.name} />}
+    {path === '/routes/new' && <div className="route-entry">
+      <a href="/discover" className="inline-link">Подобрать путешествие ↗</a>
+      <a href="/discover#nearby" className="inline-link">Рядом со мной ↗</a>
+    </div>}
     <div className="trip-layout">
       <section className="trip-panel" aria-label="План поездки" inert={saving}>
         {!detail && <label className="trip-field">Название маршрута
@@ -353,6 +363,7 @@ function Planner({ data }: { data: Loaded }) {
         </div>}
         {picking && <div className="trip-row"><span>{message || 'Нажмите на карту, чтобы добавить точку'}</span><button onClick={() => { setPicking(false); setMessage('') }}>Отмена</button></div>}
         <TripMap visits={visits} result={result} onPick={picking && !full && !saving ? pick : undefined} />
+        {result && !admin && <DownloadButton plan={plan} visits={visits} result={result} routeId={detail ? id : undefined} />}
         {visits.length >= 2 && !invalid && <RouteNavigation
           points={visits.flatMap(v => v.point ? [v.point] : [])}
           plan={plan} preferred={viewer?.preferred_navigator} />}
@@ -360,6 +371,7 @@ function Planner({ data }: { data: Loaded }) {
           {visits.some(v => v.access) && ' Путь от парковки или начала тропы до самого объекта учитывайте отдельно.'}
           {result?.waypoints.some(w => w.distance > 75) && ' Оранжевые точки показывают ближайшие участки пути. Расстояние от дороги до места в расчёт не входит.'}
           {' '}Проверьте доступность дорог и троп перед выездом.</p>
+        {detail && <EventPreview placeIds={visits.flatMap(v => v.place ? [v.place.id] : [])} />}
       </section>
     </div>
   </>

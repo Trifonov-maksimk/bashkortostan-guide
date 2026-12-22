@@ -9,6 +9,8 @@ from sqlalchemy import select
 from app.database import SessionLocal
 from app.models import Attraction, Category, Region, RouteStop, TouristRoute
 from app.schemas import CATALOG
+from scripts.visit_info import supplement
+from scripts.load_events import load_events
 
 ROUTES = json.loads((Path(__file__).resolve().parents[1] / "data/routes.json").read_text("utf-8"))
 DOCUMENT = {
@@ -127,6 +129,12 @@ def load(db, *, extend_gallery=None):
         result["routes"] += 1
         result["stops"] += len(stops)
     db.flush()
+    count = supplement(db)
+    if count:
+        result["visit_info"] = count
+    events = load_events(db)
+    if events:
+        result["events"] = events
     return dict(result)
 
 

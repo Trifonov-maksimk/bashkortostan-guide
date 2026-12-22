@@ -1,0 +1,7 @@
+.pocket-save { margin: 14px 0; color: var(--ink, #294635); }
+.pocket-save > div { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.pocket-save button, .trip-body .pocket-save button:not(.button-primary) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; font: 600 13px/1.4 'DM Sans', sans-serif; padding: 9px 14px; color: inherit; border: 1px solid currentColor; border-radius: 12px; background: transparent; cursor: pointer; }
+.pocket-save a { font-size: 13px; color: inherit; font-weight: 600; }
+.pocket-save small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--muted-ink, inherit); }
+.trip-visual .pocket-save { padding: 0 20px; }
+.pocket-save button:hover, .pocket-save a:hover { color: var(--focus); }

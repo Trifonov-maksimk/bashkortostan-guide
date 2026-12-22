@@ -44,9 +44,12 @@ import { useIntro } from './useIntro'
 import './explore.css'
 import { ThemeToggle } from './ThemeToggle'
 import { AssistantChat } from './AssistantChat'
+import { EventPreview } from './EventFeed'
 
 const TourismMap = lazy(() => import('./TourismMap').then((module) => ({ default: module.TourismMap })))
 const TripPage = lazy(() => import('./TripPage'))
+const DiscoverPage = lazy(() => import('./DiscoverPage'))
+const EventPage = lazy(() => import('./EventPage'))
 
 // Cursor repulsion: adjust these distances (in CSS pixels) to tune the effect.
 const FIREFLY_ESCAPE_RADIUS = 250
@@ -252,6 +255,13 @@ function App() {
     return <AttractionPage slug={slug} />
   }
   if (window.location.pathname === '/credits') return <CreditsPage />
+  const events = window.location.pathname.match(/^\/events(?:\/(admin|\d+))?\/?$/)
+  if (events) return <Suspense fallback={<main className="section">Открываем афишу…</main>}>
+    <EventPage page={events[1]} />
+  </Suspense>
+  if (/^\/discover\/?$/.test(window.location.pathname)) {
+    return <Suspense fallback={<main className="section">Открываем подбор…</main>}><DiscoverPage /></Suspense>
+  }
   if (window.location.pathname.startsWith('/routes/')) {
     return <Suspense fallback={<main className="section">Открываем маршруты…</main>}><TripPage /></Suspense>
   }
@@ -329,6 +339,7 @@ function RegionPage({ id }: { id: number }) {
     <a className="inline-link" href="/?map=regions#district-map">← К карте районов</a>
     {failed ? <p role="alert">Не удалось загрузить территорию.</p> : region ? <>
       <h1>{region.name}</h1><p>{region.description}</p>
+      <p><a className="inline-link" href={'/events?region_id=' + id}>Афиша событий ↗</a></p>
       {related.map(r => <p key={r.id}><a className="inline-link" href={`/regions/${r.id}`}>{r.name} ↗</a></p>)}
       {places.length > 0 ? <a className="inline-link" href={`/?region=${id}#places`}>Фильтровать каталог</a>
         : <p>Здесь пока нет опубликованных мест. <a className="inline-link" href={`/suggest-place?region=${id}`}>Предложить место ↗</a></p>}
@@ -404,7 +415,7 @@ function HomePage() {
     modal?.querySelector('input')?.focus()
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Tab' && modal) {
-        const targets = modal.querySelectorAll<HTMLElement>('button:enabled, input, summary, details[open] a, .assistant-catalog-link')
+        const targets = modal.querySelectorAll<HTMLElement>('button:enabled, input, summary, details[open] a, .assistant-catalog-link, .smart-place a')
         const first = targets[0]
         const last = targets[targets.length - 1]
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
@@ -545,6 +556,7 @@ function HomePage() {
           <a href="#places" onClick={() => setMenuOpen(false)}>Места</a>
           <a href="#district-map" onClick={() => setMenuOpen(false)}>Интерактивная карта</a>
           <a href="#routes" onClick={() => setMenuOpen(false)}>Маршруты</a>
+          <a href="/events">Афиша</a>
           <a href="#about" onClick={() => setMenuOpen(false)}>О регионе</a>
         </nav>
 
@@ -708,7 +720,10 @@ function HomePage() {
           <div>
             <h2>Места, которые <em>впечатляют</em></h2>
             <p>Самые интересные уголки Башкортостана — в одном месте.</p>
-            <a className="suggest-place-link" href="/suggest-place"><MapPin size={15} /> Предложить место</a>
+            <div className="route-entry">
+              <a className="inline-link" href="/discover#nearby"><MapPin size={15} /> Рядом со мной</a>
+              <a className="inline-link" href="/suggest-place">Предложить место</a>
+            </div>
           </div>
           <span className="places-count">
             {catalogLoading && attractions.length === 0
@@ -849,7 +864,10 @@ function HomePage() {
               <p>Откройте маршрут, чтобы увидеть путь по дорогам, расстояние и время в пути. Или соберите свою поездку.</p>
               <div className="route-entry">
                 <a className="button-primary" href="/routes/new">Создать маршрут <ArrowRight size={17} /></a>
+                <a className="inline-link" href="/discover"><Sparkles size={16} />Подобрать путешествие</a>
+                <a className="inline-link" href="/discover#nearby">Рядом со мной</a>
                 <a className="inline-link" href="/routes/mine">Мои маршруты</a>
+                <a className="inline-link" href="/pocket.html">Загрузки ↗</a>
               </div>
             </div>
             {!routesLoading && !routesError && <span className="places-count">{filteredRoutes.length} {routeNoun(filteredRoutes.length)}</span>}
@@ -939,6 +957,7 @@ function HomePage() {
         </div>
       </section>
 
+      <EventPreview />
       <section className="assistant-section section">
         <div className="assistant-card">
           <div className="assistant-icon">
@@ -969,7 +988,10 @@ function HomePage() {
             <small>ТЕРРИТОРИЯ ОТКРЫТИЙ</small>
           </span>
         </a>
-        <a className="inline-link" href="/credits">Фотографии и лицензии ↗</a>
+        <div className="footer-services">
+          <a className="inline-link" href="/pocket.html#install">Установить БашГид ↗</a>
+          <a className="inline-link" href="/credits">Фотографии и лицензии ↗</a>
+        </div>
         <span>© 2026 Башкортостан</span>
       </footer>
 
