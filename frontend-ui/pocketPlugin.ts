@@ -5,10 +5,11 @@ import { build, type Plugin } from 'vite'
 
 // Compile a small independent viewer even during development. It must start
 // without Vite's websocket, the main application, API calls or CDN assets.
-async function viewer(root: string) {
+async function viewer(root: string, dev: boolean) {
   const bundle = await build({
     root, configFile: false, publicDir: false, logLevel: 'error',
-    define: { 'process.env.NODE_ENV': '"production"' },
+    define: { 'process.env.NODE_ENV': '"production"',
+      ...(dev ? { 'import.meta.env.VITE_TOURISM_API_URL': JSON.stringify('/tourism-api') } : {}) },
     oxc: { jsx: { development: false } },
     build: {
       write: false, assetsDir: 'pocket-assets',
@@ -35,14 +36,15 @@ async function viewer(root: string) {
 
 export function pocketPlugin(): Plugin {
   let root: string
+  let dev = false
   let pending: ReturnType<typeof viewer> | undefined
   function assets() {
-    pending ??= viewer(root).catch(error => { pending = undefined; throw error })
+    pending ??= viewer(root, dev).catch(error => { pending = undefined; throw error })
     return pending
   }
   return {
     name: 'bashgid-pocket',
-    configResolved(config) { root = config.root },
+    configResolved(config) { root = config.root; dev = config.command === 'serve' },
     configureServer(server) {
       server.watcher.on('change', file => {
         if (/\.(tsx?|css|js|html|webmanifest|png)$/.test(file)) pending = undefined

@@ -33,7 +33,7 @@ const scale = 6371000 * Math.PI / 180
 
 // Distance to the nearest point of each segment in a local tangent plane.
 // Group bounds cheaply reject remote road sections before testing their segments.
-function indexLine(line: Coord[]) {
+export function indexLine(line: Coord[]) {
   const blocks: { i: number; minX: number; maxX: number; minY: number; maxY: number }[] = []
   for (let i = 0; i < line.length; i += 48) {
     const part = line.slice(i, i + 49)

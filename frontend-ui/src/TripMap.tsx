@@ -5,13 +5,17 @@ import { addOsmBasemap, BASHKORTOSTAN_BOUNDS, OSM_CREDIT } from './osmBasemap'
 import { distance, type Directions, type Point, type Visit } from './trips'
 
 type Props = {
-  visits: Visit[]
+  visits: Pick<Visit, 'name' | 'point' | 'access'>[]
   result: Directions | null
   offline?: boolean
+  current?: Point
+  follow?: boolean
+  track?: Point[][]
+  fitTrack?: boolean
   onPick?: (point: Point) => void
 }
 
-export function TripMap({ visits, result, onPick, offline }: Props) {
+export function TripMap({ visits, result, onPick, offline, current, follow, track, fitTrack }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const boundsRef = useRef(BASHKORTOSTAN_BOUNDS)
@@ -55,7 +59,7 @@ export function TripMap({ visits, result, onPick, offline }: Props) {
     }
     map.on('click', pick)
     return () => { map.off('click', pick) }
-  }, [onPick])
+  }, [onPick, offline])
 
   useEffect(() => {
     const map = mapRef.current
@@ -87,13 +91,36 @@ export function TripMap({ visits, result, onPick, offline }: Props) {
       const icon = L.divIcon({ className: 'trip-pin', html: String(i + 1), iconSize: [32, 32], iconAnchor: [16, 16] })
       L.marker(position, { icon, title: label.textContent, alt: name }).bindPopup(label).addTo(layers)
     })
+    if (fitTrack) {
+      for (const segment of track ?? []) {
+        for (const p of segment) bounds.extend(L.latLng(p.latitude,p.longitude))
+      }
+    }
     const next = bounds.isValid() ? bounds : BASHKORTOSTAN_BOUNDS
     if (!boundsRef.current.equals(next)) {
       boundsRef.current = next
       map.fitBounds(next, { padding: [48, 60], maxZoom: 15, animate: false })
     }
     return () => { layers.remove() }
-  }, [visits, result])
+  }, [visits, result, offline, fitTrack, track])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !track?.length) return
+    const lines = track.map(part => part.map(p => L.latLng(p.latitude, p.longitude)))
+    const trace = L.polyline(lines, { color: '#c05f29', weight: 5, opacity: .95, interactive: false }).addTo(map)
+    return () => { trace.remove() }
+  }, [track, offline])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !current) return
+    const here = L.latLng(current.latitude,current.longitude)
+    const marker = L.circleMarker(here, { radius: 9, color: '#fff', weight: 3, pane: 'tooltipPane',
+      fillColor: '#1765d7', fillOpacity: 1 }).bindTooltip('Вы здесь').addTo(map)
+    if (follow) map.setView(here, Math.max(14, map.getZoom()), { animate: false })
+    return () => { marker.remove() }
+  }, [current, follow, result, offline])
 
   return <div ref={container} className="trip-map" role="application" aria-label="Маршрут на карте" />
 }

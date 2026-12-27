@@ -7,6 +7,7 @@ import { dayAt, lastDay, phase, rub, type Journey, type SavedJourney } from './j
 import { editor, LoginNeeded, request, resize, useSummary, type EditorData } from './journeyService'
 import { Program } from './JourneyProgram'
 import { Companions, ReadPlan } from './Companions'
+import { StartRoad } from './StartRoad'
 import { Amount } from './JourneyAmount'
 import { Budget, Checklist, Exports, Journal } from './JourneyTools'
 import './trips.css'
@@ -142,6 +143,7 @@ function Planner({ data }: { data: EditorData }) {
       <div><small>На человека</small><strong>{summary.pending ? '…' : rub(summary.total / plan.people)}</strong></div>
     </div>
     {!summary.pending && summary.warnings.map(w => <small key={w} className="journey-warning">{w}</small>)}
+    {saved && !dirty && <StartRoad saved={saved} summary={summary} catalog={data} />}
     <nav className="journey-tabs" aria-label="Разделы путешествия">
       {tabs.map(label => <button key={label} aria-pressed={tab === label}
         onClick={() => setTab(label)}>{label}</button>)}

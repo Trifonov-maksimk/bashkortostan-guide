@@ -107,7 +107,7 @@ export function resize(plan: Journey, end: string) {
   return Array.from({ length }, (_, i) => plan.days[i] ?? emptyDay())
 }
 
-async function route(key: string, signal: AbortSignal) {
+export async function route(key: string, signal: AbortSignal) {
   const send = (body: string) => tripRequest<Directions>('/directions', { method: 'POST', body, signal })
   const data = JSON.parse(key) as { travel_mode: string; points: Point[] }
   if (data.points.length <= 15) return send(key)

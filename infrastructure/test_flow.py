@@ -178,6 +178,34 @@ def check_community(writer, reader, visit):
     writer.post(post, json=story).raise_for_status()
 
 
+def check_progress(owner, member, link, place):
+    path = link + "/progress"
+    assert httpx.get(path).status_code == 401
+    cloud = member.get(path).raise_for_status().json()
+    assert cloud["state"] is None
+    stop = dict(id="one", name="Остановка", day=0, point=None, place=place, region=None, status="visited",
+                visited="2025-01-11", diary=True, minutes=40)
+    cost = dict(id="cost", cost=32551, category="fuel", payer=1, date_paid="2025-01-11", note="Бензин")
+    state = dict(name="Моя поездка", mode="auto", started="2025-01-11", finished=None, paused=False, day=0,
+                 days=2, plan_revision=2, stops=[stop], people=["Я", "Друг"], expenses=[cost], badges=[],
+                 amounts=dict(fuel=300, tickets=0, lodging=0, meals=0, other=0), budget=5000)
+    data = dict(uid=cloud["uid"], revision=0, mutation="18ca45b5-e49c-460b-b5fb-a25b34146a54", state=state)
+    assert owner.patch(path, json=data).status_code == 403
+    assert member.patch(path, json=data, headers={"Origin": "https://example.org"}).status_code == 403
+    for bad in [dict(track=[]), dict(day=2), dict(expenses=[dict(cost, payer=2)]),
+                dict(expenses=[dict(cost, cost=-1)]), dict(stops=[stop, stop]), dict(stops=[dict(stop, visited=None)])]:
+        assert member.patch(path, json=dict(data, state=dict(state, **bad))).status_code == 422
+    result = member.patch(path, json=data).raise_for_status().json()
+    assert result["state"] == state and result["revision"] == 1
+    assert member.patch(path, json=data).json() == result
+    assert member.get(path).json() == result and owner.get(path).json()["state"] is None
+    data.update(mutation="18ca45b5-e49c-460b-b5fb-a25b34146a55", state=dict(state, finished="2025-01-11"))
+    assert member.patch(path, json=data).status_code == 409
+    assert member.patch(path, json=dict(data, revision=1)).raise_for_status().json()["revision"] == 2
+    entries = member.get(PLACES + "/traveler/visits").json()
+    assert len([r for r in entries if r["attraction_id"] == place and r["visited_on"] == "2025-01-11"]) == 1
+
+
 def check_access(owner, member, link, plan, selection):
     base = link + "/members"
     join = PLACES + "/journeys/access/join"
@@ -195,6 +223,7 @@ def check_access(owner, member, link, plan, selection):
     assert member.delete(link + "?revision=2").status_code == 404
     edit = dict(revision=2, plan=plan)
     assert member.patch(link, json=edit).status_code == 403
+    check_progress(owner, member, link, selection["visits"][0]["place_id"])
     member.post(link + "/journal", json=dict(selection, notes="Только мне")).raise_for_status()
     assert any("Только мне" in r["notes"] for r in member.get(PLACES + "/traveler/visits").json())
     assert "Только мне" not in owner.get(PLACES + "/traveler/visits").text
@@ -204,6 +233,7 @@ def check_access(owner, member, link, plan, selection):
     owner.patch(grant, json=dict(role="viewer")).raise_for_status()
     assert member.patch(link, json=dict(edit, revision=3)).status_code == 403
     owner.delete(grant).raise_for_status()
+    assert member.get(link + "/progress").status_code == 404
     assert member.get(link).status_code == 404
     for accept in (False, True):
         new = owner.post(base, json=dict(role="editor")).raise_for_status().json()

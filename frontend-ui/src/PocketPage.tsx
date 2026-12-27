@@ -10,6 +10,32 @@ import { eraseSnapshot, listSnapshots, type Snapshot } from './pocketStore'
 import './pocket.css'
 import { clock, rub } from './journeys'
 import { calendar, downloadCalendar } from './journeyExport'
+import { listRuns, persist, runUrl, type LocalRun } from './roadStore'
+
+function Runs() {
+  const [runs, setRuns] = useState<LocalRun[]>([])
+  const [error, setError] = useState('')
+  useEffect(() => {
+    const refresh = () => { listRuns().then(setRuns).catch(() => setError('Не удалось открыть поездки.')) }
+    refresh()
+    window.addEventListener('pageshow', refresh)
+    return () => window.removeEventListener('pageshow', refresh)
+  }, [])
+  async function remove(item: LocalRun) {
+    if (!confirm((item.dirty ? 'Есть неотправленные изменения! ' : '') + 'Удалить с устройства поездку и GPS-трек? Несинхронизированные данные будут потеряны.')) return
+    try {
+      await persist(item, item.stamp, true)
+      setRuns(runs.filter(r => r.key !== item.key))
+    } catch (e) { setError((e as Error).message) }
+  }
+  return <>{error && <p role="alert">{error}</p>}{!!runs.length && <h2>БашГид в пути</h2>}
+    {runs.map(r => <section className="entry" key={r.key}>
+      <a href={runUrl(r.key)}><Route /><div><strong>{r.state.name}</strong>
+        <small>{r.state.finished ? 'Итоги' : r.state.paused ? 'На паузе' : 'День ' + (r.state.day+1)} · {r.state.started}
+          {r.dirty && ' · Есть несинхронизированные изменения'}</small></div></a>
+      <button className="remove" aria-label={'Удалить поездку ' + r.state.name} onClick={() => remove(r)}><Trash2 size={16} /></button>
+    </section>)}</>
+}
 
 type Prompt = Event & { prompt: () => Promise<void> }
 const dateTime = (time: number) => new Date(time).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' })
@@ -184,6 +210,7 @@ export default function Pocket() {
         <h1>Загрузки</h1>
         {direct && <p>Страница недоступна. Ниже — сохранённые на устройстве копии.</p>}
         <p>Места, треки и путешествия доступны в этом браузере даже после выхода из аккаунта. При очистке данных сайта они удалятся.</p>
+        <Runs />
         {items.length > 0 ? <>
           <div className="filters">{[['all','Все'],['place','Места'],['route','Маршруты'],['journey','Путешествия']].map(([key,label]) =>
             <button key={key} onClick={() => setFilter(key)} aria-pressed={filter === key}>{label}</button>)}

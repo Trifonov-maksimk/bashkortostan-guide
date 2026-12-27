@@ -88,7 +88,8 @@ export function TravelProvider({ children }: { children: ReactNode }) {
   </TravelContext.Provider>
 }
 
-function VisitEditor({ place, visit, busy, save, close }: Draft & {
+export function VisitEditor({ place, visit, busy, save, close, fixedDate }: Draft & {
+  fixedDate?: boolean
   busy: boolean; save: (form: FormData) => Promise<void>; close: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -125,7 +126,7 @@ function VisitEditor({ place, visit, busy, save, close }: Draft & {
           {places.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select></label>}
       <div className="visit-fields">
-        <label>Дата посещения<input name="visited_on" type="date" required min="1900-01-01" max={today()} defaultValue={visit?.visited_on ?? today()} /></label>
+        <label>Дата посещения<input name="visited_on" type="date" readOnly={fixedDate} required min="1900-01-01" max={today()} defaultValue={visit?.visited_on ?? today()} /></label>
         <label>Личная оценка<select name="rating" defaultValue={visit?.rating ?? ''}>
           <option value="">Без оценки</option>
           {[5,4,3,2,1].map(n => <option key={n} value={n}>{n} из 5</option>)}

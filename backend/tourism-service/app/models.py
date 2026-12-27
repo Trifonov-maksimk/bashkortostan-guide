@@ -265,6 +265,16 @@ class Journey(Base):
     plan: Mapped[dict] = mapped_column(JSON)
 
 
+class JourneyProgress(Base):
+    __tablename__ = "journey_progress"
+
+    journey_id: Mapped[int] = mapped_column(ForeignKey("journeys.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    revision: Mapped[int] = mapped_column(Integer)
+    state: Mapped[dict] = mapped_column(JSON)
+    mutation: Mapped[str] = mapped_column(String(36))
+
+
 class JourneyAccess(Base):
     __tablename__ = "journey_access"
     __table_args__ = (UniqueConstraint("journey_id", "user_id", name="uq_journey_member"),)

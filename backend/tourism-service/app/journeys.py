@@ -8,7 +8,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import companions, events
+from app import companions, events, progress
 from app.database import get_db
 from app.itineraries import Mode, Point
 from app.models import Attraction, Event, Journey, JourneyAccess, PlaceMark, Visit
@@ -217,4 +217,5 @@ def router(authenticate, check_origin):
         return record(db, item, data, user["id"])
 
     companions.install(api, authenticate, owned)
+    progress.install(api, authenticate)
     return api
