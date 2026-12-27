@@ -15,6 +15,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.database import get_db
 from app import community, events, facilities, itineraries, journeys, media, review_photos, traveler, videos, weather
+from app import feedback, notices
 from app.models import Attraction, Category, CommunitySubmission, RouteStop, Region, TouristRoute
 from app.schemas import (
     LEGACY_PHOTOS,
@@ -135,6 +136,8 @@ def check_origin(request: Request):
 
 app.include_router(traveler.router(get_authenticated_user, check_origin))
 app.include_router(community.router(get_authenticated_user, check_origin))
+app.include_router(notices.router(get_authenticated_user, check_origin))
+app.include_router(feedback.router(get_authenticated_user, require_admin, check_origin))
 app.include_router(events.router(require_admin, check_origin))
 app.include_router(facilities.router(require_admin, check_origin))
 app.include_router(videos.router(require_admin, check_origin))
@@ -857,6 +860,9 @@ def moderate_submission(
     submission.admin_note = payload.admin_note.strip() if payload.admin_note else None
     submission.moderated_by_user_id = admin["id"]
     submission.moderated_at = datetime.now(timezone.utc)
+    subject = "Отзыв" if submission.kind == "comment" else "Предложение места"
+    result = " одобрили." if payload.status == "approved" else " отклонили."
+    notices.send(db, submission.user_id, "moderation", subject + result, "/account#profile")
     db.commit()
     db.refresh(submission)
     return db.scalars(

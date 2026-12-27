@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'rea
 import { ReviewPhotoPicker, ReviewPhotos } from './PhotoEditor'
 import { PlaceActions } from './TravelActions'
 import { VideoLibrary } from './VideoLibrary'
+import { FeedbackButton } from './FeedbackButton'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -370,6 +371,7 @@ export function AttractionPage({ slug }: { slug: string }) {
             <FacilityPicker origin={{ latitude: attraction.latitude, longitude: attraction.longitude }} />}
           <EventPreview key={attraction.id} placeIds={[attraction.id]} />
           <p><a className="inline-link" href={'/journeys?place=' + attraction.id}>Добавить в путешествие ↗</a></p>
+          <FeedbackButton key={attraction.id} kind="correction" place={attraction}/>
           {attraction.address && (
             <p className="place-detail-address"><MapPin size={17} />{attraction.address}</p>
           )}
@@ -462,6 +464,7 @@ export function AttractionPage({ slug }: { slug: string }) {
                 {review.rating != null && <div className="place-review-stars" aria-label={`Оценка ${review.rating} из 5`}>{Array.from({ length: 5 }, (_, index) => <Star key={index} size={14} fill={index < (review.rating ?? 0) ? 'currentColor' : 'none'} />)}</div>}
                 <p>{review.content}</p>
                 <ReviewPhotos photos={review.photos} />
+                <FeedbackButton kind="review" target={review.id}/>
               </article>
             ))}
           </div>

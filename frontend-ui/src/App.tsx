@@ -46,6 +46,7 @@ import { ThemeToggle } from './ThemeToggle'
 import { AssistantChat } from './AssistantChat'
 import { EventPreview } from './EventFeed'
 import { VideoLibrary } from './VideoLibrary'
+import { NoticeBell } from './FeedbackButton'
 
 const TourismMap = lazy(() => import('./TourismMap').then((module) => ({ default: module.TourismMap })))
 const TripPage = lazy(() => import('./TripPage'))
@@ -57,6 +58,7 @@ const JoinPage = lazy(() => import('./Companions').then(m => ({ default: m.Join 
 const FacilityExplorer = lazy(() => import('./FacilityExplorer'))
 const FacilityAdmin = lazy(() => import('./FacilityAdmin'))
 const VideoAdmin = lazy(() => import('./VideoAdmin'))
+const NotificationsPage = lazy(() => import('./NotificationsPage'))
 
 // Cursor repulsion: adjust these distances (in CSS pixels) to tune the effect.
 const FIREFLY_ESCAPE_RADIUS = 250
@@ -224,6 +226,9 @@ function HeroAtmosphere() {
 }
 
 function App() {
+  if (/^\/notifications\/?$/.test(location.pathname)) return <Suspense fallback={<main className="section">Открываем уведомления…</main>}>
+    <NotificationsPage />
+  </Suspense>
   if (window.location.pathname === '/admin' || window.location.pathname === '/admin/') {
     return <AdminPage />
   }
@@ -585,6 +590,7 @@ function HomePage() {
           <ThemeToggle />
           {currentUser ? (
             <>
+              <NoticeBell />
               <span className="header-user-name">
                 {currentUser.display_name || currentUser.username}
               </span>

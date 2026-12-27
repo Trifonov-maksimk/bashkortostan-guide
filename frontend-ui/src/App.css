@@ -178,6 +178,8 @@ button {
 }
 
 .admin-header-link:hover { color: #ac7250; }
+html[data-theme='dark'] .admin-header-link { color: var(--muted-ink); }
+html[data-theme='dark'] .admin-header-link:hover { color: var(--focus); }
 
 .auth-notice {
   position: fixed;

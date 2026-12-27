@@ -1,4 +1,5 @@
 import { ReviewPhotos } from './PhotoEditor'
+import { NoticeBell } from './FeedbackButton'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { ArrowLeft, CheckCircle2, Clock3, LogOut, MapPin, MessageCircle, ShieldCheck, Star, Trash2 } from 'lucide-react'
 import { deleteMyReview, fetchMySubmissions, type CommunitySubmission, USER_API } from './tourismApi'
@@ -108,7 +109,7 @@ function AccountPage() {
     <main className="account-page">
       <header className="account-header">
         <a className="logo" href="/"><span className="logo-icon"><MapPin size={23} /></span><span><strong>БАШКОРТОСТАН</strong><small>ЛИЧНЫЙ КАБИНЕТ</small></span></a>
-        <div className="header-tools"><ThemeToggle /><a className="community-back" href="/"><ArrowLeft size={16} /> На сайт</a></div>
+        <div className="header-tools">{user && <NoticeBell />}<ThemeToggle /><a className="community-back" href="/"><ArrowLeft size={16} /> На сайт</a></div>
       </header>
       <div className="account-content">
         <span className="auth-eyebrow">КАБИНЕТ УЧАСТНИКА</span>

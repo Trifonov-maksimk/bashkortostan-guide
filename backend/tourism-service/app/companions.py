@@ -10,6 +10,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app import notices
 from app.models import Journey, JourneyAccess
 
 
@@ -75,6 +76,9 @@ def install(api, authenticate, owned):
         if item.user_id == uid or db.scalar(select(JourneyAccess.id).filter_by(journey_id=key, user_id=uid)):
             raise HTTPException(409, "У вас уже есть доступ к этому путешествию.")
         invite.user_id, invite.alias, invite.token_hash = uid, data.alias, None
+        notices.send(db, item.user_id, "journeys", data.alias + " принимает приглашение в поездку «" +
+                     item.plan.get("name", "") + "».", f"/journeys/{key}")
+        notices.send(db, uid, "journeys", "Вы присоединились к совместной поездке.", f"/journeys/{key}")
         db.commit()
         return dict(id=key, role=invite.role)
 
@@ -90,19 +94,26 @@ def install(api, authenticate, owned):
         grant = get_grant(db, user["id"], key, grant_id)
         if not grant.user_id:
             raise HTTPException(422, "Отзовите приглашение и создайте новое с нужными правами.")
-        grant.role = data.role
+        if grant.role != data.role:
+            text = "Теперь вы можете редактировать поездку." if data.role == "editor" else "Поездка доступна только для просмотра."
+            notices.send(db, grant.user_id, "journeys", text, f"/journeys/{key}")
+            grant.role = data.role
         db.commit()
 
     @api.delete("/{key}/members/{grant_id}", status_code=204)
     def revoke(key: int, grant_id: int, user=Depends(authenticate), db: Session = Depends(get_db)):
-        db.delete(get_grant(db, user["id"], key, grant_id))
+        grant = get_grant(db, user["id"], key, grant_id)
+        if grant.user_id:
+            notices.send(db, grant.user_id, "journeys", "Владелец закрыл вам доступ к поездке.", "/journeys")
+        db.delete(grant)
         db.commit()
 
     @api.delete("/{key}/membership", status_code=204)
     def leave(key: int, user=Depends(authenticate), db: Session = Depends(get_db)):
         uid = user["id"]
-        _, role = access(db, uid, key, lock=True)
+        item, role = access(db, uid, key, lock=True)
         if role == "owner":
             raise HTTPException(422, "Владелец не может покинуть своё путешествие.")
         db.delete(db.scalar(select(JourneyAccess).filter_by(journey_id=key, user_id=uid)))
+        notices.send(db, item.user_id, "journeys", "Участник покинул совместную поездку.", f"/journeys/{key}")
         db.commit()

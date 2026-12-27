@@ -133,6 +133,81 @@ def check_videos(guest, admin, place, cover):
     admin.patch(key, json=live).raise_for_status()
 
 
+def check_notices(writer, reader, story, post, feed, sub):
+    path = PLACES + "/notifications"
+    reports = PLACES + "/feedback"
+    queue = PLACES + "/admin/feedback"
+    assert httpx.get(path).status_code == 401 and httpx.get(reports).status_code == 401
+    assert writer.get(queue).status_code == 403
+    inbox = writer.get(path).raise_for_status().json()
+    subscriptions = [n for n in inbox["items"] if n["category"] == "follows"]
+    assert len(subscriptions) == 1 and inbox["unread"] == writer.get(path + "/count").json()["unread"]
+    read = path + "/" + str(subscriptions[0]["id"]) + "/read"
+    assert reader.patch(read).status_code == 404
+    writer.patch(read).raise_for_status()
+    assert writer.get(path + "/count").json()["unread"] == inbox["unread"] - 1
+    assert writer.patch(path + "/settings", json=dict(follows="false")).status_code == 422
+    writer.patch(path + "/settings", json=dict(follows=False)).raise_for_status()
+    reader.delete(sub).raise_for_status()
+    reader.post(sub).raise_for_status()
+    assert len([n for n in writer.get(path).json()["items"] if n["category"] == "follows"]) == 1
+    form = dict(kind="story", target=story["id"], reason="Проверка рассказа")
+    assert writer.post(reports, json=form).status_code == 422
+    first = reader.post(reports, json=form).raise_for_status().json()
+    assert reader.post(reports, json=form).status_code == 409
+    assert first in reader.get(reports).json() and first not in writer.get(reports).json()
+    decision = queue + "/" + str(first["id"])
+    assert writer.patch(decision, json=dict(status="approved")).status_code == 403
+    assert reader.get(queue).json()["items"][0]["current"]["value"] == story["body"]
+    reader.patch(decision, json=dict(status="approved")).raise_for_status()
+    assert not reader.get(feed).json()
+    assert writer.post(post, json={"body": "Обновление"}).status_code == 403
+    reader.patch(decision, json=dict(status="restored")).raise_for_status()
+    assert reader.get(feed).json() == [story]
+    writer.delete(post).raise_for_status()
+    writer.post(post, json=dict(body=story["body"])).raise_for_status()
+    writer.post(post, json=dict(body=story["body"] + "!")).raise_for_status()
+    updated = reader.get(path + "?unread=true").json()
+    assert sum(n["category"] == "stories" for n in updated["items"]) == 1
+    # A second publication while the inbox is open must survive "read all".
+    writer.delete(post).raise_for_status()
+    writer.post(post, json=dict(body=story["body"])).raise_for_status()
+    reader.patch(path + "/read?through=" + str(updated["items"][0]["id"])).raise_for_status()
+    latest = reader.get(path + "?unread=true").json()
+    assert latest["unread"] == 1 and latest["items"][0]["category"] == "stories"
+    reader.patch(path + "/settings", json=dict(stories=False)).raise_for_status()
+    writer.delete(post).raise_for_status()
+    writer.post(post, json=dict(body=story["body"])).raise_for_status()
+    assert reader.get(path + "?unread=true").json()["items"] == latest["items"]
+    reader.patch(path + "/read?through=" + str(latest["items"][0]["id"])).raise_for_status()
+    assert reader.get(path + "/count").json()["unread"] == 0
+
+
+def check_feedback(guest, admin, saved, review, reviews):
+    url = PLACES + "/feedback"
+    queue = PLACES + "/admin/feedback"
+    form = dict(kind="correction", target=saved["id"], field="opening_hours", proposed="10–18", reason="Стенд у входа")
+    assert guest.post(url, json=form, headers={"Origin":"https://example.org"}).status_code == 403
+    for patch in (dict(field="is_active"), dict(field="website_url", proposed="javascript:alert(1)"),
+                  dict(field="coordinates", proposed="0,0")):
+        assert guest.post(url, json=dict(form, **patch)).status_code == 422
+    correction = guest.post(url, json=form).raise_for_status().json()
+    other = admin.post(url, json=dict(form, proposed="10–16")).raise_for_status().json()
+    decision = queue + "/" + str(correction["id"])
+    admin.patch(decision, json=dict(status="approved", note="Проверено")).raise_for_status()
+    public = PLACES + "/attractions/by-slug/" + saved["slug"]
+    assert httpx.get(public).json()["opening_hours"] == "10–18"
+    assert admin.patch(decision, json=dict(status="approved")).status_code == 409
+    stale = queue + "/" + str(other["id"])
+    assert admin.patch(stale, json=dict(status="approved")).status_code == 409
+    admin.patch(stale, json=dict(status="rejected")).raise_for_status()
+    assert guest.get(url).json()[0]["note"] == "Проверено"
+    report = admin.post(url, json=dict(kind="review", target=review["id"], reason="Тест отзыва")).raise_for_status().json()
+    admin.patch(queue + "/" + str(report["id"]), json=dict(status="approved")).raise_for_status()
+    assert not httpx.get(reviews).json()["total"]
+    admin.patch(PLACES + "/admin/submissions/" + str(review["id"]), json=dict(status="approved")).raise_for_status()
+
+
 def check_community(writer, reader, visit):
     root = PLACES + "/community"
     me, directory, feed = root + "/me", root + "/profiles", root + "/feed"
@@ -171,6 +246,7 @@ def check_community(writer, reader, visit):
     assert not httpx.get(root + "/stories").json()
     writer.patch(me, json=dict(data, public=True)).raise_for_status()
     assert reader.get(feed).json() == updated
+    check_notices(writer, reader, updated[0], post, feed, sub)
     reader.delete(sub).raise_for_status()
     assert not reader.get(feed).json()
     writer.delete(post).raise_for_status()
@@ -216,6 +292,7 @@ def check_access(owner, member, link, plan, selection):
     assert httpx.post(join, json=form).status_code == 401
     assert owner.post(join, json=form).status_code == 409
     assert member.post(join, json=form).raise_for_status().json()["role"] == "viewer"
+    assert any(n["category"] == "journeys" for n in owner.get(PLACES + "/notifications").json()["items"])
     assert member.post(join, json=form).status_code == 404
     assert member.get(link).json()["role"] == "viewer"
     assert member.get(PLACES + "/journeys").json()[0]["role"] == "viewer"
@@ -482,6 +559,7 @@ def check():
     assert guest.get(reviews).json()["average_rating"] == 5
     assert guest.get(passport).json()["passport"]["published_photos"] == 1
     assert httpx.get(reviews).json()["reviews"][0]["photos"] == entry["photos"]
+    check_feedback(guest, admin, saved, entry, reviews)
     assert httpx.get(image).headers["content-type"] == "image/webp"
     edit = f"{comments}/{entry['id']}"
     changes = {"content": "Отличный вид", "rating": 4}
@@ -507,7 +585,7 @@ def check():
     assert guest.post(USERS + "/auth/logout").status_code == 204
     assert httpx.get(USERS + "/users/me", headers={"Authorization": "Bearer " + token}).status_code == 401
     assert guest.get(PLACES + "/submissions/mine").status_code == 401
-    print("OK: PostgreSQL, videos, community, invitations, sessions, roles, facilities, journeys, events, routes, moderation, ratings, archive, catalog fallback")
+    print("OK: PostgreSQL, notifications, feedback, videos, community, invitations, sessions, roles, facilities, journeys, events, routes, moderation, ratings, archive, catalog fallback")
 
 
 if __name__ == "__main__":

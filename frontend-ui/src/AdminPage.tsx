@@ -456,6 +456,7 @@ function AdminPage() {
         ) : (
           <>
             <WeatherControls adminId={user.id} />
+            <div className="route-entry"><a className="admin-primary-link" href="/notifications?tab=admin">Жалобы и исправления</a></div>
             <div className="route-entry"><a className="admin-primary-link" href="/routes/admin">Управление маршрутами</a></div>
             <div className="route-entry"><a className="admin-primary-link" href="/events/admin">Управление афишей</a></div>
             <div className="route-entry"><a className="admin-primary-link" href="/facilities/admin">Инфраструктура</a></div>

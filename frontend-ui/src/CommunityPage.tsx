@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, BookOpen, MapPin, Mountain, UserPlus } from 'lucide-react'
 import { ThemeToggle } from './ThemeToggle'
 import { VideoLibrary } from './VideoLibrary'
+import { FeedbackButton, NoticeBell } from './FeedbackButton'
 import { placeUrl, visitDate, type Visit } from './traveler'
 import { community, loadCommunity, type Account, type Author, type Community, type Story } from './community'
 import './trips.css'
@@ -31,6 +32,7 @@ function Card({ story }: { story: Story }) {
       <small>{new Date(story.created_at).toLocaleDateString('ru-RU', { day:'numeric', month:'long', year:'numeric' })}</small></div>
     <h2>{story.slug ? <a href={placeUrl(story.slug)}><MapPin size={19} /> {story.place}</a> : story.place}</h2>
     <p>{story.body}</p>
+    <FeedbackButton kind="story" target={story.id}/>
   </article>
 }
 
@@ -69,16 +71,17 @@ function Settings({ me, visits, change }: { me: Account; visits: Visit[]; change
               {visits.map(v => <option key={v.id} value={v.id}>{v.name} · {visitDate(v.visited_on)}</option>)}</select></label>
             <label className="trip-field">Текст для всех<textarea maxLength={2000} rows={6} value={body} onChange={e => setBody(e.target.value)}
               placeholder="Что запомнилось? Что посоветуете другим путешественникам?" /></label>
-            <div className="community-row"><button className="button-primary" disabled={!available || body.trim().length < 2 || body.trim() === post?.body}
+            {post?.hidden && <p>Модератор скрыл рассказ. Публикация недоступна.</p>}
+            <div className="community-row"><button className="button-primary" disabled={post?.hidden || !available || body.trim().length < 2 || body.trim() === post?.body}
               onClick={() => change('/stories/' + visit, 'POST', 'Рассказ опубликован.', { body })}>{post ? 'Обновить рассказ' : 'Опубликовать'}</button>
               <small>{body.length} / 2000</small></div>
           </>}
       </section>
       {me.stories.map(s => <section className="trip-panel story" key={s.id}>
-        <small>{opened && s.slug ? 'Опубликовано' : 'Скрыто'}</small>
+        <small>{s.hidden ? 'Скрыто модератором' : opened && s.slug ? 'Опубликовано' : 'Скрыто'}</small>
         <h2>{s.place}</h2><p>{s.body}</p>
         <div className="community-row">
-          {opened && s.slug && <a className="inline-link" href={'/community?tab=me&visit=' + s.visit_id}>Изменить</a>}
+          {opened && s.slug && !s.hidden && <a className="inline-link" href={'/community?tab=me&visit=' + s.visit_id}>Изменить</a>}
           <button onClick={async () => {
             if (!confirm('Удалить рассказ из сообщества? Запись в дневнике сохранится.')) return
             const removed = await change('/stories/' + s.visit_id, 'DELETE', 'Рассказ снят с публикации.')
@@ -162,7 +165,7 @@ export default function CommunityPage({ slug }: { slug?: string }) {
   return <main className="trip-page community">
     <header className="place-page-header"><a className="logo" href="/" aria-label="БашГид"><span className="logo-icon"><Mountain size={24} /></span>
       <span><strong>БАШКОРТОСТАН</strong><small>ТЕРРИТОРИЯ ОТКРЫТИЙ</small></span></a>
-      <div className="header-tools"><a className="inline-link" href="/account">Кабинет</a><ThemeToggle /></div></header>
+      <div className="header-tools">{data?.me && <NoticeBell />}<a className="inline-link" href="/account">Кабинет</a><ThemeToggle /></div></header>
     <div className="trip-body">
       <a className="trip-back" href={slug ? '/community' : '/'}><ArrowLeft size={16} />{slug ? 'Все рассказы' : 'На главную'}</a>
       <div className="trip-title"><div><span className="section-label">СООБЩЕСТВО</span><h1>{data?.profile?.name ?? 'БашГид объединяет'}</h1></div></div>

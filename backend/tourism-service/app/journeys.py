@@ -8,7 +8,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import companions, events, progress
+from app import companions, events, notices, progress
 from app.database import get_db
 from app.itineraries import Mode, Point
 from app.models import Attraction, Event, Journey, JourneyAccess, PlaceMark, Visit
@@ -113,7 +113,7 @@ def references(plan):
     return {s.place_id for s in stops if s.place_id}, {s.event_id for s in stops if s.event_id}
 
 
-def save(db, item, plan, role="owner"):
+def save(db, item, plan, role="owner", actor=None):
     places, shows = references(plan)
     # Archived stops in a previously saved plan may be kept for reference.
     if item.id:
@@ -128,6 +128,8 @@ def save(db, item, plan, role="owner"):
         raise HTTPException(422, "Одно из событий недоступно или отменено.")
     item.plan = plan.model_dump(mode="json")
     item.revision = (item.revision or 0) + 1
+    if actor is not None:
+        notices.journey(db, item, actor)
     db.add(item)
     db.commit()
     return view(item, role)
@@ -203,11 +205,13 @@ def router(authenticate, check_origin):
         if role == "viewer":
             raise HTTPException(403, "У вас есть доступ только для просмотра.")
         check_revision(item, data.revision)
-        return save(db, item, data.plan, role)
+        return save(db, item, data.plan, role, user["id"])
 
     @api.delete("/{key}", status_code=204)
     def remove(key: int, revision: int, user=Depends(authenticate), db: Session = Depends(get_db)):
-        db.delete(owned(db, user["id"], key, revision))
+        item = owned(db, user["id"], key, revision)
+        notices.journey(db, item, user["id"], removed=True)
+        db.delete(item)
         db.commit()
 
     @api.post("/{key}/journal")

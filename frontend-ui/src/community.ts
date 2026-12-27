@@ -3,7 +3,7 @@ import { travelRequest, type Visit } from './traveler'
 
 export type Author = { slug: string; name: string; about: string }
 export type Story = { id: number; author: Author; body: string; created_at: string; place: string; slug: string | null }
-export type Account = { profile: (Author & { public: boolean }) | null; following: Author[]; stories: (Story & { visit_id: number })[] }
+export type Account = { profile: (Author & { public: boolean }) | null; following: Author[]; stories: (Story & { visit_id: number; hidden: boolean })[] }
 export type Community = { me: Account | null; stories: Story[]; profile?: Author; people: Author[]; visits: Visit[] }
 
 export async function community<T>(path: string, method = 'GET', data?: unknown, signal?: AbortSignal): Promise<T> {

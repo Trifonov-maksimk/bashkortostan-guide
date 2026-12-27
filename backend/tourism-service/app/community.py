@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app import notices
 from app.models import Attraction, Story, Subscription, TravelProfile, Visit
 from app.traveler import PRIVATE, active_place, owned_visit
 
@@ -42,7 +43,8 @@ def stories(db, *, owner=None, profile=None, follower=None, offset=0):
     if owner is not None:
         stmt = stmt.where(TravelProfile.user_id == owner)
     else:
-        stmt = stmt.where(TravelProfile.public.is_(True), Attraction.is_active.is_(True)).limit(20).offset(offset)
+        stmt = stmt.where(Story.hidden.is_(False), TravelProfile.public.is_(True),
+                          Attraction.is_active.is_(True)).limit(20).offset(offset)
     if profile is not None:
         stmt = stmt.where(TravelProfile.user_id == profile.user_id)
     if follower is not None:
@@ -50,7 +52,7 @@ def stories(db, *, owner=None, profile=None, follower=None, offset=0):
             select(Subscription.author_id).where(Subscription.follower_id == follower)))
     return [dict(id=post.id, author=author(writer), body=post.body, created_at=post.created_at,
                  place=name, slug=slug if active else None,
-                 **({"visit_id": post.visit_id} if owner is not None else {}))
+                 **({"visit_id": post.visit_id, "hidden": post.hidden} if owner is not None else {}))
             for post, writer, name, slug, active in db.execute(stmt)]
 
 
@@ -112,6 +114,7 @@ def router(authenticate, check_origin):
             raise HTTPException(422, "Нельзя подписаться на свой профиль.")
         if not db.get(Subscription, (uid, target.user_id)):
             db.add(Subscription(follower_id=uid, author_id=target.user_id))
+            notices.send(db, target.user_id, "follows", "На ваши рассказы подписался путешественник.", "/community?tab=me")
             commit(db)
 
     @api.delete("/subscriptions/{slug}", status_code=204)
@@ -128,7 +131,12 @@ def router(authenticate, check_origin):
             raise HTTPException(403, "Чтобы опубликовать рассказ, откройте профиль.")
         visit = owned_visit(db, user["id"], visit_id, lock=True)
         active_place(db, visit.attraction_id)
-        post = db.scalar(select(Story).filter_by(visit_id=visit.id)) or Story(visit_id=visit.id)
+        post = db.scalar(select(Story).filter_by(visit_id=visit.id).with_for_update())
+        if not post:
+            post = Story(visit_id=visit.id)
+            notices.published(db, user["id"])
+        elif post.hidden:
+            raise HTTPException(403, "Рассказ скрыт модератором.")
         post.body = data.body
         db.add(post)
         commit(db)

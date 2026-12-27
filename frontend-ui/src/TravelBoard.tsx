@@ -79,6 +79,8 @@ function PassportView({ name, data }: { name: string; data: Travel }) {
       <a href="/journeys" className="inline-link"><Route size={16} /> Мои путешествия</a>
       <a href="/community?tab=me" className="inline-link">Мой профиль в сообществе</a>
       <a href="/community?tab=feed" className="inline-link">Подписки</a>
+      <a href="/notifications" className="inline-link">Уведомления</a>
+      <a href="/notifications?tab=mine" className="inline-link">Мои обращения</a>
       <a href="/routes/new" className="inline-link"><Plus size={16} /> Создать маршрут</a>
     </div>
     {!!completed.length && <><h3 id="completed">Пройденные маршруты</h3><RouteRows items={completed} /></>}
